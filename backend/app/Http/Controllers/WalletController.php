@@ -119,6 +119,8 @@ class WalletController extends Controller
                 ]
             );
 
+            app(\App\Services\IndicacaoService::class)->liberarNaPrimeiraCompra($cliente->id);
+
             // Atualiza nível
             $cliente->refresh();
             $novoNivel = $this->calcularNivel((int) $cliente->pontos);

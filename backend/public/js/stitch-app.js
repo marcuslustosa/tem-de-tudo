@@ -5551,7 +5551,7 @@
                     <span class="material-symbols-outlined text-primary text-xl">group_add</span>
                     Indique e ganhe
                   </h3>
-                  <p class="mt-2 text-sm leading-6 text-on-surface-variant">Compartilhe seu código e ganhe <strong>50 pontos</strong> por cada amigo que se cadastrar.</p>
+                  <p class="mt-2 text-sm leading-6 text-on-surface-variant">Compartilhe seu código e ganhe <strong>50 pontos</strong> quando um amigo fizer a primeira compra. Ele ganha 25.</p>
                 </div>
                 <span class="rounded-full bg-surface-container px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-on-surface-variant">Demo</span>
               </div>
@@ -5591,7 +5591,7 @@
 
             document.getElementById('shareRefLink')?.addEventListener('click', () => {
               const link = rd.link_indicacao || (window.location.origin + '/criar_conta.html?ref=' + rd.referral_code);
-              const text = `Entrou no Tem de Tudo? Use meu código ${rd.referral_code} e ganhe pontos extras! ${link}`;
+              const text = `Entrou no Tem de Tudo? Use meu código ${rd.referral_code} e ganhe pontos extras na primeira compra! ${link}`;
               if (navigator.share) {
                 navigator.share({ title: 'Tem de Tudo – Indicação', text, url: link }).catch(() => {});
               } else {

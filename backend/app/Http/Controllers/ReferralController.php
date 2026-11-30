@@ -28,7 +28,7 @@ class ReferralController extends Controller
             'success' => true,
             'data' => [
                 'referral_code'       => $user->referral_code,
-                'link_indicacao'      => url('/') . '?ref=' . $user->referral_code,
+                'link_indicacao'      => url('/criar_conta.html') . '?ref=' . $user->referral_code,
                 'total_indicados'     => $stats['total_indicados'],
                 'pontos_ganhos'       => $stats['pontos_ganhos'],
                 'indicados_recentes'  => $stats['indicados_recentes'],
@@ -64,7 +64,7 @@ class ReferralController extends Controller
             'success' => true,
             'data' => [
                 'referral_code'   => $user->referral_code,
-                'link_indicacao'  => url('/') . '?ref=' . $user->referral_code,
+                'link_indicacao'  => url('/criar_conta.html') . '?ref=' . $user->referral_code,
                 'total_indicados' => $stats['total_indicados'],
                 'pontos_ganhos'   => $stats['pontos_ganhos'],
                 'indicados'       => $indicados,

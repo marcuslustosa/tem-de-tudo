@@ -224,6 +224,8 @@ class CartaoFidelidadeService
             ]);
         });
 
+        app(IndicacaoService::class)->liberarNaPrimeiraCompra((int) $customer->id);
+
         return $this->customerCardSnapshot($empresa, $customer);
     }
 

@@ -1098,7 +1098,9 @@ class EmpresaAPIController extends Controller
                 ->increment('pontos', $pontosGanhos);
             
             DB::commit();
-            
+
+            app(\App\Services\IndicacaoService::class)->liberarNaPrimeiraCompra($clienteId);
+
             // Buscar saldo atualizado
             $novoSaldo = DB::table('users')
                 ->where('id', $clienteId)

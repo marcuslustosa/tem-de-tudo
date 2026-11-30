@@ -373,6 +373,8 @@ class PromocaoInstantaneaService
             throw $e;
         }
 
+        app(IndicacaoService::class)->liberarNaPrimeiraCompra((int) $customer->id);
+
         return $this->customerPromotions($empresa, $customer);
     }
 

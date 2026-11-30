@@ -268,6 +268,8 @@ class BonusAdesaoService
             throw $e;
         }
 
+        app(IndicacaoService::class)->liberarNaPrimeiraCompra((int) $customer->id);
+
         return $this->lookupCustomer($empresa, $customer);
     }
 
