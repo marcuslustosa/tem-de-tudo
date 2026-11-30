@@ -66,6 +66,7 @@ O app foi desenvolvido para **SQLite/MySQL** (tolerantes) mas roda em **PostgreS
 
 - Mensagens de commit **nunca** levam linha de co-autoria (sem `Co-Authored-By` de IA).
 - Frontend: textos em pt-BR **com acentuação correta**; cor da marca / magenta = **#b01774**
-  (token `--i9-gradient` em [i9plus-phase8.css](backend/public/css/i9plus-phase8.css)).
+  (token `--accent` em [tdt-ui.css](backend/public/css/tdt-ui.css), a folha que todas as páginas carregam;
+  o protótipo aprovado de onde ela veio está em [backend/public/__proto/](backend/public/__proto/)).
 - Models com mutator boolean próprio (não duplicar): `Promocao` (ativo), `NotificacaoPush`
   (enviado), `BonusAdesaoResgate` (resgatado), `InscricaoEmpresa`.
