@@ -8,13 +8,14 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <link href="/css/tdt-ui.css?v=20260728-ui46" rel="stylesheet" />
+  <link href="/css/tdt-utilities.css?v=20261130-ui47" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261130-ui47" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 <style>
   .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
   .bg-brand-gradient { background: #4c1d95; }
 </style>
-<script src="/dist/stitch-app.min.js?v=20261124-app58" defer></script>
+<script src="/dist/stitch-app.min.js?v=20261130-app59" defer></script>
 </head>
 <body class="bg-[#f7f7f7] font-body antialiased min-h-screen" data-page="gestao_pontos">
 
@@ -43,7 +44,7 @@
       <span class="material-symbols-outlined" style="font-size:20px;color:#5b5b62">analytics</span><span>Relatórios</span>
     </a>
     <a class="admin-nav-item flex items-center gap-3 px-4 py-2.5 font-headline text-sm font-semibold" href="/gest_o_de_usu_rios_master.html">
-      <span class="material-symbols-outlined" style="font-size:20px;color:#5b5b62">group</span><span>Usuarios</span>
+      <span class="material-symbols-outlined" style="font-size:20px;color:#5b5b62">group</span><span>Usuários</span>
     </a>
     <a class="admin-nav-item flex items-center gap-3 px-4 py-2.5 font-headline text-sm font-semibold" href="/configuracoes_admin.html">
       <span class="material-symbols-outlined" style="font-size:20px;color:#5b5b62">settings</span><span>Configurações</span>
@@ -73,7 +74,7 @@
     <span class="font-headline font-bold text-sm text-[#2e2e34]">Gestão de Pontos</span>
   </div>
   <div class="flex items-center gap-3">
-    <a href="/configuracoes_admin.html" class="p-2 rounded-full transition-colors text-[#5b5b62] hover:bg-[#f0f2f8]" aria-label="Configuracoes">
+    <a href="/configuracoes_admin.html" class="p-2 rounded-full transition-colors text-[#5b5b62] hover:bg-[#f0f2f8]" aria-label="Configurações">
       <span class="material-symbols-outlined">settings</span>
     </a>
     <div class="h-9 w-9 rounded-full bg-[#f0f2f8] border-2 border-[#133f8c]/30 flex items-center justify-center">
@@ -97,7 +98,6 @@
     <div class="admin-kpi-card p-5">
       <div class="flex items-center justify-between mb-3">
         <div class="admin-icon-box"><span class="material-symbols-outlined" style="font-size:20px">stars</span></div>
-        <span class="text-xs font-bold text-green-600">▲ 8%</span>
       </div>
       <div id="kpiTotalPontos" class="admin-kpi-number">—</div>
       <div class="text-xs font-semibold uppercase tracking-wide text-[#5b5b62] mt-1">Total de Pontos Emitidos</div>
@@ -105,7 +105,6 @@
     <div class="admin-kpi-card p-5">
       <div class="flex items-center justify-between mb-3">
         <div class="admin-icon-box teal"><span class="material-symbols-outlined" style="font-size:20px">redeem</span></div>
-        <span class="text-xs font-bold text-blue-600">▼ 3%</span>
       </div>
       <div id="kpiPontosResgatados" class="admin-kpi-number" style="color:#4c1d95">—</div>
       <div class="text-xs font-semibold uppercase tracking-wide text-[#5b5b62] mt-1">Pontos Resgatados</div>
@@ -122,7 +121,7 @@
         <div class="admin-icon-box"><span class="material-symbols-outlined" style="font-size:20px">people</span></div>
       </div>
       <div id="kpiUsuariosComPontos" class="admin-kpi-number">—</div>
-      <div class="text-xs font-semibold uppercase tracking-wide text-[#5b5b62] mt-1">Usuarios com Saldo</div>
+      <div class="text-xs font-semibold uppercase tracking-wide text-[#5b5b62] mt-1">Usuários com Saldo</div>
     </div>
   </section>
 
@@ -170,8 +169,8 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-widest text-[#5b5b62] mb-1">Motivo (obrigatorio)</label>
-          <textarea id="pontosMotivo" rows="2" placeholder="Ex: Bonus de boas-vindas, correcao de sistema..." class="w-full rounded-xl border border-[#e4e7ef] bg-white text-sm text-[#2e2e34] py-2.5 px-3 focus:outline-none focus:border-[#133f8c] resize-none"></textarea>
+          <label class="block text-xs font-semibold uppercase tracking-widest text-[#5b5b62] mb-1">Motivo (obrigatório)</label>
+          <textarea id="pontosMotivo" rows="2" placeholder="Ex: Bônus de boas-vindas, correção de sistema..." class="w-full rounded-xl border border-[#e4e7ef] bg-white text-sm text-[#2e2e34] py-2.5 px-3 focus:outline-none focus:border-[#133f8c] resize-none"></textarea>
         </div>
         <div class="flex gap-3 pt-2">
           <button id="btnAplicarPontos" class="flex-1 bg-brand-gradient text-white font-bold text-sm py-3 rounded-xl hover:opacity-90 active:scale-95 transition-all">
@@ -186,7 +185,7 @@
 
     <!-- Data de nascimento bloqueada para cliente (somente admin altera) -->
     <div class="admin-card p-6 space-y-5">
-      <h2 class="font-headline font-bold text-lg text-[#2e2e34]">Regras de Pontuacao</h2>
+      <h2 class="font-headline font-bold text-lg text-[#2e2e34]">Regras de Pontuação</h2>
       <div class="space-y-4">
         <div class="flex items-start gap-3 p-4 rounded-xl bg-[#f0f2f8]">
           <div class="admin-icon-box purple mt-0.5"><span class="material-symbols-outlined" style="font-size:18px">cake</span></div>
@@ -269,7 +268,7 @@
     <span class="material-symbols-outlined" style="font-size:22px;font-variation-settings:'FILL' 1">stars</span>Pontos
   </a>
   <a href="/relat_rios_gerais_master.html" class="flex-1 flex flex-col items-center justify-center py-3 text-[#5b5b62] text-[10px] font-bold uppercase tracking-wide gap-0.5">
-    <span class="material-symbols-outlined" style="font-size:22px">analytics</span>Relatorios
+    <span class="material-symbols-outlined" style="font-size:22px">analytics</span>Relatórios
   </a>
   <a href="/configuracoes_admin.html" class="flex-1 flex flex-col items-center justify-center py-3 text-[#5b5b62] text-[10px] font-bold uppercase tracking-wide gap-0.5">
     <span class="material-symbols-outlined" style="font-size:22px">settings</span>Config

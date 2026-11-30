@@ -130,7 +130,7 @@ button { font-family: inherit; }
     background: var(--surface); border-right: 1px solid var(--border);
     padding: 22px 16px;
   }
-  body { padding-left: var(--side-w); }
+  body:has(> .ap-side) { padding-left: var(--side-w); }
 }
 .ap-brand { display: flex; align-items: center; gap: 11px; padding: 4px 10px 20px; }
 .ap-brand__mark {
@@ -928,6 +928,10 @@ body.ap-authbody > section { min-height: 0; }
   width: min(var(--shell), calc(100% - 32px)); margin: 14px auto 0; padding: 12px 14px;
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--r-md); box-shadow: var(--shadow-1);
+}
+/* Admin: o banner fica fora do <main>, entao precisa desviar do menu lateral fixo (w-64). */
+@media (min-width: 1024px) {
+  body:has(> aside.fixed.w-64) > .tdt-install-bar { width: auto; margin: 14px 28px 0 calc(16rem + 28px); }
 }
 .tdt-install-bar__icon {
   width: 40px; height: 40px; border-radius: var(--r-sm); flex: 0 0 auto;
@@ -2540,3 +2544,98 @@ body[data-page="minhas_campanhas_loja"] button[id*="ancel"] {
 
 .border-\[\#e9e7f1\], .border-\[\#dedbe7\], .border-\[\#e4e7ef\] { border-color: var(--border); }
 .border-\[\#4c1d95\], .border-\[\#133f8c\] { border-color: var(--accent); }
+
+/* ==========================================================================
+   Admin: cores fixas no HTML (#2e2e34 / #5b5b62) acompanham o tema.
+   ========================================================================== */
+[data-theme="dark"] [style*="color:#2e2e34"] { color: var(--text) !important; }
+[data-theme="dark"] [style*="color:#5b5b62"] { color: var(--text-muted) !important; }
+
+/* Admin: grafico "Crescimento da Base" (as regras ficavam no i9plus-phase8.css removido). */
+.admin-graph-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12px; color: var(--text-muted); }
+.admin-graph-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.admin-graph-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.admin-growth-chart { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end; min-height: 210px; }
+.admin-growth-column { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.admin-growth-bars { display: flex; align-items: flex-end; gap: 4px; height: 160px; }
+.admin-growth-bar { width: 14px; border-radius: 6px 6px 2px 2px; }
+.admin-growth-bar--users { background: var(--accent); }
+.admin-growth-bar--companies { background: #6d7cff; }
+.admin-growth-label { font-size: 11px; font-weight: 700; color: var(--text); }
+.admin-growth-subtitle { font-size: 10px; color: var(--text-muted); }
+
+/* Utilitarios responsivos usados nas paginas e ausentes do subconjunto acima (o app nao carrega o Tailwind). */
+@media (min-width: 640px) {
+  .sm\:col-span-2 { grid-column: span 2 / span 2; }
+}
+@media (min-width: 768px) {
+  .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .md\:col-span-3 { grid-column: span 3 / span 3; }
+  .md\:items-center { align-items: center; }
+  .md\:items-start { align-items: flex-start; }
+  .md\:items-end { align-items: flex-end; }
+  .md\:justify-between { justify-content: space-between; }
+  .md\:block { display: block; }
+  .md\:p-5 { padding: 1.25rem; }
+  .md\:w-80 { width: 20rem; }
+  .md\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+  .md\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+  .md\:text-6xl { font-size: 3.75rem; line-height: 1; }
+}
+@media (min-width: 1024px) {
+  .lg\:col-span-1 { grid-column: span 1 / span 1; }
+  .lg\:col-span-2 { grid-column: span 2 / span 2; }
+  .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .lg\:flex-row { flex-direction: row; }
+  .lg\:items-center { align-items: center; }
+  .lg\:items-start { align-items: flex-start; }
+  .lg\:gap-6 { gap: 1.5rem; }
+  .lg\:space-y-0 > * + * { margin-top: 0; }
+  .lg\:w-64 { width: 16rem; }
+  .lg\:max-w-\[920px\] { max-width: 920px; }
+  .lg\:pb-6 { padding-bottom: 1.5rem; }
+  .lg\:pb-8 { padding-bottom: 2rem; }
+  .lg\:pb-10 { padding-bottom: 2.5rem; }
+  .lg\:bottom-12 { bottom: 3rem; }
+  .lg\:right-12 { right: 3rem; }
+}
+@media (min-width: 1280px) {
+  .xl\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xl\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .xl\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .xl\:col-span-2 { grid-column: span 2 / span 2; }
+}
+
+/* Admin: listas de ranking/status (as regras ficavam no i9plus-phase8.css removido). */
+.admin-graph-shell { display: grid; gap: 18px; }
+.admin-rank-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-2);
+}
+.admin-rank-meta { min-width: 0; }
+.admin-rank-title { color: var(--text); font-size: 0.92rem; font-weight: 800; }
+.admin-rank-subtitle { margin-top: 2px; color: var(--text-muted); font-size: 0.75rem; }
+.admin-rank-value { white-space: nowrap; font-size: 0.82rem; font-weight: 800; color: var(--accent); }
+
+/* Cores do tema Material antigo (dependiam da config do Tailwind) mapeadas para os tokens atuais. */
+.text-on-primary { color: var(--accent-ink); }
+.text-error { color: #e5484d; }
+.border-error { border-color: #e5484d; }
+.text-secondary { color: var(--text-muted); }
+.text-tertiary-container { color: var(--text-muted); }
+.border-primary { border-color: var(--accent); }
+.border-outline, .border-outline-variant, .border-surface, .border-surface-variant, .border-surface-container { border-color: var(--border); }
+.bg-surface-container-highest { background-color: var(--surface-2); }
+.bg-on-surface-variant { background-color: var(--text-muted); }
+.bg-brand-gradient, .bg-vibrant-gradient { background: linear-gradient(140deg, var(--accent-2), var(--accent)); color: #fff; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Tema escuro: utilitarios "claros" do Tailwind (agora gerados em tdt-utilities.css) seguem as superficies do tema. */
+[data-theme="dark"] .bg-white { background-color: var(--surface); }
+[data-theme="dark"] .bg-slate-50, [data-theme="dark"] .bg-gray-50 { background-color: var(--surface-2); }
+[data-theme="dark"] .bg-slate-100, [data-theme="dark"] .bg-slate-200 { background-color: var(--surface-2); }
+[data-theme="dark"] .text-gray-900, [data-theme="dark"] .text-gray-800, [data-theme="dark"] .text-slate-800 { color: var(--text); }
+[data-theme="dark"] .text-gray-700, [data-theme="dark"] .text-slate-700 { color: var(--text-muted); }
+[data-theme="dark"] .border-slate-100, [data-theme="dark"] .border-slate-200, [data-theme="dark"] .border-gray-200 { border-color: var(--border); }

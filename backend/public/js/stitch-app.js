@@ -509,7 +509,7 @@
     try {
       sessionStorage.setItem(STORAGE.accessNotice, JSON.stringify({ message, tone }));
     } catch (err) {
-      console.warn('Nao foi possivel salvar aviso temporario de acesso.', err?.message || err);
+      console.warn('Não foi possível salvar aviso temporário de acesso.', err?.message || err);
     }
   }
 
@@ -524,7 +524,7 @@
       }
     } catch (err) {
       sessionStorage.removeItem(STORAGE.accessNotice);
-      console.warn('Nao foi possivel consumir aviso temporario de acesso.', err?.message || err);
+      console.warn('Não foi possível consumir aviso temporário de acesso.', err?.message || err);
     }
   }
 
@@ -532,7 +532,7 @@
     try {
       sessionStorage.setItem(STORAGE.pushPrompt, safeText(reason, 'login') || 'login');
     } catch (err) {
-      console.warn('Nao foi possivel registrar o prompt de push.', err?.message || err);
+      console.warn('Não foi possível registrar o prompt de push.', err?.message || err);
     }
   }
 
@@ -540,7 +540,7 @@
     try {
       return safeText(sessionStorage.getItem(STORAGE.pushPrompt) || '', '');
     } catch (err) {
-      console.warn('Nao foi possivel ler o prompt de push.', err?.message || err);
+      console.warn('Não foi possível ler o prompt de push.', err?.message || err);
       return '';
     }
   }
@@ -549,7 +549,7 @@
     try {
       sessionStorage.removeItem(STORAGE.pushPrompt);
     } catch (err) {
-      console.warn('Nao foi possivel limpar o prompt de push.', err?.message || err);
+      console.warn('Não foi possível limpar o prompt de push.', err?.message || err);
     }
   }
 
@@ -595,13 +595,13 @@
   function companyAccessMessage(data, fallback = 'Acesso operacional indisponível para esta empresa.') {
     const error = String(data?.error || '').trim();
     if (error === 'company_not_linked') {
-      return 'Sua conta de empresa ainda nao esta vinculada a um estabelecimento ativo.';
+      return 'Sua conta de empresa ainda não esta vinculada a um estabelecimento ativo.';
     }
     if (error === 'company_not_found') {
-      return 'Nao encontramos um estabelecimento ativo vinculado a este login.';
+      return 'Não encontramos um estabelecimento ativo vinculado a este login.';
     }
     if (error === 'company_status_blocked') {
-      return data?.message || 'Esta empresa ainda nao pode operar nesta etapa.';
+      return data?.message || 'Esta empresa ainda não pode operar nesta etapa.';
     }
     if (error === 'subscription_blocked') {
       return data?.message || 'A operação desta empresa está temporariamente bloqueada.';
@@ -958,7 +958,7 @@
 
     const logout = () => {
       clear();
-      saveAccessNotice('Sessao encerrada.', 'info');
+      saveAccessNotice('Sessão encerrada.', 'info');
       window.location.href = '/entrar.html';
     };
 
@@ -984,7 +984,7 @@
 
       if (res.status === 401) {
         clear();
-        redirectToLogin('Sessao expirada. Faça login novamente.');
+        redirectToLogin('Sessão expirada. Faça login novamente.');
         return null;
       }
       if (storedUser && storedUser.perfil) {
@@ -992,7 +992,7 @@
         validatedToken = null;
         return userCache;
       }
-      console.warn('Sessao nao validada por /auth/me; sem dados de usuario no storage.');
+      console.warn('Sessão não validada por /auth/me; sem dados de usuário no storage.');
       clear();
       redirectToLogin('Faça login para continuar.');
       return null;
@@ -1026,7 +1026,7 @@
 
   function getScopeForCurrentPage() {
     const pageGroups = {
-      admin: ['dashboard_admin_master', 'gest_o_de_estabelecimentos', 'gest_o_de_usu_rios_master', 'gest_o_de_clientes_master', 'relat_rios_gerais_master', 'tickets_admin_master', 'banners_e_categorias_master', 'configuracoes_admin'],
+      admin: ['dashboard_admin_master', 'gest_o_de_estabelecimentos', 'gest_o_de_usu_rios_master', 'gest_o_de_clientes_master', 'relat_rios_gerais_master', 'tickets_admin_master', 'banners_e_categorias_master', 'configuracoes_admin', 'gestao_pontos'],
       empresa: ['dashboard_parceiro', 'gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja', 'clientes_fidelizados_loja'],
       cliente: ['meus_pontos', 'parceiros_tem_de_tudo', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente'],
     };
@@ -1581,10 +1581,10 @@
           btn.disabled = true;
           try {
             const result = await push.subscribe();
-            ui.message(result.message || 'Notificacoes ativadas neste dispositivo.', 'success');
+            ui.message(result.message || 'Notificações ativadas neste dispositivo.', 'success');
           } catch (err) {
             console.error('push_toggle_fail', err);
-            ui.message(err?.message || 'Nao foi possivel ativar as notificacoes neste momento.', 'error');
+            ui.message(err?.message || 'Não foi possível ativar as notificações neste momento.', 'error');
           } finally {
             btn.disabled = previousDisabled;
           }
@@ -1612,7 +1612,7 @@
             await notifications.markAllRead().catch(() => null);
           } catch (err) {
             console.error('notifications_button_fail', err);
-            ui.message('Nao foi possivel carregar notificacoes agora.', 'error');
+            ui.message('Não foi possível carregar notificações agora.', 'error');
           } finally {
             btn.disabled = previousDisabled;
           }
@@ -1792,7 +1792,7 @@
         <div>
           <p class="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">Painel master</p>
           <h2 class="mt-2 font-headline text-xl font-extrabold text-on-surface">Controle da plataforma</h2>
-          <p class="mt-2 max-w-3xl text-sm leading-6 text-on-surface-variant">Empresas, vencimentos, cobranca, campanhas e crescimento ficam aqui. A operacao com clientes e os pontos continuam na area da empresa.</p>
+          <p class="mt-2 max-w-3xl text-sm leading-6 text-on-surface-variant">Empresas, vencimentos, cobranca, campanhas e crescimento ficam aqui. A operação com clientes e os pontos continuam na area da empresa.</p>
         </div>
         <div class="grid gap-2 sm:grid-cols-3">
           <a class="empresa-shortcut-card" href="/gest_o_de_estabelecimentos.html">
@@ -1878,16 +1878,16 @@
       </div>
       <div class="app-status-strip mt-5">
         <div class="app-status-chip">
-          <span class="app-status-chip__label">Vinculo real</span>
+          <span class="app-status-chip__label">Vínculo real</span>
           <span class="app-status-chip__value">Leia o QR da empresa para entrar na base certa.</span>
         </div>
         <div class="app-status-chip">
           <span class="app-status-chip__label">Push real</span>
-          <span class="app-status-chip__value">Notificacoes chegam mesmo deslogado se este aparelho continuar com permissao ativa.</span>
+          <span class="app-status-chip__value">Notificações chegam mesmo deslogado se este aparelho continuar com permissao ativa.</span>
         </div>
         <div class="app-status-chip">
           <span class="app-status-chip__label">Validacao presencial</span>
-          <span class="app-status-chip__value">Leia o QR da empresa no balcao para resgatar bonus, fidelidade e promocoes.</span>
+          <span class="app-status-chip__value">Leia o QR da empresa no balcao para resgatar bônus, fidelidade e promocoes.</span>
         </div>
       </div>
     `;
@@ -2306,8 +2306,8 @@
             <div class="flex items-start justify-between gap-4">
               <div class="space-y-2">
                 <span class="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em]" data-push-prompt-kicker>Bem-vindo</span>
-                <h2 class="text-2xl font-extrabold leading-tight" data-push-prompt-title>Ative as notificacoes neste dispositivo</h2>
-                <p class="max-w-lg text-sm leading-6 text-white/82" data-push-prompt-body>Receba promocoes e beneficios das empresas vinculadas a sua conta.</p>
+                <h2 class="text-2xl font-extrabold leading-tight" data-push-prompt-title>Ative as notificações neste dispositivo</h2>
+                <p class="max-w-lg text-sm leading-6 text-white/82" data-push-prompt-body>Receba promoções e beneficios das empresas vinculadas a sua conta.</p>
               </div>
               <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/15" data-push-prompt-close aria-label="Fechar">
                 <span class="material-symbols-outlined">close</span>
@@ -2322,10 +2322,10 @@
               </div>
               <span class="inline-flex rounded-full bg-slate-100 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500" data-push-prompt-badge>Verificando</span>
             </div>
-            <p class="text-sm leading-6 text-slate-500" data-push-prompt-helper>Toque no botao abaixo para concluir a ativacao real das notificacoes neste aparelho.</p>
+            <p class="text-sm leading-6 text-slate-500" data-push-prompt-helper>Toque no botao abaixo para concluir a ativacao real das notificações neste aparelho.</p>
             <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-              <button type="button" class="app-secondary-button justify-center" data-push-prompt-secondary>Agora nao</button>
-              <button type="button" class="app-primary-button justify-center" data-push-prompt-primary>Ativar notificacoes</button>
+              <button type="button" class="app-secondary-button justify-center" data-push-prompt-secondary>Agora não</button>
+              <button type="button" class="app-primary-button justify-center" data-push-prompt-primary>Ativar notificações</button>
             </div>
           </div>
         </div>`;
@@ -2362,10 +2362,10 @@
           await refreshAllCards();
 
           if (result?.success) {
-            ui.message(result.message || 'Notificacoes ativadas neste dispositivo.', 'success');
+            ui.message(result.message || 'Notificações ativadas neste dispositivo.', 'success');
             wrapper.classList.add('hidden');
           } else {
-            ui.message(state?.status || 'Nao foi possivel ativar as notificacoes neste momento.', state?.tone || 'warning');
+            ui.message(state?.status || 'Não foi possível ativar as notificações neste momento.', state?.tone || 'warning');
           }
         } catch (err) {
           console.error('push_prompt_subscribe_fail', err);
@@ -2373,7 +2373,7 @@
           promptState = state;
           updatePromptModal(state, reason);
           await refreshAllCards();
-          ui.message(err?.message || 'Nao foi possivel ativar as notificacoes neste momento.', 'error');
+          ui.message(err?.message || 'Não foi possível ativar as notificações neste momento.', 'error');
         } finally {
           primary.disabled = false;
         }
@@ -2406,11 +2406,11 @@
       if (body) body.textContent = copy.body;
       if (badge) badge.textContent = state?.badge || 'Verificando';
       if (status) status.textContent = state?.status || 'Verificando suporte e permissao...';
-      if (helper) helper.textContent = state?.helper || 'Toque no botao abaixo para concluir a ativacao real das notificacoes neste aparelho.';
+      if (helper) helper.textContent = state?.helper || 'Toque no botao abaixo para concluir a ativacao real das notificações neste aparelho.';
 
       const actionable = canTriggerPermissionPrompt(state);
       if (primary) {
-        primary.textContent = actionable ? 'Ativar notificacoes' : 'Entendi';
+        primary.textContent = actionable ? 'Ativar notificações' : 'Entendi';
       }
       if (secondary) {
         secondary.classList.toggle('hidden', !actionable);
@@ -2565,7 +2565,7 @@
       return {
         success: true,
         state: await getState(),
-        message: data?.message || 'Notificacoes ativadas neste dispositivo.',
+        message: data?.message || 'Notificações ativadas neste dispositivo.',
       };
     }
 
@@ -2606,7 +2606,7 @@
       return {
         success: true,
         state: await getState(),
-        message: data?.message || 'Notificacoes desativadas neste dispositivo.',
+        message: data?.message || 'Notificações desativadas neste dispositivo.',
       };
     }
 
@@ -2626,14 +2626,14 @@
           // pendente no servidor NÃO impede pedir a permissão do navegador.
           if (['ios_install_required', 'unsupported', 'denied'].includes(currentState?.key)) {
             await openPrompt('manual', currentState);
-            ui.message(currentState?.status || 'Verifique o status das notificacoes neste dispositivo.', currentState?.tone || 'info');
+            ui.message(currentState?.status || 'Verifique o status das notificações neste dispositivo.', currentState?.tone || 'info');
             return;
           }
 
           const result = await subscribe();
           paintCard(card, result.state);
           if (result.success) {
-            ui.message(result.message || 'Notificacoes ativadas neste dispositivo.', 'success');
+            ui.message(result.message || 'Notificações ativadas neste dispositivo.', 'success');
           } else if (result.message) {
             // Ex.: permissão concedida, mas o envio do servidor ainda está pendente.
             ui.message(result.message, 'info');
@@ -2655,7 +2655,7 @@
         try {
           const result = await unregister();
           paintCard(card, result.state);
-          ui.message(result.message || 'Notificacoes desativadas neste dispositivo.', 'info');
+          ui.message(result.message || 'Notificações desativadas neste dispositivo.', 'info');
         } catch (err) {
           console.error('push_unsubscribe_fail', err);
           await refreshCard(card);
@@ -2724,7 +2724,7 @@
         // So forca logout/redirecionamento quando a validacao central de sesso falha.
         if (path === '/auth/me') {
           auth.clear();
-          saveAccessNotice('Sessao expirada. Faça login novamente.', 'warning');
+          saveAccessNotice('Sessão expirada. Faça login novamente.', 'warning');
           setTimeout(() => (window.location.href = buildLoginRedirect()), 300);
         } else {
           console.warn('401 em recurso protegido (sem logout forcado):', path);
@@ -2805,7 +2805,7 @@
     const normalized = normalizePushDeliveryMetrics(metrics);
     const detail = [
       `Elegiveis: ${normalized.totalElegiveis}`,
-      `Com notificacoes ativas: ${normalized.totalComSubscription}`,
+      `Com notificações ativas: ${normalized.totalComSubscription}`,
       `Enviados: ${normalized.enviados}`,
       `Falhas: ${normalized.falhas}`,
       `Sem subscription: ${normalized.ignoradosSemSubscription}`,
@@ -2816,9 +2816,9 @@
     if (normalized.status === 'config_missing') {
       short = normalized.message || 'Configuração de push pendente no servidor.';
     } else if (normalized.status === 'no_subscription') {
-      short = normalized.message || `Nenhum ${subject} elegivel ativou notificacoes neste dispositivo ainda.`;
+      short = normalized.message || `Nenhum ${subject} elegível ativou notificações neste dispositivo ainda.`;
     } else if (normalized.status === 'failed') {
-      short = normalized.message || `Nao foi possivel entregar a notificacao para ${subject}.`;
+      short = normalized.message || `Não foi possível entregar a notificação para ${subject}.`;
     }
 
     return {
@@ -3238,7 +3238,7 @@
       if (progressBar) progressBar.style.width = `${perc}%`;
 
       const progressMsg = document.getElementById('hero-progress-msg');
-      if (progressMsg) progressMsg.textContent = `Faltam ${Math.max(meta - saldo, 0)} pontos para o proximo nivel.`;
+      if (progressMsg) progressMsg.textContent = `Faltam ${Math.max(meta - saldo, 0)} pontos para o próximo nivel.`;
 
       const ganhosInfo = document.querySelector('button.w-full.mb-10 p.text-on-surface-variant');
       if (ganhosInfo) ganhosInfo.textContent = `Ganhos: ${totalGanho.toLocaleString('pt-BR')} | Resgates: ${totalGasto.toLocaleString('pt-BR')}`;
@@ -3256,7 +3256,7 @@
       const historicoContainer = document.getElementById('historicoContainer');
       if (historicoContainer) {
         if (!historico.length) {
-          historicoContainer.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">Sem historico de pontos.</p>';
+          historicoContainer.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">Sem histórico de pontos.</p>';
         } else {
           historicoContainer.innerHTML = historico.slice(0, 5).map((item) => {
             const pontos = Number(item.pontos || 0);
@@ -3995,7 +3995,7 @@
             return;
           }
 
-          actionEl.textContent = 'Aguardar periodo valido';
+          actionEl.textContent = 'Aguardar período válido';
           actionEl.onclick = null;
           actionEl.disabled = true;
           actionEl.classList.add('opacity-60', 'cursor-not-allowed');
@@ -4095,14 +4095,13 @@
           actionEl.classList.remove('opacity-60', 'cursor-not-allowed');
 
           if (rewardAvailable && loyalty?.id) {
-            actionEl.textContent = 'Retirar recompensa: mostrar meu QR';
+            actionEl.textContent = 'Retirar recompensa';
             actionEl.onclick = showMyQr;
             return;
           }
 
           if (loyalty?.id) {
-            const perVisit = Number(loyalty?.pontos_por_visita || progress?.points_per_visit || 1);
-            actionEl.textContent = `Ganhar +${perVisit}: mostrar meu QR`;
+            actionEl.textContent = 'Mostrar meu QR';
             actionEl.onclick = showMyQr;
             return;
           }
@@ -4121,13 +4120,13 @@
           const title = safeText(reminder?.titulo, 'Lembrete de retorno');
           const message = safeText(
             reminder?.mensagem,
-            'A empresa pode reenviar clientes vinculados que ficaram um periodo sem visitar o estabelecimento.'
+            'A empresa pode reenviar clientes vinculados que ficaram um período sem visitar o estabelecimento.'
           );
           const intervalDays = Number(reminder?.dias_sem_visita || reminder?.dias_ausencia || 0);
           const notificationTitle = safeText(reminder?.notification_title, title);
           const notificationBody = safeText(
             reminder?.notification_body,
-            'Ative as notificacoes para receber o convite de retorno no seu dispositivo.'
+            'Ative as notificações para receber o convite de retorno no seu dispositivo.'
           );
 
           card.className = 'overflow-hidden rounded-[24px] bg-slate-50';
@@ -4146,7 +4145,7 @@
                 <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Push configurado</p>
                 <p class="mt-2 text-sm leading-6 text-slate-600">${escapeHtml(notificationTitle)} - ${escapeHtml(notificationBody)}</p>
               </div>
-              <p class="text-sm font-semibold text-slate-500">${intervalDays > 0 ? `Envio automático após ${plural(intervalDays, 'dia')} sem visita.` : 'Intervalo de retorno nao configurado.'}</p>
+              <p class="text-sm font-semibold text-slate-500">${intervalDays > 0 ? `Envio automático após ${plural(intervalDays, 'dia')} sem visita.` : 'Intervalo de retorno não configurado.'}</p>
             </div>
           `;
         };
@@ -4780,7 +4779,7 @@
       }
 
       if (!promos.res?.ok && viewer?.perfil === 'cliente') {
-        ui.message('Promocoes deste parceiro indisponiveis no momento.', 'warning');
+        ui.message('Promoções deste parceiro indisponiveis no momento.', 'warning');
       }
 
       const listaProdutos = toArray(produtos.data?.data || produtos.data?.produtos || produtos.data);
@@ -4978,7 +4977,7 @@
       if (promos.length) {
         const promosWrap = document.createElement('section');
         promosWrap.className = 'max-w-6xl mx-auto px-4 pt-4';
-        promosWrap.innerHTML = `<h3 class="text-lg font-semibold text-on-surface mb-3">Promocoes instantaneas</h3>
+        promosWrap.innerHTML = `<h3 class="text-lg font-semibold text-on-surface mb-3">Promoções instantaneas</h3>
           <div id="promosGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>`;
         host.appendChild(promosWrap);
 
@@ -5145,7 +5144,7 @@
       loading?.classList.add('hidden');
       let itens = data?.data?.data || data?.data || [];
       ui.clearPageState();
-      if (summaryText) summaryText.textContent = `Voce tem ${itens.length} atividades registradas.`;
+      if (summaryText) summaryText.textContent = `Você tem ${itens.length} atividades registradas.`;
       render(itens, 'todas');
       setActiveFilter('todas');
       filterButtons.forEach((btn) =>
@@ -5324,7 +5323,7 @@
       if (heroStatus) heroStatus.textContent = user?.status || 'Ativo';
       if (heroPoints) heroPoints.textContent = pontos;
       if (heroMetricLabel) heroMetricLabel.textContent = 'pontos';
-      if (heroProgressText) heroProgressText.textContent = `Faltam ${nextTarget - pontos} para o proximo nivel`;
+      if (heroProgressText) heroProgressText.textContent = `Faltam ${nextTarget - pontos} para o próximo nivel`;
       if (heroProgressBar) heroProgressBar.style.width = `${perc}%`;
 
       if (perfil === 'empresa') {
@@ -5530,7 +5529,7 @@
 
       document.getElementById('logoutBtn')?.addEventListener('click', () => {
         auth.logout();
-        ui.message('Sessao encerrada.', 'success');
+        ui.message('Sessão encerrada.', 'success');
         setTimeout(() => (window.location.href = '/entrar.html'), 400);
       });
 
@@ -5552,7 +5551,7 @@
                     <span class="material-symbols-outlined text-primary text-xl">group_add</span>
                     Indique e ganhe
                   </h3>
-                  <p class="mt-2 text-sm leading-6 text-on-surface-variant">Compartilhe seu codigo e ganhe <strong>50 pontos</strong> por cada amigo que se cadastrar.</p>
+                  <p class="mt-2 text-sm leading-6 text-on-surface-variant">Compartilhe seu código e ganhe <strong>50 pontos</strong> por cada amigo que se cadastrar.</p>
                 </div>
                 <span class="rounded-full bg-surface-container px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-on-surface-variant">Demo</span>
               </div>
@@ -5657,8 +5656,8 @@
           const container = document.getElementById('empresaQRContainer');
           if (!container) return;
           const { res, data } = await api.request('/empresa/qrcodes');
-          if (handleCompanyAccessFailure(res, data, 'Nao foi possivel carregar o QR Code operacional desta empresa.')) {
-            container.innerHTML = '<p class="text-sm text-outline">QR Code indisponivel enquanto o acesso operacional da empresa nao for liberado.</p>';
+          if (handleCompanyAccessFailure(res, data, 'Não foi possível carregar o QR Code operacional desta empresa.')) {
+            container.innerHTML = '<p class="text-sm text-outline">QR Code indisponivel enquanto o acesso operacional da empresa não for liberado.</p>';
             return;
           }
           const qrList = data?.data || [];
@@ -5670,12 +5669,12 @@
                 <span class="text-xs font-mono text-on-surface break-all">${escapeHtml(qr.code)}</span>
               </div>
               <div class="flex flex-wrap items-center justify-center gap-2">
-                <button id="copiarQrLoja" class="px-3 py-1.5 rounded-lg bg-surface-container text-xs font-semibold text-on-surface">Copiar codigo</button>
+                <button id="copiarQrLoja" class="px-3 py-1.5 rounded-lg bg-surface-container text-xs font-semibold text-on-surface">Copiar código</button>
                 <button id="copiarLinkQrLoja" class="px-3 py-1.5 rounded-lg bg-surface-container text-xs font-semibold text-on-surface">Copiar link</button>
               </div>
               <p class="text-[10px] text-outline mt-1">Scans: ${escapeHtml(qr.usage_count || 0)} | Ativo: ${qr.active ? 'Sim' : 'Nao'}</p>`;
             document.getElementById('copiarQrLoja')?.addEventListener('click', () => {
-              navigator.clipboard.writeText(qr.code).then(() => ui.message('Codigo da loja copiado.', 'success'));
+              navigator.clipboard.writeText(qr.code).then(() => ui.message('Código da loja copiado.', 'success'));
             });
             document.getElementById('copiarLinkQrLoja')?.addEventListener('click', () => {
               navigator.clipboard.writeText(qr.scan_url || '').then(() => ui.message('Link publico do QR copiado.', 'success'));
@@ -5774,7 +5773,7 @@
           return true;
         }
 
-        const message = data?.message || 'Nao foi possivel vincular esta empresa.';
+        const message = data?.message || 'Não foi possível vincular esta empresa.';
         emitQrValidationResult({
           ok: false,
           codigo,
@@ -5892,9 +5891,9 @@
         api.request('/empresa/perfil', {}, { notify: false }),
       ]);
       if (
-        handleCompanyAccessFailure(promos.res, promos.data, 'Nao foi possivel carregar as ofertas desta empresa.')
-        || handleCompanyAccessFailure(resumo.res, resumo.data, 'Nao foi possivel carregar o resumo operacional desta empresa.')
-        || handleCompanyAccessFailure(qrcodes.res, qrcodes.data, 'Nao foi possivel carregar o QR Code da empresa.')
+        handleCompanyAccessFailure(promos.res, promos.data, 'Não foi possível carregar as ofertas desta empresa.')
+        || handleCompanyAccessFailure(resumo.res, resumo.data, 'Não foi possível carregar o resumo operacional desta empresa.')
+        || handleCompanyAccessFailure(qrcodes.res, qrcodes.data, 'Não foi possível carregar o QR Code da empresa.')
       ) {
         return;
       }
@@ -6103,7 +6102,7 @@
               </div>
               <div class="space-y-3 text-sm text-white/80">
                 <div class="rounded-[18px] bg-white/10 px-4 py-3 ring-1 ring-white/10">
-                  <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">Codigo da empresa</p>
+                  <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">Código da empresa</p>
                   <p class="mt-2 break-all font-mono text-xs text-white">${safeHtml(qrPayload.code)}</p>
                 </div>
               </div>
@@ -6120,13 +6119,13 @@
       if (kpiVolumeDesc) kpiVolumeDesc.textContent = `${plural(cards.novos_clientes_mes, 'cliente novo', 'clientes novos')} no mês atual`;
       if (kpiVolumeTrend) kpiVolumeTrend.textContent = notificacoes > 0
         ? `${plural(notificacoes, 'notificação enviada', 'notificações enviadas')} para clientes vinculados`
-        : 'Nenhuma notificacao enviada ainda';
+        : 'Nenhuma notificação enviada ainda';
 
       if (movDistribuido) movDistribuido.textContent = Number(cards.total_pontos_distribuidos || 0).toLocaleString('pt-BR');
       if (movResgatado) movResgatado.textContent = Number(cards.total_promocoes_resgatadas || 0).toLocaleString('pt-BR');
       if (movClientes) movClientes.textContent = Number(cards.clientes_inativos || 0).toLocaleString('pt-BR');
       if (movMsg) movMsg.textContent = totalAvaliacoes > 0
-        ? `Media de avaliacao atual: ${mediaAvaliacao.toFixed(1).replace('.', ',')}`
+        ? `Média de avaliação atual: ${mediaAvaliacao.toFixed(1).replace('.', ',')}`
         : 'Sem avaliacoes registradas ate o momento.';
 
       if (campanhasBox) {
@@ -6231,7 +6230,7 @@
         ui.setPageState('loading', 'Carregando clientes...');
         const qs = term ? `?busca=${encodeURIComponent(term)}` : '';
         const { res, data } = await api.request(`/empresa/clientes${qs}`);
-        if (handleCompanyAccessFailure(res, data, 'Nao foi possivel carregar os clientes fidelizados.')) {
+        if (handleCompanyAccessFailure(res, data, 'Não foi possível carregar os clientes fidelizados.')) {
           return;
         }
         const payload = data?.data || {};
@@ -6308,7 +6307,7 @@
       ]);
       const { res, data } = promotionsResponse;
       const formMessageEl = document.getElementById('ofertaMsg');
-      if (handleCompanyAccessFailure(res, data, 'Nao foi possivel carregar a gestao de ofertas desta empresa.', formMessageEl)) {
+      if (handleCompanyAccessFailure(res, data, 'Não foi possível carregar a gestao de ofertas desta empresa.', formMessageEl)) {
         return;
       }
       const lista = data?.data || data || [];
@@ -7239,12 +7238,12 @@
                 method: 'POST',
               });
               if (res.ok && data?.success) {
-                const summary = formatPushDeliverySummary(data?.meta?.delivery || {}, 'aniversariantes elegiveis');
+                const summary = formatPushDeliverySummary(data?.meta?.delivery || {}, 'aniversariantes elegíveis');
                 const tone = summary.normalized.enviados > 0 ? 'success' : 'warning';
                 setInlineFeedback(birthdayUi.mensagem, summary.detail, tone);
                 ui.message(data?.message || summary.short, tone);
               } else {
-                const summary = formatPushDeliverySummary(data?.meta?.delivery || {}, 'aniversariantes elegiveis');
+                const summary = formatPushDeliverySummary(data?.meta?.delivery || {}, 'aniversariantes elegíveis');
                 setInlineFeedback(birthdayUi.mensagem, summary.detail || (data?.message || ''), data?.error === 'config_missing' ? 'warning' : 'error');
                 ui.message(data?.message || summary.short || 'Não foi possível enviar o bônus aniversário.', data?.error === 'config_missing' ? 'warning' : 'error');
               }
@@ -7315,12 +7314,12 @@
             method: 'POST',
           });
           if (res.ok && data?.success) {
-            const summary = formatPushDeliverySummary(data?.meta?.delivery || {}, 'aniversariantes elegiveis');
+            const summary = formatPushDeliverySummary(data?.meta?.delivery || {}, 'aniversariantes elegíveis');
             const tone = summary.normalized.enviados > 0 ? 'success' : 'warning';
             setInlineFeedback(birthdayUi.mensagem, summary.detail, tone);
             ui.message(summary.normalized.enviados > 0 ? (data?.message || summary.short) : (summary.short || data?.message), tone);
           } else {
-            const summary = formatPushDeliverySummary(data?.meta?.delivery || {}, 'aniversariantes elegiveis');
+            const summary = formatPushDeliverySummary(data?.meta?.delivery || {}, 'aniversariantes elegíveis');
             setInlineFeedback(birthdayUi.mensagem, summary.detail || (data?.message || ''), data?.error === 'config_missing' ? 'warning' : 'error');
             ui.message(summary.short || data?.message || 'Não foi possível enviar o bônus aniversário.', data?.error === 'config_missing' ? 'warning' : 'error');
           }
@@ -7796,7 +7795,7 @@
       return {
         ok: false,
         list: [],
-        message: fallback.data?.message || primary.data?.message || 'Nao foi possivel carregar a base de usuarios.',
+        message: fallback.data?.message || primary.data?.message || 'Não foi possível carregar a base de usuarios.',
       };
     },
 
@@ -7813,7 +7812,7 @@
       ]);
       ui.clearPageState();
       if (!stats.res.ok || !recent.res.ok || !ticketsStatsResp.res.ok || !adminSummaryResp.res.ok || !usersDataset.ok) {
-        ui.message('Parte dos indicadores administrativos nao respondeu. A tela esta exibindo apenas dados reais disponiveis agora.', 'warning');
+        ui.message('Parte dos indicadores administrativos não respondeu. A tela esta exibindo apenas dados reais disponiveis agora.', 'warning');
       }
 
       const ids = (id) => document.getElementById(id);
@@ -7823,7 +7822,7 @@
         hint: ids('adminDashboardSearchHint'),
       };
       const growthSubtitle = document.querySelector('#adminGrowthChart')?.closest('.admin-card')?.querySelector('p.text-xs');
-      if (growthSubtitle) growthSubtitle.textContent = 'Usuarios vs estabelecimentos - ultimos 30 dias';
+      if (growthSubtitle) growthSubtitle.textContent = 'Usuários vs estabelecimentos - últimos 30 dias';
       const statsData = stats.data?.data || stats.data || {};
       const adminSummary = adminSummaryResp.data?.data || {};
       const summaryCards = adminSummary?.cards || {};
@@ -7869,7 +7868,7 @@
         statsData.crescimento_texto,
         summaryCards.total_notificacoes !== undefined
           ? `${plural(summaryCards.total_notificacoes, 'notificação enviada', 'notificações enviadas')} na base.`
-          : 'Dados consolidados dos ultimos 30 dias'
+          : 'Dados consolidados dos últimos 30 dias'
       );
       if (ids('adminTicketsPendentes')) ids('adminTicketsPendentes').textContent = `${Number(totalTicketsPendentes || 0).toLocaleString('pt-BR')} ticket(s) pendente(s)`;
       if (ids('adminTicketsUrgentes')) ids('adminTicketsUrgentes').textContent = totalTicketsUrgentes > 0
@@ -7937,10 +7936,10 @@
       renderMetricRows(
         'adminCompanyStatusList',
         [
-          { label: 'Empresas pendentes', value: Number(dashboardSummary.pending || 0).toLocaleString('pt-BR'), subtitle: 'Aguardando aprovacao comercial' },
-          { label: 'Empresas ativas', value: Number(dashboardSummary.active || 0).toLocaleString('pt-BR'), subtitle: 'Operando no app e no QR fisico' },
+          { label: 'Empresas pendentes', value: Number(dashboardSummary.pending || 0).toLocaleString('pt-BR'), subtitle: 'Aguardando aprovação comercial' },
+          { label: 'Empresas ativas', value: Number(dashboardSummary.active || 0).toLocaleString('pt-BR'), subtitle: 'Operando no app e no QR físico' },
           { label: 'Empresas suspensas', value: Number(dashboardSummary.suspended || 0).toLocaleString('pt-BR'), subtitle: 'Bloqueadas temporariamente' },
-          { label: 'Empresas rejeitadas', value: Number(dashboardSummary.rejected || 0).toLocaleString('pt-BR'), subtitle: 'Cadastros que nao entraram na vitrine' },
+          { label: 'Empresas rejeitadas', value: Number(dashboardSummary.rejected || 0).toLocaleString('pt-BR'), subtitle: 'Cadastros que não entraram na vitrine' },
         ],
         'text-secondary',
         'Resumo de status indisponivel.'
@@ -8009,7 +8008,7 @@
           return `
             <div class="admin-growth-column">
               <div class="admin-growth-bars">
-                <div class="admin-growth-bar admin-growth-bar--users" style="height:${userHeight}px" title="${usersValue} usuario(s)"></div>
+                <div class="admin-growth-bar admin-growth-bar--users" style="height:${userHeight}px" title="${usersValue} usuário(s)"></div>
                 <div class="admin-growth-bar admin-growth-bar--companies" style="height:${companyHeight}px" title="${plural(companiesValue, 'empresa')}"></div>
               </div>
               <div class="admin-growth-label">${escapeHtml(windowRef.label)}</div>
@@ -8020,8 +8019,8 @@
 
         growthChart.insertAdjacentHTML('beforebegin', `
           <div class="admin-graph-legend">
-            <span class="admin-graph-legend-item"><span class="admin-graph-dot" style="background:#4c1d95"></span>Usuarios cadastrados</span>
-            <span class="admin-graph-legend-item"><span class="admin-graph-dot" style="background:#4c1d95"></span>Empresas cadastradas</span>
+            <span class="admin-graph-legend-item"><span class="admin-graph-dot admin-growth-bar--users"></span>Usuários cadastrados</span>
+            <span class="admin-graph-legend-item"><span class="admin-graph-dot admin-growth-bar--companies"></span>Empresas cadastradas</span>
           </div>
         `);
       }
@@ -8080,7 +8079,7 @@
         const target = resolveDashboardSearchTarget(term);
 
         if (!target) {
-          setDashboardSearchHint('Busque por clientes, parceiros, relatorios, conteudo, crescimento ou atividade.', 'warning');
+          setDashboardSearchHint('Busque por clientes, parceiros, relatórios, conteudo, crescimento ou atividade.', 'warning');
           dashboardSearchUi.input?.focus();
           return;
         }
@@ -8107,7 +8106,7 @@
         });
         dashboardSearchUi.input.addEventListener('input', () => {
           if (!dashboardSearchUi.input?.value?.trim()) {
-            setDashboardSearchHint('Busque por clientes, parceiros, relatorios ou conteudo.');
+            setDashboardSearchHint('Busque por clientes, parceiros, relatórios ou conteudo.');
           }
         });
       }
@@ -8297,7 +8296,7 @@
         const tickets = apiTickets;
         const stats = hasStatsData ? statsData : {};
         if (!ticketsResp.res.ok && !statsResp.res.ok) {
-          ui.message('Nao foi possivel carregar os tickets agora.', 'warning');
+          ui.message('Não foi possível carregar os tickets agora.', 'warning');
         }
 
         badge('ticketTotal', Number(toNumber(stats.total, tickets.length)).toLocaleString('pt-BR'));
@@ -8435,7 +8434,7 @@
         const { res, data } = await api.request(`/admin/empresas${params.toString() ? `?${params.toString()}` : ''}`, {}, { notify: false });
         if (!res.ok || data?.success === false) {
           ui.clearPageState();
-          ui.message(data?.message || 'Nao foi possivel carregar os estabelecimentos agora.', 'warning');
+          ui.message(data?.message || 'Não foi possível carregar os estabelecimentos agora.', 'warning');
           return {
             empresas: [],
             summary: admin.summarizeCompanies([]),
@@ -8763,7 +8762,7 @@
       ui.setPageState('loading', 'Carregando usuarios...');
 
       const usersDataset = await admin.loadUsersDataset();
-      if (!usersDataset.ok) return ui.setPageState('error', 'Endpoint de usuarios indisponivel.');
+      if (!usersDataset.ok) return ui.setPageState('error', 'Endpoint de usuários indisponivel.');
       const lista = usersDataset.list;
 
       const isCliente = (u) => (u.perfil || u.role || '').toString().toLowerCase().includes('cliente');
@@ -9107,7 +9106,7 @@
       ui.setPageState('loading', 'Carregando clientes...');
       const usersDataset = await admin.loadUsersDataset();
       if (!usersDataset.ok) {
-        ui.message(usersDataset.message || 'Nao foi possivel carregar os clientes agora.', 'warning');
+        ui.message(usersDataset.message || 'Não foi possível carregar os clientes agora.', 'warning');
       }
       
       let clientes = [];
@@ -9173,11 +9172,11 @@
         }
       };
 
-      const resetPushTester = (message = 'Consulte um cliente e confirme se ha notificacoes ativas neste dispositivo.', tone = 'info') => {
+      const resetPushTester = (message = 'Consulte um cliente e confirme se ha notificações ativas neste dispositivo.', tone = 'info') => {
         selectedPushClient = null;
         if (pushUi.name) pushUi.name.textContent = 'Nenhum cliente selecionado';
         if (pushUi.emailValue) pushUi.emailValue.textContent = 'Busque por nome, e-mail, CPF ou telefone';
-        if (pushUi.subscription) pushUi.subscription.textContent = 'Nao verificado';
+        if (pushUi.subscription) pushUi.subscription.textContent = 'Não verificado';
         if (pushUi.devices) pushUi.devices.textContent = '0 dispositivo(s)';
         if (pushUi.lastSeen) pushUi.lastSeen.textContent = '--';
         if (pushUi.hint) pushUi.hint.textContent = 'Peca para o cliente abrir o app instalado, fazer login e tocar em Ativar notificacoes.';
@@ -9204,7 +9203,7 @@
         if (pushUi.hint) {
           pushUi.hint.textContent = push?.has_active_subscription
             ? 'Cliente apto para receber push neste(s) dispositivo(s).'
-            : 'Cliente ainda nao ativou notificacoes. Peça para abrir o app no iPhone instalado e tocar em Ativar notificacoes.';
+            : 'Cliente ainda não ativou notificacoes. Peça para abrir o app no iPhone instalado e tocar em Ativar notificacoes.';
         }
         if (pushUi.summaryTitle) {
           pushUi.summaryTitle.textContent = push?.has_active_subscription
@@ -9238,7 +9237,7 @@
         if (pushUi.lookup) pushUi.lookup.disabled = false;
 
         if (!result.res.ok || result.data?.success === false) {
-          resetPushTester(result.data?.message || 'Nao foi possivel localizar o cliente para teste de push.', result.res.status === 404 ? 'warning' : 'error');
+          resetPushTester(result.data?.message || 'Não foi possível localizar o cliente para teste de push.', result.res.status === 404 ? 'warning' : 'error');
           return;
         }
 
@@ -9257,7 +9256,7 @@
 
         if (!title || !body || !url) {
           syncAdminPushSendState();
-          setInlineFeedback(pushUi.feedback, 'Preencha titulo, mensagem e URL antes de enviar o push teste.', 'warning');
+          setInlineFeedback(pushUi.feedback, 'Preencha título, mensagem e URL antes de enviar o push teste.', 'warning');
           return;
         }
 
@@ -9283,7 +9282,7 @@
           ui.message(data?.message || 'Push teste enviado com sucesso.', 'success');
         } else {
           const tone = data?.error === 'no_subscription' || data?.error === 'config_missing' ? 'warning' : 'error';
-          const message = data?.message || 'Nao foi possivel enviar o push teste para este cliente.';
+          const message = data?.message || 'Não foi possível enviar o push teste para este cliente.';
           setInlineFeedback(pushUi.feedback, message, tone);
           ui.message(message, tone);
         }
@@ -9440,7 +9439,7 @@
       ]);
       ui.clearPageState();
       if (!stats.res.ok || !checkins.res.ok || !adminSummaryResp.res.ok || !usersDataset.ok) {
-        ui.message('Parte dos dados de relatorios nao respondeu. Apenas informacoes reais disponiveis estao sendo exibidas.', 'warning');
+        ui.message('Parte dos dados de relatórios não respondeu. Apenas informações reais disponiveis estao sendo exibidas.', 'warning');
       }
 
       const statsData = stats.data?.data || stats.data || {};
@@ -9484,8 +9483,8 @@
         safeText(
           statsData.crescimento_texto,
           summaryCards.media_geral_avaliacoes !== undefined
-            ? `Media geral das avaliacoes: ${mediaGeralAvaliacoes}`
-            : 'Dados consolidados dos ultimos 30 dias'
+            ? `Média geral das avaliacoes: ${mediaGeralAvaliacoes}`
+            : 'Dados consolidados dos últimos 30 dias'
         )
       );
 
@@ -9532,7 +9531,7 @@
             { label: 'Promocoes', value: Number(totalPromocoes || 0).toLocaleString('pt-BR') },
             { label: 'Resgates', value: Number(totalResgates || 0).toLocaleString('pt-BR') },
             { label: 'Notificacoes', value: Number(totalNotificacoes || 0).toLocaleString('pt-BR') },
-            { label: 'Media geral de avaliacoes', value: mediaGeralAvaliacoes },
+            { label: 'Média geral de avaliacoes', value: mediaGeralAvaliacoes },
             { label: 'Volume estimado', value: `R$ ${Number(totalVolume || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
           ],
           'text-primary',
@@ -9716,7 +9715,7 @@
         saveBtn?.classList.remove('opacity-70');
 
         if (resp.res.ok && resp.data?.success !== false) {
-          ui.message(resp.data?.message || 'Configuracoes salvas com sucesso.', 'success');
+          ui.message(resp.data?.message || 'Configurações salvas com sucesso.', 'success');
         } else {
           const errors = resp.data?.errors ? Object.values(resp.data.errors).flat().join(' ') : '';
           ui.message(resp.data?.message || errors || 'Erro ao salvar configurações.', 'error');
@@ -9960,7 +9959,7 @@
 
       if (!code) {
         stopSpinner();
-        if (messageEl) messageEl.textContent = 'QR Code da empresa nao informado.';
+        if (messageEl) messageEl.textContent = 'QR Code da empresa não informado.';
         return;
       }
 
@@ -10362,7 +10361,7 @@
               auth.save(createdToken, createdUser);
               savePushPrompt('register');
               const target = resolveCompanyQrRedirect('cliente') || resolvePostLoginTarget('cliente');
-              ui.message('Conta criada. Vamos ativar as notificacoes no proximo passo.', 'success');
+              ui.message('Conta criada. Vamos ativar as notificações no próximo passo.', 'success');
               setTimeout(() => (window.location.href = target), 500);
             } else {
               savePushPrompt('register');
@@ -10462,7 +10461,7 @@
               <div class="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
                 <div class="space-y-4">
                   <label class="block">
-                    <span class="text-xs font-bold uppercase tracking-[0.16em] text-on-surface-variant">Titulo</span>
+                    <span class="text-xs font-bold uppercase tracking-[0.16em] text-on-surface-variant">Título</span>
                     <input data-banner-field="title" class="mt-2 w-full rounded-2xl border border-outline-variant/20 bg-white px-4 py-3 text-sm focus:ring-2 focus:ring-primary" value="${escapeHtml(item?.title || '')}" placeholder="Ex.: Semana de pontos em dobro" />
                   </label>
                   <label class="block">
@@ -10542,7 +10541,7 @@
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h3 class="text-lg font-headline font-bold text-on-surface">Banners</h3>
-                <p class="mt-1 text-sm text-on-surface-variant">Edite titulo, link, imagem e status sem abrir popup.</p>
+                <p class="mt-1 text-sm text-on-surface-variant">Edite título, link, imagem e status sem abrir popup.</p>
               </div>
               <button id="novoBannerBtn" class="content-admin-button ${isReadOnly ? 'content-admin-button--secondary opacity-60 cursor-not-allowed' : 'content-admin-button--primary'}" ${isReadOnly ? 'disabled' : ''}>Novo banner</button>
             </div>
@@ -10600,7 +10599,7 @@
             };
 
             if (!payloadData.title) {
-              ui.message('Informe o titulo do banner.', 'warning');
+              ui.message('Informe o título do banner.', 'warning');
               return;
             }
 
@@ -10709,10 +10708,10 @@
         console.error('admin_content_render_fail', err);
         if (status) status.textContent = 'Conteudo administrativo indisponivel no momento.';
         if (bannersSection) {
-          bannersSection.innerHTML = '<p class="text-sm text-on-surface-variant">Nao foi possivel carregar os banners agora.</p>';
+          bannersSection.innerHTML = '<p class="text-sm text-on-surface-variant">Não foi possível carregar os banners agora.</p>';
         }
         if (categoriasSection) {
-          categoriasSection.innerHTML = '<p class="text-sm text-on-surface-variant">Nao foi possivel carregar as categorias agora.</p>';
+          categoriasSection.innerHTML = '<p class="text-sm text-on-surface-variant">Não foi possível carregar as categorias agora.</p>';
         }
       }
     },

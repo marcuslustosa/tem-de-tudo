@@ -29,6 +29,12 @@ php artisan serve                          # sobe o servidor local
 node --check public/js/stitch-app.js       # valida sintaxe
 npx --yes terser public/js/stitch-app.js --compress --mangle --output public/dist/stitch-app.min.js --comments false
 
+# O app NAO carrega o Tailwind: as classes utilitarias usadas pelas paginas vem de
+# public/css/tdt-utilities.css (gerado). Ao usar uma classe nova, regerar a partir de backend/:
+#   content: public/*.html e public/js/stitch-app.js; corePlugins.preflight = false; entrada "@tailwind utilities;"
+npx --yes tailwindcss@3 -c <config> -i <entrada.css> -o public/css/tdt-utilities.css --minify
+# Cores claras (bg-white, bg-slate-*) tem mapeamento do tema escuro no fim do tdt-ui.css.
+
 # Lint PHP antes de commitar:
 php -l caminho/do/arquivo.php
 ```
