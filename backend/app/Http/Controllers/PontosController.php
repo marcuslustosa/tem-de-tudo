@@ -56,44 +56,10 @@ class PontosController extends Controller
             $empresa = Empresa::findOrFail($request->empresa_id);
 
             if (!$modoCompleto) {
-                $pontosCalculados = $this->calcularPontos((float) $request->valor_compra, $empresa);
-                $user->increment('pontos', $pontosCalculados);
-
-                if (Schema::hasTable('pontos')) {
-                    Ponto::create([
-                        'user_id' => $user->id,
-                        'empresa_id' => $empresa->id,
-                        'pontos' => $pontosCalculados,
-                        'descricao' => $request->observacoes ?: "Acumulo de pontos em {$empresa->nome} - R$ " . number_format((float) $request->valor_compra, 2, ',', '.'),
-                        'tipo' => 'ganho',
-                    ]);
-                }
-
-                $this->registrarAtividade(
-                    $user->id,
-                    'checkin_manual',
-                    "Acumulo manual no {$empresa->nome}",
-                    $pontosCalculados
-                );
-
-                // Notificação push
-                SendWebPushJob::dispatch(
-                    title: '+' . $pontosCalculados . ' pontos!',
-                    body: "Você acumulou pontos em {$empresa->nome}. Saldo: " . ($user->fresh()->pontos) . ' pts.',
-                    data: ['type' => 'checkin', 'empresa' => $empresa->nome, 'url' => '/meus_pontos.html'],
-                    userIds: [$user->id]
-                );
-
                 return response()->json([
-                    'success' => true,
-                    'message' => 'Pontos acumulados com sucesso.',
-                    'data' => [
-                        'modo' => 'manual',
-                        'empresa_id' => $empresa->id,
-                        'pontos_calculados' => $pontosCalculados,
-                        'total_pontos' => $user->fresh()->pontos,
-                    ],
-                ]);
+                    'success' => false,
+                    'message' => 'Os pontos sao lancados pela empresa lendo o seu QR Code no caixa.',
+                ], 409);
             }
 
             // Garantir geolocalizacao configurada na empresa
@@ -739,6 +705,10 @@ class PontosController extends Controller
                 'pontos_distribuidos_mes' => $pontosMes,
                 'cupons_resgatados_mes' => $cuponsMes,
                 'usuarios_ativos_mes' => $usuariosAtivosMes,
+                'pontos_emitidos_total' => $hasPontos ? (int) DB::table('pontos')->where('pontos', '>', 0)->whereNotIn('tipo', ['resgate', 'redeem'])->sum('pontos') : 0,
+                'pontos_resgatados_total' => $hasPontos ? (int) DB::table('pontos')->whereIn('tipo', ['resgate', 'redeem'])->sum(DB::raw('ABS(pontos)')) : 0,
+                'saldo_ativo' => (int) DB::table('users')->where('perfil', 'cliente')->sum('pontos'),
+                'usuarios_com_pontos' => DB::table('users')->where('perfil', 'cliente')->where('pontos', '>', 0)->count(),
             ];
 
             return response()->json([

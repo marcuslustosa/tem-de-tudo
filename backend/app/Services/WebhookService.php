@@ -18,22 +18,51 @@ class WebhookService
      */
     public function disparar(string $evento, array $payload, ?int $empresaId = null): void
     {
-        $query = WebhookSaida::whereTrue('ativo')
-            ->whereJsonContains('eventos', $evento);
-
-        if ($empresaId !== null) {
-            $query->where(fn ($q) => $q->where('empresa_id', $empresaId)->orWhereNull('empresa_id'));
+        // Webhook e da empresa: evento sem empresa nao tem destinatario legitimo.
+        if ($empresaId === null) {
+            return;
         }
 
-        $webhooks = $query->get();
+        $webhooks = WebhookSaida::whereTrue('ativo')
+            ->whereJsonContains('eventos', $evento)
+            ->where('empresa_id', $empresaId)
+            ->get();
 
         foreach ($webhooks as $webhook) {
             $this->enviar($webhook, $evento, $payload);
         }
     }
 
+    public static function urlPublica(string $url): bool
+    {
+        $partes = parse_url($url);
+        if (!is_array($partes) || ($partes['scheme'] ?? '') !== 'https' || empty($partes['host'])) {
+            return false;
+        }
+
+        $host = trim($partes['host'], '[]');
+        $ips = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []);
+        if ($ips === []) {
+            return false;
+        }
+
+        foreach ($ips as $ip) {
+            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private function enviar(WebhookSaida $webhook, string $evento, array $payload): void
     {
+        // Revalida no envio: o DNS pode ter mudado desde o cadastro.
+        if (!self::urlPublica($webhook->url)) {
+            Log::warning('Webhook ignorado: URL nao publica', ['webhook_id' => $webhook->id]);
+            return;
+        }
+
         $body = [
             'evento'     => $evento,
             'timestamp'  => now()->toIso8601String(),
@@ -53,6 +82,7 @@ class WebhookService
 
         try {
             $response = Http::timeout(5)
+                ->withoutRedirecting()
                 ->withHeaders($headers)
                 ->post($webhook->url, $body);
 

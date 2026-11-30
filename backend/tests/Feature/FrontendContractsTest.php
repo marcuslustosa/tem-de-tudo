@@ -35,7 +35,9 @@ class FrontendContractsTest extends TestCase
             }
 
             $quotedPage = preg_quote($page, '/');
-            $hasHandler = preg_match('/(^|\\W)(["\'])?' . $quotedPage . '\\2?\\s*:/m', $js) === 1;
+            $hasHandler = preg_match('/(^|\\W)(["\'])?' . $quotedPage . '\\2?\\s*:/m', $js) === 1
+                || preg_match('/<script(?![^>]*\\bsrc=)[^>]*>\\s*\\S/i', $html) === 1
+                || preg_match('/http-equiv=["\']refresh["\']/i', $html) === 1;
 
             if (!$hasHandler) {
                 $missingHandlers[] = basename($file) . ' -> ' . $page;

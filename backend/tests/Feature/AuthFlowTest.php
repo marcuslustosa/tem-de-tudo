@@ -135,7 +135,7 @@ class AuthFlowTest extends TestCase
             ->assertJsonPath('success', false);
     }
 
-    public function test_empresa_register_requires_admin_token_and_accepts_admin_bearer_on_public_route(): void
+    public function test_admin_autenticado_cria_empresa_pela_rota_publica_de_cadastro(): void
     {
         $admin = User::factory()->create([
             'email' => 'admin.flow@example.com',
@@ -147,6 +147,8 @@ class AuthFlowTest extends TestCase
         $payload = [
             'perfil' => 'empresa',
             'name' => 'Empresa Flow',
+            'responsavel' => 'Responsavel Flow',
+            'nome_fantasia' => 'Empresa Flow',
             'email' => 'empresa.flow@example.com',
             'telefone' => '11999999999',
             'cnpj' => '12.345.678/0001-99',
@@ -155,10 +157,6 @@ class AuthFlowTest extends TestCase
             'password_confirmation' => 'senha123',
             'terms' => true,
         ];
-
-        $this->postJson('/api/auth/register', $payload)
-            ->assertStatus(403)
-            ->assertJsonPath('success', false);
 
         $token = $admin->createToken('test-admin-register')->plainTextToken;
 

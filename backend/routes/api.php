@@ -18,14 +18,12 @@ use App\Http\Controllers\InscricaoController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EmpresaPromocaoController;
 use App\Http\Controllers\API\ClienteAPIController;
-use App\Http\Controllers\API\ClienteBeneficioController;
 use App\Http\Controllers\API\EmpresaAPIController;
 use App\Http\Controllers\SetupController;
 
 // NOVOS CONTROLLERS - SISTEMA COMPLETO
 use App\Http\Controllers\API\ProdutoController;
 use App\Http\Controllers\BadgeController;
-use App\Http\Controllers\PagamentoController;
 use App\Http\Controllers\CheckInController as MainCheckInController;
 use App\Http\Controllers\PontosController;
 use App\Http\Controllers\DiscountController;
@@ -55,7 +53,7 @@ use App\Http\Controllers\ApiDocsController;
 // Health checks e métricas (público)
 Route::get('/ping', [HealthController::class, 'ping']);
 Route::get('/health', [HealthController::class, 'health']);
-Route::get('/metrics', [HealthController::class, 'metrics'])->middleware('throttle:60,1');
+Route::get('/metrics', [HealthController::class, 'metrics'])->middleware(['auth:sanctum', 'role.permission:admin', 'throttle:60,1']);
 Route::get('/docs/openapi', [ApiDocsController::class, 'index'])->middleware('cache.response:600');
 Route::get('/docs/openapi/{version}', [ApiDocsController::class, 'show'])->middleware('cache.response:600');
 
@@ -179,13 +177,11 @@ Route::get('/empresas/{empresaId}/produtos/{id}', [ProdutoController::class, 'sh
 // Badges (informaÃ§Ãµes pÃºblicas) - COM CACHE
 Route::get('/badges', [BadgeController::class, 'index'])
     ->middleware('cache.response:1800'); // 30 minutos
-Route::get('/badges/{id}', [BadgeController::class, 'show'])
-    ->middleware('cache.response:1800'); // 30 minutos
 Route::get('/badges/ranking', [BadgeController::class, 'ranking'])
     ->middleware('cache.response:1800'); // 30 minutos
-
-// Webhook do Mercado Pago (pÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âºblico)
-Route::post('/webhook/mercadopago', [PagamentoController::class, 'webhook'])->name('webhook.mercadopago');
+Route::get('/badges/{id}', [BadgeController::class, 'show'])
+    ->whereNumber('id')
+    ->middleware('cache.response:1800'); // 30 minutos
 
 // ============================================
 // ROTAS PROTEGIDAS (REQUER AUTENTICAÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢O)
@@ -205,15 +201,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/badges/verificar-novos', [BadgeController::class, 'verificarNovos']);
     Route::get('/badges/progresso', [BadgeController::class, 'progresso']);
     
-    // ========== PAGAMENTOS MERCADO PAGO ==========
-    Route::post('/pagamentos/pix', [PagamentoController::class, 'criarPagamentoPix'])
-        ->middleware(['rate.limit:10:1', 'idempotency:3600']);
-    Route::get('/pagamentos/meus', [PagamentoController::class, 'meusPagamentos']);
-    Route::get('/pagamentos/{id}/status', [PagamentoController::class, 'consultarStatus']);
-    Route::post('/pagamentos/{id}/cancelar', [PagamentoController::class, 'cancelar']);
-    
     // ========== SISTEMA CHECK-IN QR CODE ==========
-    Route::post('/checkin/fazer', [MainCheckInController::class, 'fazerCheckIn']);
     Route::get('/checkin/historico', [MainCheckInController::class, 'meuHistorico']);
     Route::post('/checkin/validar-qr', [MainCheckInController::class, 'validarQRCode']);
     
@@ -247,7 +235,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(['role.permission:empresa', 'subscription.check'])->group(function () {
         Route::post('/empresa/qrcode/gerar', [MainCheckInController::class, 'gerarQRCode']);
         Route::get('/empresa/checkins', [MainCheckInController::class, 'checkinsEmpresa']);
-        Route::get('/empresa/pagamentos/estatisticas', [PagamentoController::class, 'estatisticasEmpresa']);
     });
 
 });
@@ -302,16 +289,9 @@ Route::prefix('admin')->group(function () {
         
         Route::middleware(['admin.permission:view_reports'])->group(function () {
             Route::get('/audit-logs', [AdminReportController::class, 'getAuditLogs']);
-            Route::get('/login-stats', [AdminReportController::class, 'getLoginStats'])
-                ->middleware('cache.response:1800'); // 30 min
-            Route::get('/system-stats', [AdminReportController::class, 'getSystemStats'])
-                ->middleware('cache.response:3600'); // 1 hora
-            Route::get('/security-events', [AdminReportController::class, 'getSecurityEvents']);
         });
-        
-        Route::middleware(['admin.permission:manage_system'])->group(function () {
-            Route::post('/cleanup-logs', [AdminReportController::class, 'cleanupLogs']);
 
+        Route::middleware(['admin.permission:manage_system'])->group(function () {
             // Provisiona a demo sob demanda. O provisionamento do boot nao roda
             // de forma confiavel neste ambiente; isto reaproveita os mesmos
             // comandos. Desliga com DEMO_PROVISION_ENDPOINT=false.
@@ -341,7 +321,6 @@ Route::prefix('admin')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::post('/add-pontos', [AuthController::class, 'addPontos']);
 
     //Route::get('/empresas', [EmpresaController::class, 'index']);
     //Route::post('/empresas', [EmpresaController::class, 'store']);
@@ -367,24 +346,15 @@ Route::middleware(['auth:sanctum', 'role.permission:cliente'])->prefix('cliente'
     Route::get('/empresas', [ClienteAPIController::class, 'listarEmpresas']);
     Route::get('/empresas/{id}', [ClienteAPIController::class, 'empresaDetalhes']);
     
-    // QR e vinculo do cliente
-    // O fluxo canonico de vinculo e `POST /api/cliente/vincular-empresa-qrcode`.
-    // `escanear-qrcode` permanece apenas por compatibilidade com trilhas antigas.
-    Route::post('/escanear-qrcode', [ClienteAPIController::class, 'escanearQRCode'])->middleware('rate.limit:20:1');
+    // QR e vinculo do cliente: ler o QR da loja so vincula, nao credita pontos.
     Route::post('/vincular-empresa-qrcode', [ClienteAPIController::class, 'vincularEmpresaViaQr'])->middleware('rate.limit:20:1');
     // Vinculo pela pagina da empresa (sem QR, para quem tem problema de camera).
     Route::post('/empresas/{id}/vincular', [ClienteAPIController::class, 'vincularEmpresaPorId'])->whereNumber('id')->middleware('rate.limit:20:1');
     
     // PromoÃƒÆ'Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ'Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ'Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ'Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âµes
     Route::get('/promocoes', [ClienteAPIController::class, 'listarPromocoes']);
-    Route::post('/promocoes/{id}/resgatar', [ClienteBeneficioController::class, 'resgatarPromocao'])->whereNumber('id')->middleware('rate.limit:10:1');
-
-    // Resgate de beneficios iniciado pelo cliente (apos escanear o QR da empresa).
-    // O cliente seleciona o beneficio; a validacao reaproveita os services do fluxo antigo.
-    Route::post('/bonus-adesao/{id}/resgatar', [ClienteBeneficioController::class, 'resgatarBonusAdesao'])->whereNumber('id')->middleware('rate.limit:10:1');
-    Route::post('/bonus-aniversario/{id}/resgatar', [ClienteBeneficioController::class, 'resgatarBonusAniversario'])->whereNumber('id')->middleware('rate.limit:10:1');
-    Route::post('/cartao-fidelidade/{id}/visita', [ClienteBeneficioController::class, 'registrarVisitaFidelidade'])->whereNumber('id')->middleware('rate.limit:10:1');
-    Route::post('/cartao-fidelidade/{id}/resgatar', [ClienteBeneficioController::class, 'resgatarRecompensaFidelidade'])->whereNumber('id')->middleware('rate.limit:10:1');
+    // Responde 409: promocao so e validada pela empresa lendo o QR do cliente.
+    Route::post('/promocoes/{id}/resgatar', [ClienteAPIController::class, 'resgatarPromocao'])->whereNumber('id')->middleware('rate.limit:10:1');
 
     // AvaliaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âµes
     Route::post('/avaliar', [AvaliacaoController::class, 'store']);
@@ -667,7 +637,7 @@ Route::middleware(['auth:sanctum', 'role.permission:admin'])->prefix('admin/segm
 });
 
 // WEBHOOKS DE SAï¿½DA
-Route::middleware('auth:sanctum')->prefix('webhooks')->group(function () {
+Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.check'])->prefix('webhooks')->group(function () {
     Route::get('/', [WebhookSaidaController::class, 'index']);
     Route::post('/', [WebhookSaidaController::class, 'store']);
     Route::put('/{id}', [WebhookSaidaController::class, 'update']);

@@ -81,65 +81,6 @@ class LoyaltyPolicyController extends Controller
         ]);
     }
 
-    public function adminCompanyConfig(Request $request, int $companyId): JsonResponse
-    {
-        $company = Empresa::query()->find($companyId);
-        if (!$company) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Empresa nao encontrada.',
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => $this->buildPayload($company),
-        ]);
-    }
-
-    public function adminUpdateCompanyConfig(Request $request, int $companyId): JsonResponse
-    {
-        $company = Empresa::query()->find($companyId);
-        if (!$company) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Empresa nao encontrada.',
-            ], 404);
-        }
-
-        $payload = $this->validatedConfigPayload($request);
-        if ($payload === []) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Nenhum campo valido enviado para atualizacao da politica.',
-            ], 422);
-        }
-
-        $this->loyalty->upsertCompanyConfig($company, $payload, $request->user()?->id);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Politica de fidelidade da empresa atualizada com sucesso.',
-            'data' => $this->buildPayload($company->fresh()),
-        ]);
-    }
-
-    public function adminCompanyOnboardingStatus(Request $request, int $companyId): JsonResponse
-    {
-        $company = Empresa::query()->find($companyId);
-        if (!$company) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Empresa nao encontrada.',
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => $this->loyalty->onboardingStatus($company),
-        ]);
-    }
-
     private function buildPayload(Empresa $company): array
     {
         $company = $company->loadMissing('loyaltyConfig');

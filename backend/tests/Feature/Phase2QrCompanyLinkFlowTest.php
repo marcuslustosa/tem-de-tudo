@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Empresa;
-use App\Models\QRCode;
 use App\Models\User;
 use App\Services\QRCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,13 +51,14 @@ class Phase2QrCompanyLinkFlowTest extends TestCase
         $companyCode = (string) $companyResponse->json('data.0.code');
         $companyScanUrl = (string) $companyResponse->json('data.0.scan_url');
 
-        $this->assertStringStartsWith(QRCode::COMPANY_CODE_PREFIX, $companyCode);
+        $this->assertMatchesRegularExpression('/^EMP[A-Z0-9]{6}$/', $companyCode);
         $this->assertStringContainsString('/vincular_empresa.html?code=', $companyScanUrl);
         $this->assertDatabaseHas('qr_codes', [
             'empresa_id' => $empresa->id,
             'code' => $companyCode,
         ]);
 
+        $this->app['auth']->forgetGuards();
         $adminResponse = $this->withHeaders([
             'Authorization' => 'Bearer ' . $adminToken,
             'Accept' => 'application/json',

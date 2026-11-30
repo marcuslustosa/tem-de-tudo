@@ -159,7 +159,9 @@ if [ "${WEB_SERVER:-artisan}" != "apache" ] || [ "${ENABLE_APACHE:-false}" != "t
   if [ "${WEB_SERVER:-artisan}" = "apache" ] && [ "${ENABLE_APACHE:-false}" != "true" ]; then
     echo "WEB_SERVER=apache ignorado porque ENABLE_APACHE!=true."
   fi
-  exec php artisan serve --host=0.0.0.0 --port="${PORT}"
+  # Varios workers so funcionam com --no-reload; sem isso cada requisicao espera a anterior.
+  export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
+  exec php artisan serve --host=0.0.0.0 --port="${PORT}" --no-reload
 fi
 
 # Safety net no runtime: garante um unico MPM carregado

@@ -14,10 +14,13 @@ php artisan migrate --force --no-interaction && php artisan db:seed --class=I9Pl
 
 ## Acessos demo
 
-- Admin: `admin@demo.local` / `password`
-- Empresa: `malagueta@demo.local` / `password`
-- Cliente: `joao@demo.local` / `password`
-- Cliente para validar UX de push: `cliente.push@demo.local` / `password`
+Somente no ambiente local, sem as variáveis `DEMO_*` definidas, a senha padrão é `password`.
+Em produção, e-mails e senhas vêm de `DEMO_*_EMAIL` / `DEMO_*_PASSWORD` no Railway.
+
+- Admin: `admin@demo.local`
+- Empresa: `malagueta@demo.local`
+- Cliente: `joao@demo.local`
+- Cliente para validar UX de push: `cliente.push@demo.local` (usa a senha do cliente demo)
 
 ## O que a seed cria
 

@@ -143,6 +143,8 @@ class CartaoFidelidadePhase4FlowTest extends TestCase
             ->assertJsonPath('data.cartao_fidelidade.progress.current_points', 6)
             ->assertJsonPath('data.cartao_fidelidade.progress.reward_available', true);
 
+        // Sem isso o guard reaproveita o usuario da requisicao anterior (a empresa) dentro do mesmo teste.
+        $this->app['auth']->forgetGuards();
         $customerProgress = $this->withHeaders($this->authHeaders($customerToken))
             ->getJson("/api/cliente/cartao-fidelidade/progresso/{$empresa->id}");
 
@@ -152,6 +154,7 @@ class CartaoFidelidadePhase4FlowTest extends TestCase
             ->assertJsonPath('data.status', 'reward_available')
             ->assertJsonPath('data.progress.current_points', 6);
 
+        $this->app['auth']->forgetGuards();
         $redeem = $this->withHeaders($this->authHeaders($companyToken))
             ->postJson("/api/empresa/cartao-fidelidade/{$card->id}/clientes/{$customer->id}/resgatar");
 

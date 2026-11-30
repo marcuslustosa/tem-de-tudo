@@ -63,6 +63,24 @@
     return parsed || fallback;
   }
 
+  // Todo dado do servidor interpolado em HTML passa por escapeHtml, safeHtml ou safeUrl.
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[char]);
+  }
+
+  function safeHtml(value, fallback = '') {
+    return escapeHtml(safeText(value, fallback));
+  }
+
+  function safeUrl(url, fallback = IMAGE_FALLBACKS.store) {
+    const value = safeImage(url, fallback).trim();
+    const temEsquema = /^[a-z][a-z0-9+.-]*:/i.test(value);
+    const permitido = !temEsquema || /^(https?:|data:image\/|blob:)/i.test(value);
+    return escapeHtml(permitido ? value : fallback);
+  }
+
   function normalizeCategoryKey(value) {
     return safeText(value)
       .normalize('NFD')
@@ -109,8 +127,8 @@
           const overlay = document.createElement('div');
           overlay.className = 'tdt-crop-overlay';
           overlay.innerHTML = `
-            <div class="tdt-crop-dialog" role="dialog" aria-modal="true" aria-label="${title}">
-              <p class="tdt-crop-title">${title}</p>
+            <div class="tdt-crop-dialog" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+              <p class="tdt-crop-title">${escapeHtml(title)}</p>
               <div class="tdt-crop-stage" style="height:${stageH}px">
                 <canvas width="${stageW}" height="${stageH}"></canvas>
                 <div class="tdt-crop-mask ${round ? 'tdt-crop-mask--round' : ''}"></div>
@@ -393,13 +411,13 @@
           <span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
         <div class="tdt-bonus-modal__badge">
-          <img src="${imagem}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" alt="" />
+          <img src="${escapeHtml(imagem)}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" alt="" />
         </div>
         <p class="tdt-bonus-modal__kicker">${celebrar ? 'Você acabou de ganhar!' : 'Bônus de adesão'}</p>
-        <h3 class="tdt-bonus-modal__title">${safeText(titulo, 'Bônus de adesão')}</h3>
-        <p class="tdt-bonus-modal__desc">${safeText(descricao, 'Você ganhou um benefício de boas-vindas!')}</p>
+        <h3 class="tdt-bonus-modal__title">${safeHtml(titulo, 'Bônus de adesão')}</h3>
+        <p class="tdt-bonus-modal__desc">${safeHtml(descricao, 'Você ganhou um benefício de boas-vindas!')}</p>
         <div class="mt-6 flex flex-col gap-2">
-          <button type="button" class="loyalty-redeem-btn" data-redeem><span class="material-symbols-outlined">redeem</span> Resgatar agora</button>
+          <button type="button" class="loyalty-redeem-btn" data-redeem><span class="material-symbols-outlined">qr_code_2</span> Mostrar meu QR no caixa</button>
           <button type="button" class="app-secondary-button justify-center" data-nevermore>${celebrar ? 'Deixar para depois' : 'Não ver mais'}</button>
         </div>
       </div>`;
@@ -421,30 +439,10 @@
     overlay.querySelector('[data-close]')?.addEventListener('click', dismiss);
     overlay.querySelector('[data-nevermore]')?.addEventListener('click', nevermore);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) dismiss(); });
-    // "OK, resgatar": resgata o bonus na hora (cliente escaneou/entrou na empresa).
-    overlay.querySelector('[data-redeem]')?.addEventListener('click', async (ev) => {
-      const btn = ev.currentTarget;
-      if (!bonusId) { dismiss(); return; }
-      if (btn.dataset.loading === '1') return;
-      btn.dataset.loading = '1';
-      btn.disabled = true;
-      const prev = btn.innerHTML;
-      btn.textContent = 'Resgatando...';
-      try {
-        const { res, data } = await api.request(`/cliente/bonus-adesao/${bonusId}/resgatar`, { method: 'POST' }, { notify: false });
-        if (res.ok && data?.success !== false) {
-          dismiss();
-          // Sai da página da empresa: comprovante em tela cheia para mostrar no balcão.
-          window.location.href = `/bonus_resgatado.html?empresa=${encodeURIComponent(empresaId || '')}&bonus=${encodeURIComponent(bonusId || '')}`;
-          return;
-        }
-        ui.message(data?.message || 'Não foi possível resgatar o bônus agora.', 'error');
-      } catch (_) {
-        ui.message('Falha de conexão ao resgatar. Tente novamente.', 'error');
-      }
-      btn.disabled = false;
-      btn.innerHTML = prev;
-      btn.dataset.loading = '0';
+    // O bonus e validado pela empresa lendo o QR do cliente no caixa.
+    overlay.querySelector('[data-redeem]')?.addEventListener('click', () => {
+      dismiss();
+      window.location.href = '/meu_qrcode.html';
     });
   }
 
@@ -1299,7 +1297,7 @@
 
       const passo = (n, texto, mock) => `
               <li>
-                <span class="tdt-install-sheet__num">${n}</span>
+                <span class="tdt-install-sheet__num">${escapeHtml(n)}</span>
                 <div class="tdt-install-step">
                   <p>${texto}</p>
                   ${mock || ''}
@@ -1307,7 +1305,7 @@
               </li>`;
       const mockBarra = (icone, voltar) => `
                   <div class="tdt-install-step__mock tdt-install-step__mock--bar" aria-hidden="true">
-                    <span class="material-symbols-outlined">${voltar || 'arrow_back'}</span>
+                    <span class="material-symbols-outlined">${escapeHtml(voltar || 'arrow_back')}</span>
                     <span class="tdt-install-step__url">temdetudo.app</span>
                     <span class="tdt-install-step__target"><span class="material-symbols-outlined">${icone}</span></span>
                   </div>`;
@@ -1370,7 +1368,7 @@
 
       const passosMenuAndroid = [
         passo(1,
-          `Toque no menu <b>⋮</b> ${navegador === 'generico' ? 'do navegador' : 'do ' + nomeNavegador}.`,
+          `Toque no menu <b>⋮</b> ${escapeHtml(navegador === 'generico' ? 'do navegador' : 'do ' + nomeNavegador)}.`,
           mockBarra('more_vert')),
         passo(2,
           'Toque em <b>Instalar app</b> (em alguns aparelhos aparece como <b>Adicionar à tela inicial</b>).',
@@ -2007,15 +2005,15 @@
     nav.id = 'tdtSidebar';
     nav.className = 'tdt-sidebar';
     nav.innerHTML = `
-      <a href="${config.items[0]?.href || '#'}" class="tdt-sidebar__brand">
+      <a href="${escapeHtml(config.items[0]?.href || '#')}" class="tdt-sidebar__brand">
         <img src="/img/logo.png" alt="" onerror="this.style.display='none'" />
-        <span>${config.title}</span>
+        <span>${escapeHtml(config.title)}</span>
       </a>
       <nav class="tdt-sidebar__nav">
         ${allItems.map((item) => `
-          <a href="${item.href}" class="tdt-sidebar__link ${isActive(item) ? 'is-active' : ''}">
-            <span class="material-symbols-outlined">${item.icon}</span>
-            <span>${item.label}</span>
+          <a href="${escapeHtml(item.href)}" class="tdt-sidebar__link ${isActive(item) ? 'is-active' : ''}">
+            <span class="material-symbols-outlined">${escapeHtml(item.icon)}</span>
+            <span>${escapeHtml(item.label)}</span>
           </a>
         `).join('')}
       </nav>
@@ -2049,11 +2047,11 @@
         item.accent ? 'app-mobile-dock__item--accent' : '',
       ].filter(Boolean).join(' ');
       return `
-        <a href="${item.href}" class="${classes}" data-mobile-dock-link="1">
+        <a href="${escapeHtml(item.href)}" class="${classes}" data-mobile-dock-link="1">
           <span class="app-mobile-dock__item-icon">
-            <span class="material-symbols-outlined">${item.icon}</span>
+            <span class="material-symbols-outlined">${escapeHtml(item.icon)}</span>
           </span>
-          <span class="app-mobile-dock__item-label">${item.label}</span>
+          <span class="app-mobile-dock__item-label">${escapeHtml(item.label)}</span>
         </a>
       `;
     };
@@ -2090,9 +2088,9 @@
         </div>
         <div class="app-mobile-sheet__grid">
           ${config.more.map((item) => `
-            <a href="${item.href}" class="app-mobile-sheet__link" data-mobile-sheet-link="1">
-              <span class="material-symbols-outlined">${item.icon}</span>
-              <span>${item.label}</span>
+            <a href="${escapeHtml(item.href)}" class="app-mobile-sheet__link" data-mobile-sheet-link="1">
+              <span class="material-symbols-outlined">${escapeHtml(item.icon)}</span>
+              <span>${escapeHtml(item.label)}</span>
             </a>
           `).join('')}
         </div>
@@ -2749,7 +2747,7 @@
       wrap.className = 'max-w-6xl mx-auto px-4 pt-4';
       wrap.innerHTML = `
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xl font-semibold text-on-surface">${title}</h2>
+          <h2 class="text-xl font-semibold text-on-surface">${escapeHtml(title)}</h2>
           <button id="logoutBtn" class="text-sm font-semibold text-rose-600 hover:text-rose-700">Sair</button>
         </div>
         <div class="grid gap-3 md:grid-cols-3">
@@ -2757,9 +2755,9 @@
             .map(
               (m) => `
             <div class="rounded-2xl p-4 bg-white/80 shadow-sm border border-surface-variant/30">
-              <p class="text-xs uppercase tracking-widest text-on-surface-variant font-semibold">${m.label}</p>
-              <p class="mt-2 text-2xl font-bold text-on-surface">${m.value ?? '--'}</p>
-              ${m.hint ? `<p class="text-xs text-on-surface-variant mt-1">${m.hint}</p>` : ''}
+              <p class="text-xs uppercase tracking-widest text-on-surface-variant font-semibold">${escapeHtml(m.label)}</p>
+              <p class="mt-2 text-2xl font-bold text-on-surface">${escapeHtml(m.value ?? '--')}</p>
+              ${m.hint ? `<p class="text-xs text-on-surface-variant mt-1">${escapeHtml(m.hint)}</p>` : ''}
             </div>`
             )
             .join('')}
@@ -2778,7 +2776,7 @@
       wrap.innerHTML = `
         <div class="rounded-2xl border border-surface-variant/30 bg-white/80 shadow-sm">
           <div class="px-4 py-3 border-b border-surface-variant/30 flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-on-surface">${title}</h2>
+            <h2 class="text-lg font-semibold text-on-surface">${escapeHtml(title)}</h2>
           </div>
           <div class="divide-y divide-surface-variant/30">${inner}</div>
         </div>`;
@@ -2980,10 +2978,10 @@
           (n) => `
         <div class="px-4 py-3 flex items-center justify-between text-sm ${n.read_at ? 'opacity-70' : ''}">
           <div>
-            <p class="font-semibold">${n.title}</p>
-            <p class="text-on-surface-variant">${n.message}</p>
+            <p class="font-semibold">${escapeHtml(n.title)}</p>
+            <p class="text-on-surface-variant">${escapeHtml(n.message)}</p>
           </div>
-          <span class="text-xs text-on-surface-variant">${new Date(n.created_at).toLocaleString('pt-BR')}</span>
+          <span class="text-xs text-on-surface-variant">${escapeHtml(new Date(n.created_at).toLocaleString('pt-BR'))}</span>
         </div>`
         )
         .join('');
@@ -3077,16 +3075,16 @@
             : '';
 
           const distTag = company.__distanceLabel
-            ? `<span class="dot"></span><span class="inline-flex items-center gap-0.5"><span class="material-symbols-outlined" style="font-size:14px">near_me</span>${company.__distanceLabel}</span>`
+            ? `<span class="dot"></span><span class="inline-flex items-center gap-0.5"><span class="material-symbols-outlined" style="font-size:14px">near_me</span>${escapeHtml(company.__distanceLabel)}</span>`
             : '';
           return `
-            <a href="/detalhe_do_parceiro.html?id=${encodeURIComponent(company.id)}" class="tdt-row">
-              <img class="tdt-row__img" src="${safeImage(company.logo, IMAGE_FALLBACKS.store)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
+            <a href="/detalhe_do_parceiro.html?id=${escapeHtml(encodeURIComponent(company.id))}" class="tdt-row">
+              <img class="tdt-row__img" src="${safeUrl(company.logo, IMAGE_FALLBACKS.store)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
               <div class="tdt-row__body">
-                <div class="tdt-row__name">${safeText(company.nome, 'Empresa')}</div>
+                <div class="tdt-row__name">${safeHtml(company.nome, 'Empresa')}</div>
                 <div class="tdt-row__meta">
-                  <span class="tdt-row__star"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">star</span>${rating > 0 ? rating.toFixed(1).replace('.', ',') : 'Novo'}</span>
-                  <span class="dot"></span><span>${safeText(company.categoria || company.ramo, 'Empresa')}</span>
+                  <span class="tdt-row__star"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">star</span>${escapeHtml(rating > 0 ? rating.toFixed(1).replace('.', ',') : 'Novo')}</span>
+                  <span class="dot"></span><span>${safeHtml(company.categoria || company.ramo, 'Empresa')}</span>
                   ${distTag}
                 </div>
                 ${linkedBadge ? `<div class="tdt-row__tags">${linkedBadge}</div>` : ''}
@@ -3110,11 +3108,11 @@
             ? `<span class="tdt-tag tdt-tag--points"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">star</span>${pontos.toLocaleString('pt-BR')} pts</span>`
             : '';
           return `
-            <a href="/detalhe_do_parceiro.html?id=${encodeURIComponent(company.id)}" class="tdt-row">
-              <img class="tdt-row__img" src="${safeImage(company.logo, IMAGE_FALLBACKS.store)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
+            <a href="/detalhe_do_parceiro.html?id=${escapeHtml(encodeURIComponent(company.id))}" class="tdt-row">
+              <img class="tdt-row__img" src="${safeUrl(company.logo, IMAGE_FALLBACKS.store)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
               <div class="tdt-row__body">
-                <div class="tdt-row__name">${safeText(company.nome, 'Empresa')}</div>
-                <div class="tdt-row__meta"><span>${cat}</span></div>
+                <div class="tdt-row__name">${safeHtml(company.nome, 'Empresa')}</div>
+                <div class="tdt-row__meta"><span>${escapeHtml(cat)}</span></div>
                 ${pointsTag ? `<div class="tdt-row__tags">${pointsTag}</div>` : ''}
               </div>
               <span class="material-symbols-outlined tdt-row__chevron">chevron_right</span>
@@ -3139,16 +3137,16 @@
           const cat = safeText(company.categoria || company.ramo, 'Empresa');
           const linked = company.vinculada || company.is_linked || company.ja_vinculada;
           return `
-            <a href="/detalhe_do_parceiro.html?id=${encodeURIComponent(company.id)}" class="tdt-feat-card">
+            <a href="/detalhe_do_parceiro.html?id=${escapeHtml(encodeURIComponent(company.id))}" class="tdt-feat-card">
               <div class="tdt-feat-card__img">
-                <img src="${safeImage(company.logo, IMAGE_FALLBACKS.store)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
+                <img src="${safeUrl(company.logo, IMAGE_FALLBACKS.store)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
                 ${linked ? '<span class="tdt-feat-card__badge">Vinculada</span>' : ''}
               </div>
               <div class="tdt-feat-card__body">
-                <div class="tdt-feat-card__name">${safeText(company.nome, 'Empresa')}</div>
+                <div class="tdt-feat-card__name">${safeHtml(company.nome, 'Empresa')}</div>
                 <div class="tdt-feat-card__meta">
-                  <span class="tdt-feat-card__star"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">star</span>${rating > 0 ? rating.toFixed(1).replace('.', ',') : 'Novo'}</span>
-                  <span>·</span><span>${cat}</span>
+                  <span class="tdt-feat-card__star"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">star</span>${escapeHtml(rating > 0 ? rating.toFixed(1).replace('.', ',') : 'Novo')}</span>
+                  <span>·</span><span>${escapeHtml(cat)}</span>
                 </div>
               </div>
             </a>
@@ -3275,13 +3273,13 @@
                     <span class="material-symbols-outlined ${positivo ? 'text-tertiary' : 'text-error'}">${positivo ? 'shopping_bag' : 'redeem'}</span>
                   </div>
                   <div>
-                    <p class="font-bold text-sm text-on-surface">${titulo}</p>
-                    <p class="text-on-surface-variant text-[10px] uppercase font-semibold">${data}</p>
-                    <p class="text-on-surface-variant text-[10px]">${descricao}</p>
+                    <p class="font-bold text-sm text-on-surface">${escapeHtml(titulo)}</p>
+                    <p class="text-on-surface-variant text-[10px] uppercase font-semibold">${escapeHtml(data)}</p>
+                    <p class="text-on-surface-variant text-[10px]">${escapeHtml(descricao)}</p>
                   </div>
                 </div>
                 <div class="text-right">
-                  <p class="font-poppins font-bold ${positivo ? 'text-tertiary' : 'text-error'}">${valor}</p>
+                  <p class="font-poppins font-bold ${positivo ? 'text-tertiary' : 'text-error'}">${escapeHtml(valor)}</p>
                   <p class="text-[10px] text-outline font-medium">Pontos</p>
                 </div>
               </div>`;
@@ -3304,14 +3302,14 @@
           const icone = iconesBadge[nivel] || iconesBadge.default;
           return `<div class="flex flex-col items-center gap-1 p-3 rounded-xl bg-white/80 border border-surface-variant/30 shadow-sm min-w-[80px]">
             <span class="text-2xl">${icone}</span>
-            <p class="text-[10px] font-bold text-center text-on-surface leading-tight">${b.nome || b.name || 'Badge'}</p>
+            <p class="text-[10px] font-bold text-center text-on-surface leading-tight">${escapeHtml(b.nome || b.name || 'Badge')}</p>
           </div>`;
         }).join('');
         const progressoHtml = progresso.slice(0, 3).map((p) => {
           const pct = Math.min(100, Math.round(((p.progresso_atual || p.valor_atual || 0) / Math.max(1, p.meta || p.valor_meta || 1)) * 100));
           return `<div class="mb-2">
             <div class="flex justify-between text-xs mb-1">
-              <span class="font-semibold text-on-surface">${p.badge?.nome || p.nome || 'Conquista'}</span>
+              <span class="font-semibold text-on-surface">${escapeHtml(p.badge?.nome || p.nome || 'Conquista')}</span>
               <span class="text-on-surface-variant">${pct}%</span>
             </div>
             <div class="h-2 bg-surface-container rounded-full overflow-hidden">
@@ -3351,7 +3349,7 @@
             const icone = nivelIcone[u.nivel] || '⭐';
             return `<div class="flex items-center gap-3 py-2 ${isMe ? 'bg-primary/10 rounded-lg px-2' : ''}">
               <span class="w-7 text-center font-bold text-sm ${pos <= 3 ? 'text-yellow-500' : 'text-on-surface-variant'}">#${pos}</span>
-              <span class="flex-1 text-sm font-semibold text-on-surface truncate">${isMe ? '(Você) ' : ''}${u.name || 'Cliente'}</span>
+              <span class="flex-1 text-sm font-semibold text-on-surface truncate">${isMe ? '(Você) ' : ''}${escapeHtml(u.name || 'Cliente')}</span>
               <span class="text-xs text-on-surface-variant mr-1">${icone}</span>
               <span class="text-sm font-bold text-primary">${Number(u.pontos || 0).toLocaleString('pt-BR')}</span>
             </div>`;
@@ -3382,10 +3380,10 @@
           sec.innerHTML = `
             <div class="rounded-2xl border border-surface-variant/30 bg-white/80 shadow-sm p-4 flex flex-wrap gap-4 items-center justify-between">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-full flex items-center justify-center ${cor} font-bold text-lg uppercase">${nivel.slice(0, 2)}</div>
+                <div class="w-12 h-12 rounded-full flex items-center justify-center ${cor} font-bold text-lg uppercase">${escapeHtml(nivel.slice(0, 2))}</div>
                 <div>
                   <p class="text-xs text-on-surface-variant font-medium uppercase tracking-wide">Seu nível</p>
-                  <p class="font-bold text-on-surface capitalize">${nivel}</p>
+                  <p class="font-bold text-on-surface capitalize">${escapeHtml(nivel)}</p>
                   ${desconto_pct > 0 ? `<p class="text-xs text-primary font-semibold">${desconto_pct}% de desconto nas compras</p>` : '<p class="text-xs text-on-surface-variant">Evolua para ganhar descontos</p>'}
                 </div>
               </div>
@@ -3416,16 +3414,16 @@
             const concluido = d.concluido || pct >= 100;
             return `<div class="flex flex-col gap-2 p-3 rounded-xl bg-white/80 border border-surface-variant/30 shadow-sm ${concluido ? 'opacity-60' : ''}">
               <div class="flex justify-between items-start">
-                <p class="font-semibold text-sm text-on-surface flex-1 leading-tight">${d.nome || 'Missão'}</p>
+                <p class="font-semibold text-sm text-on-surface flex-1 leading-tight">${escapeHtml(d.nome || 'Missão')}</p>
                 ${concluido ? '<span class="text-green-500 text-sm ml-1">✓</span>' : ''}
               </div>
-              <p class="text-xs text-on-surface-variant">${d.descricao || ''}</p>
+              <p class="text-xs text-on-surface-variant">${escapeHtml(d.descricao || '')}</p>
               <div class="h-1.5 bg-surface-container rounded-full overflow-hidden mt-1">
                 <div class="h-full bg-gradient-to-r from-primary to-tertiary rounded-full" style="width:${pct}%"></div>
               </div>
               <div class="flex justify-between text-[10px] text-on-surface-variant">
-                <span>${d.progresso_atual || 0} / ${d.meta || 1}</span>
-                <span class="font-semibold text-primary">+${d.recompensa_pontos || 0} pts</span>
+                <span>${escapeHtml(d.progresso_atual || 0)} / ${escapeHtml(d.meta || 1)}</span>
+                <span class="font-semibold text-primary">+${escapeHtml(d.recompensa_pontos || 0)} pts</span>
               </div>
             </div>`;
           }).join('');
@@ -3633,15 +3631,15 @@
         const distance = (e && e._distanceKm != null) ? `<span class="dot"></span><span>${formatDistance(e._distanceKm)}</span>` : '';
 
         return `
-          <a href="/detalhe_do_parceiro.html?id=${e.id}" class="tdt-store-card" data-parceiro-id="${e.id}">
+          <a href="/detalhe_do_parceiro.html?id=${escapeHtml(e.id)}" class="tdt-store-card" data-parceiro-id="${escapeHtml(e.id)}">
             <div class="tdt-store-card__img">
-              <img src="${safeImage(e.logo, IMAGE_FALLBACKS.store)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
+              <img src="${safeUrl(e.logo, IMAGE_FALLBACKS.store)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
               ${linkedBadge}
             </div>
             <div class="tdt-store-card__body">
-              <div class="tdt-store-card__name">${safeText(e.nome, 'Parceiro')}</div>
+              <div class="tdt-store-card__name">${safeHtml(e.nome, 'Parceiro')}</div>
               <div class="tdt-store-card__meta">
-                ${ratingStar}<span class="dot"></span><span>${safeText(e.categoria || e.ramo, 'Empresa')}</span>${distance}
+                ${ratingStar}<span class="dot"></span><span>${safeHtml(e.categoria || e.ramo, 'Empresa')}</span>${distance}
               </div>
             </div>
           </a>`;
@@ -3832,31 +3830,8 @@
           el.classList.remove('hidden');
           el.href = formatter ? formatter(value) : value;
         };
-        // Resgate iniciado pelo cliente: apos escanear/entrar na empresa, ele
-        // seleciona o beneficio e resgata aqui mesmo (sem a empresa escanear ninguem).
-        const redeemBenefit = async (endpoint, actionEl, successMsg) => {
-          if (!actionEl || actionEl.dataset.loading === '1') return;
-          actionEl.dataset.loading = '1';
-          const prevText = actionEl.textContent;
-          actionEl.textContent = 'Processando...';
-          actionEl.disabled = true;
-          actionEl.classList.add('opacity-60', 'cursor-not-allowed');
-          try {
-            const { res, data } = await api.request(endpoint, { method: 'POST' }, { notify: false });
-            if (res.ok && data?.success !== false) {
-              ui.message(successMsg || data?.message || 'Benefício resgatado!', 'success');
-              setTimeout(() => window.location.reload(), 900);
-              return;
-            }
-            ui.message(data?.message || 'Não foi possível resgatar agora.', 'error');
-          } catch (_) {
-            ui.message('Falha de conexão ao resgatar. Tente novamente.', 'error');
-          }
-          actionEl.textContent = prevText;
-          actionEl.disabled = false;
-          actionEl.classList.remove('opacity-60', 'cursor-not-allowed');
-          actionEl.dataset.loading = '0';
-        };
+        // A empresa valida lendo o QR do cliente; o cliente so apresenta o QR no caixa.
+        const showMyQr = () => { window.location.href = '/meu_qrcode.html'; };
         const renderBonusCard = (payload) => {
           const bonus = payload?.bonus || null;
           const meta = bonusStatusMeta(payload?.status);
@@ -3919,8 +3894,8 @@
           }
 
           if (payload?.status === 'available' && bonus?.id) {
-            actionEl.textContent = 'Resgatar bônus';
-            actionEl.onclick = () => redeemBenefit(`/cliente/bonus-adesao/${bonus.id}/resgatar`, actionEl, 'Bônus de adesão resgatado!');
+            actionEl.textContent = 'Mostrar meu QR no caixa';
+            actionEl.onclick = showMyQr;
             return;
           }
 
@@ -4015,8 +3990,8 @@
           }
 
           if (status === 'available' && bonus?.id) {
-            actionEl.textContent = 'Resgatar bônus';
-            actionEl.onclick = () => redeemBenefit(`/cliente/bonus-aniversario/${bonus.id}/resgatar`, actionEl, 'Bônus aniversário resgatado!');
+            actionEl.textContent = 'Mostrar meu QR no caixa';
+            actionEl.onclick = showMyQr;
             return;
           }
 
@@ -4120,15 +4095,15 @@
           actionEl.classList.remove('opacity-60', 'cursor-not-allowed');
 
           if (rewardAvailable && loyalty?.id) {
-            actionEl.textContent = 'Resgatar recompensa';
-            actionEl.onclick = () => redeemBenefit(`/cliente/cartao-fidelidade/${loyalty.id}/resgatar`, actionEl, 'Recompensa resgatada!');
+            actionEl.textContent = 'Retirar recompensa: mostrar meu QR';
+            actionEl.onclick = showMyQr;
             return;
           }
 
           if (loyalty?.id) {
             const perVisit = Number(loyalty?.pontos_por_visita || progress?.points_per_visit || 1);
-            actionEl.textContent = `Registrar visita (+${perVisit})`;
-            actionEl.onclick = () => redeemBenefit(`/cliente/cartao-fidelidade/${loyalty.id}/visita`, actionEl, 'Visita registrada! Ponto adicionado.');
+            actionEl.textContent = `Ganhar +${perVisit}: mostrar meu QR`;
+            actionEl.onclick = showMyQr;
             return;
           }
 
@@ -4157,19 +4132,19 @@
 
           card.className = 'overflow-hidden rounded-[24px] bg-slate-50';
           card.innerHTML = `
-            <img class="h-44 w-full object-cover" src="${safeImage(reminder?.imagem_url, IMAGE_FALLBACKS.promo)}" alt="${title}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
+            <img class="h-44 w-full object-cover" src="${safeUrl(reminder?.imagem_url, IMAGE_FALLBACKS.promo)}" alt="${escapeHtml(title)}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
             <div class="space-y-3 p-5">
               <div class="flex items-start justify-between gap-3">
                 <div>
                   <p class="text-sm font-bold text-[#111B3F]">Lembrete de retorno</p>
-                  <h3 class="mt-2 text-xl font-extrabold text-[#111B3F]">${title}</h3>
+                  <h3 class="mt-2 text-xl font-extrabold text-[#111B3F]">${escapeHtml(title)}</h3>
                 </div>
                 <span class="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] ${active ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-slate-500'}">${active ? 'Ativo' : 'Inativo'}</span>
               </div>
-              <p class="text-sm leading-6 text-slate-600">${message}</p>
+              <p class="text-sm leading-6 text-slate-600">${escapeHtml(message)}</p>
               <div class="rounded-[18px] bg-white p-4">
                 <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Push configurado</p>
-                <p class="mt-2 text-sm leading-6 text-slate-600">${notificationTitle} - ${notificationBody}</p>
+                <p class="mt-2 text-sm leading-6 text-slate-600">${escapeHtml(notificationTitle)} - ${escapeHtml(notificationBody)}</p>
               </div>
               <p class="text-sm font-semibold text-slate-500">${intervalDays > 0 ? `Envio automático após ${plural(intervalDays, 'dia')} sem visita.` : 'Intervalo de retorno nao configurado.'}</p>
             </div>
@@ -4239,14 +4214,14 @@
             const card = document.createElement('article');
             card.className = 'tdt-benefit';
             card.innerHTML = `
-              <img class="tdt-benefit__img" style="height:140px" src="${safeImage(promo.imagem_url || promo.imagem, IMAGE_FALLBACKS.promo)}" alt="" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
+              <img class="tdt-benefit__img" style="height:140px" src="${safeUrl(promo.imagem_url || promo.imagem, IMAGE_FALLBACKS.promo)}" alt="" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
               <div class="tdt-benefit__body">
                 <div class="tdt-benefit__head">
-                  <h3 class="tdt-benefit__title">${safeText(promo.titulo, 'Promoção')}</h3>
+                  <h3 class="tdt-benefit__title">${safeHtml(promo.titulo, 'Promoção')}</h3>
                   <span class="tdt-chip-status">${meta.label}</span>
                 </div>
-                <p class="tdt-benefit__desc">${safeText(promo.descricao, '')}</p>
-                ${validade ? `<p class="tdt-benefit__hint">Válido até ${validade}</p>` : ''}
+                <p class="tdt-benefit__desc">${safeHtml(promo.descricao, '')}</p>
+                ${validade ? `<p class="tdt-benefit__hint">Válido até ${escapeHtml(validade)}</p>` : ''}
                 <div class="mt-3"><button type="button" class="partner-promo-action btn btn--primary">Resgatar</button></div>
               </div>
             `;
@@ -4260,8 +4235,8 @@
                 actionBtn.textContent = 'Voltar ao painel';
                 actionBtn.onclick = () => { window.location.href = redirectMap[perfilViewer] || '/meus_pontos.html'; };
               } else if (promo.viewer_status === 'available') {
-                actionBtn.textContent = 'Resgatar promoção';
-                actionBtn.onclick = () => redeemBenefit(`/cliente/promocoes/${promo.id}/resgatar`, actionBtn, 'Promoção resgatada!');
+                actionBtn.textContent = 'Mostrar meu QR no caixa';
+                actionBtn.onclick = showMyQr;
               } else if (promo.viewer_status === 'redeemed') {
                 actionBtn.textContent = 'Já utilizada';
                 actionBtn.disabled = true;
@@ -4359,7 +4334,7 @@
               const row = document.createElement('div');
               row.className = 'flex items-center gap-3';
               row.innerHTML = `
-                <span class="w-10 text-xs font-bold uppercase tracking-[0.12em] text-slate-400">${entry.star}★</span>
+                <span class="w-10 text-xs font-bold uppercase tracking-[0.12em] text-slate-400">${escapeHtml(entry.star)}★</span>
                 <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
                   <div class="h-full rounded-full bg-[#4c1d95]" style="width:${percent}%"></div>
                 </div>
@@ -4380,16 +4355,16 @@
             const card = document.createElement('article');
             card.className = 'partner-review-item rounded-[22px] bg-slate-50 p-4';
             card.innerHTML = `
-              <div class="partner-review-avatar">${reviewerInitial}</div>
+              <div class="partner-review-avatar">${escapeHtml(reviewerInitial)}</div>
               <div class="partner-review-copy">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p class="text-sm font-extrabold text-[#111B3F]">${reviewerName}</p>
+                    <p class="text-sm font-extrabold text-[#111B3F]">${escapeHtml(reviewerName)}</p>
                     <p class="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-[#4c1d95]">${renderStars(Number(review?.nota || review?.estrelas || 0))}</p>
                   </div>
                   <span class="text-xs text-slate-400">${formatDatePtBr(review?.updated_at || review?.created_at, 'Agora')}</span>
                 </div>
-                <p class="mt-3 text-sm leading-6 text-slate-600">${safeText(review?.comentario, 'Cliente avaliou sem comentário adicional.')}</p>
+                <p class="mt-3 text-sm leading-6 text-slate-600">${safeHtml(review?.comentario, 'Cliente avaliou sem comentário adicional.')}</p>
               </div>
             `;
             listEl?.appendChild(card);
@@ -4791,12 +4766,12 @@
           <article class="bg-surface-container-lowest rounded-xl p-4 flex justify-between gap-3 shadow-[0_6px_20px_rgba(11,31,58,0.06)]">
             <div class="space-y-1">
               <p class="font-label text-label-sm text-tertiary font-bold uppercase">Promoção</p>
-              <h4 class="font-headline font-bold text-title-sm">${p.titulo || p.nome || 'Promoção'}</h4>
-              <p class="text-on-surface-variant text-sm">${p.descricao || ''}</p>
+              <h4 class="font-headline font-bold text-title-sm">${escapeHtml(p.titulo || p.nome || 'Promoção')}</h4>
+              <p class="text-on-surface-variant text-sm">${escapeHtml(p.descricao || '')}</p>
             </div>
             <div class="text-right min-w-[80px]">
-              ${p.desconto ? `<span class=\"text-primary font-bold\">${p.desconto}% OFF</span>` : ''}
-              ${p.status ? `<p class=\"text-xs text-outline mt-1\">${p.status}</p>` : ''}
+              ${p.desconto ? `<span class=\"text-primary font-bold\">${escapeHtml(p.desconto)}% OFF</span>` : ''}
+              ${p.status ? `<p class=\"text-xs text-outline mt-1\">${escapeHtml(p.status)}</p>` : ''}
             </div>
           </article>`;
         promoBox.innerHTML = promoList.map(tpl).join('');
@@ -4818,8 +4793,8 @@
         const tplP = (p) => `
           <article class="bg-surface-container-lowest rounded-xl p-4 flex justify-between items-start shadow-[0_6px_20px_rgba(11,31,58,0.06)]">
             <div>
-              <p class="font-headline font-semibold">${p.nome || p.titulo || 'Produto'}</p>
-              <p class="text-on-surface-variant text-sm">${p.descricao || ''}</p>
+              <p class="font-headline font-semibold">${escapeHtml(p.nome || p.titulo || 'Produto')}</p>
+              <p class="text-on-surface-variant text-sm">${escapeHtml(p.descricao || '')}</p>
             </div>
             ${p.preco ? `<span class=\"font-bold text-primary\">R$ ${Number(p.preco).toFixed(2)}</span>` : ''}
           </article>`;
@@ -4842,42 +4817,7 @@
             return;
           }
 
-          const valorRaw = window.prompt('Informe o valor da compra para acumular pontos (R$):', '50');
-          if (!valorRaw) return;
-          const valorCompra = Number(String(valorRaw).replace(',', '.'));
-          if (!Number.isFinite(valorCompra) || valorCompra <= 0) {
-            ui.message('Valor de compra invalido.', 'warning');
-            return;
-          }
-
-          ui.setPageState('loading', 'Acumulando pontos...');
-          const { res, data } = await api.request('/pontos/checkin', {
-            method: 'POST',
-            body: JSON.stringify({
-              empresa_id: Number(empresaId),
-              valor_compra: valorCompra,
-              observacoes: 'Acumulo via parceiro',
-            }),
-          });
-          ui.clearPageState();
-
-          if (res.ok && data?.success !== false) {
-            const ganhos = toNumber(data?.data?.pontos_calculados, 0);
-            const streak = data?.data?.streak;
-            let msg = `Pontos acumulados com sucesso (+${ganhos}).`;
-            if (streak?.streak_atual > 1) {
-              msg += ` 🔥 Sequencia: ${streak.streak_atual} dias consecutivos!`;
-              if (streak.bonus_pontos > 0) msg += ` Bônus streak: +${streak.bonus_pontos} pts`;
-              if (streak.novo_recorde) msg += ` 🏆 Novo recorde!`;
-            }
-            ui.message(msg, 'success');
-            setTimeout(() => {
-              window.location.href = '/meus_pontos.html';
-            }, 500);
-          } else {
-            const errMsg = data?.message || 'Não foi possível acumular pontos agora.';
-            ui.message(errMsg, 'error');
-          }
+          window.location.href = '/meu_qrcode.html';
         });
       }
 
@@ -4955,9 +4895,9 @@
         return `
           <article class="loyalty-card ${item.rewardAvailable ? 'loyalty-card--ready' : ''} p-5">
             <div class="flex items-center gap-3">
-              <img class="loyalty-logo" src="${safeImage(c.logo, IMAGE_FALLBACKS.store)}" alt="${safeText(c.nome, 'Empresa')}" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
+              <img class="loyalty-logo" src="${safeUrl(c.logo, IMAGE_FALLBACKS.store)}" alt="${safeHtml(c.nome, 'Empresa')}" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
               <div class="min-w-0 flex-1">
-                <h4 class="truncate font-headline text-lg font-extrabold text-on-surface">${safeText(c.nome, 'Empresa')}</h4>
+                <h4 class="truncate font-headline text-lg font-extrabold text-on-surface">${safeHtml(c.nome, 'Empresa')}</h4>
                 <p class="text-xs font-medium text-on-surface-variant">Cartão fidelidade</p>
               </div>
               <span class="loyalty-status-badge ${meta.badgeClass}">${meta.label}</span>
@@ -4965,22 +4905,22 @@
 
             <div class="mt-5">
               <div class="flex items-end justify-between gap-2">
-                <p class="text-sm font-semibold text-on-surface-variant"><span class="text-2xl font-extrabold text-[#111B3F]">${item.current}</span> / ${item.required} pontos</p>
-                <p class="text-xs font-bold ${item.rewardAvailable ? 'text-emerald-600' : 'text-on-surface-variant'}">${progressMsg}</p>
+                <p class="text-sm font-semibold text-on-surface-variant"><span class="text-2xl font-extrabold text-[#111B3F]">${escapeHtml(item.current)}</span> / ${escapeHtml(item.required)} pontos</p>
+                <p class="text-xs font-bold ${item.rewardAvailable ? 'text-emerald-600' : 'text-on-surface-variant'}">${escapeHtml(progressMsg)}</p>
               </div>
-              <div class="loyalty-progress-track mt-2"><div class="loyalty-progress-bar" data-target="${item.pct}"></div></div>
+              <div class="loyalty-progress-track mt-2"><div class="loyalty-progress-bar" data-target="${escapeHtml(item.pct)}"></div></div>
             </div>
 
             <div class="loyalty-reward-chip mt-4">
               <span class="material-symbols-outlined text-[#4c1d95]" style="font-variation-settings:'FILL' 1;">redeem</span>
               <div class="min-w-0">
                 <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-on-surface-variant">Próxima recompensa</p>
-                <p class="truncate text-sm font-extrabold text-on-surface">${reward}</p>
+                <p class="truncate text-sm font-extrabold text-on-surface">${escapeHtml(reward)}</p>
               </div>
             </div>
 
             ${item.rewardAvailable
-              ? `<button class="loyalty-redeem-btn mt-4" type="button" data-loyalty-redeem="${c.id}"><span class="material-symbols-outlined">redeem</span> Resgatar benefício</button>`
+              ? `<button class="loyalty-redeem-btn mt-4" type="button" data-loyalty-redeem="${escapeHtml(c.id)}"><span class="material-symbols-outlined">redeem</span> Resgatar benefício</button>`
               : ''}
           </article>`;
       };
@@ -5022,8 +4962,8 @@
             <div class="redemption-row">
               <span class="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#4c1d95]/10 text-[#4c1d95]"><span class="material-symbols-outlined text-[20px]">redeem</span></span>
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-bold text-on-surface">${desc}</p>
-                <p class="truncate text-xs text-on-surface-variant">${nome} • ${data}</p>
+                <p class="truncate text-sm font-bold text-on-surface">${escapeHtml(desc)}</p>
+                <p class="truncate text-xs text-on-surface-variant">${escapeHtml(nome)} • ${escapeHtml(data)}</p>
               </div>
               <span class="loyalty-status-badge bg-emerald-50 text-emerald-700">Resgatado</span>
             </div>`;
@@ -5054,18 +4994,18 @@
           card.innerHTML = `
             <div class="flex items-start justify-between gap-2">
               <div>
-                <p class="font-bold text-on-surface">${p.titulo || p.nome || 'Promoção'}</p>
-                <p class="text-xs text-on-surface-variant">${p?.empresa?.nome || p.empresa_nome || ''}</p>
+                <p class="font-bold text-on-surface">${escapeHtml(p.titulo || p.nome || 'Promoção')}</p>
+                <p class="text-xs text-on-surface-variant">${escapeHtml(p?.empresa?.nome || p.empresa_nome || '')}</p>
               </div>
               <span class="text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${meta.badgeClass}">${meta.label}</span>
             </div>
-            <p class="text-sm text-on-surface-variant line-clamp-2">${p.descricao || ''}</p>
+            <p class="text-sm text-on-surface-variant line-clamp-2">${escapeHtml(p.descricao || '')}</p>
             <div class="flex items-center justify-between mt-auto pt-2 border-t border-surface-variant/20">
               <span class="text-xs text-on-surface-variant">${formatDatePtBr(p.data_expiracao || p.validade, 'Sem prazo')}</span>
-              <button data-promo-id="${p.id}" data-promo-status="${p.viewer_status || p.status || 'public'}" data-promo-url="${empresaUrl}"
+              <button data-promo-id="${escapeHtml(p.id)}" data-promo-status="${escapeHtml(p.viewer_status || p.status || 'public')}" data-promo-url="${escapeHtml(empresaUrl)}"
                 class="btn-promo-info px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${p.viewer_status === 'redeemed' ? 'bg-surface-container text-on-surface-variant cursor-not-allowed' : 'bg-primary text-white hover:bg-primary/90'}"
                 ${p.viewer_status === 'redeemed' ? 'disabled' : ''}>
-                ${ctaLabel}
+                ${escapeHtml(ctaLabel)}
               </button>
             </div>`;
           grid.appendChild(card);
@@ -5094,10 +5034,10 @@
           cupons.map((c) => `
             <div class="px-4 py-3 flex items-center justify-between text-sm">
               <div>
-                <p class="font-semibold">${c.descricao || c.codigo || 'Cupom'}</p>
-                <p class="text-on-surface-variant">Válido até: ${c.expira_em ? new Date(c.expira_em).toLocaleDateString('pt-BR') : '--'}</p>
+                <p class="font-semibold">${escapeHtml(c.descricao || c.codigo || 'Cupom')}</p>
+                <p class="text-on-surface-variant">Válido até: ${escapeHtml(c.expira_em ? new Date(c.expira_em).toLocaleDateString('pt-BR') : '--')}</p>
               </div>
-              <span class="font-semibold ${c.status === 'used' ? 'text-amber-600' : 'text-primary'}">${c.status}</span>
+              <span class="font-semibold ${c.status === 'used' ? 'text-amber-600' : 'text-primary'}">${escapeHtml(c.status)}</span>
             </div>`).join('')
         );
       }
@@ -5164,16 +5104,16 @@
               <div class="bg-surface-container-lowest p-4 rounded-xl flex items-center justify-between hover:bg-surface-container-high transition-all active:scale-[0.98]">
                 <div class="flex items-center gap-4">
                   <div class="w-12 h-12 rounded-full ${bg} flex items-center justify-center ${cls}">
-                    <span class="material-symbols-outlined" data-icon="${icon}">${icon}</span>
+                    <span class="material-symbols-outlined" data-icon="${escapeHtml(icon)}">${escapeHtml(icon)}</span>
                   </div>
                   <div>
-                    <p class="font-headline font-bold text-on-surface text-[15px]">${i?.empresa?.nome || 'Empresa'}</p>
-                    <p class="text-on-surface-variant text-xs">${i.descricao || ''}</p>
+                    <p class="font-headline font-bold text-on-surface text-[15px]">${escapeHtml(i?.empresa?.nome || 'Empresa')}</p>
+                    <p class="text-on-surface-variant text-xs">${escapeHtml(i.descricao || '')}</p>
                   </div>
                 </div>
                 <div class="text-right">
                   <p class="font-headline font-extrabold ${saida ? 'tdt-val--out' : 'tdt-val--in'} text-base">${sign}${pts} pts</p>
-                  ${i.status ? `<span class="text-[10px] font-bold uppercase text-tertiary">${i.status}</span>` : ''}
+                  ${i.status ? `<span class="text-[10px] font-bold uppercase text-tertiary">${escapeHtml(i.status)}</span>` : ''}
                 </div>
               </div>`;
             })
@@ -5419,17 +5359,17 @@
           const linkedAt = formatDatePtBr(company?.data_vinculo || company?.data_inscricao, 'Vínculo recente');
 
           return `
-            <a href="/detalhe_do_parceiro.html?id=${encodeURIComponent(companyId)}" class="profile-linked-company-card">
-              <img src="${logo}" alt="${safeText(company?.nome, 'Empresa')}" class="h-16 w-16 rounded-[22px] bg-slate-100 object-cover" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
+            <a href="/detalhe_do_parceiro.html?id=${escapeHtml(encodeURIComponent(companyId))}" class="profile-linked-company-card">
+              <img src="${escapeHtml(logo)}" alt="${safeHtml(company?.nome, 'Empresa')}" class="h-16 w-16 rounded-[22px] bg-slate-100 object-cover" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" />
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#4c1d95]">${category}</p>
-                    <h4 class="mt-1 text-base font-extrabold leading-tight text-[#111B3F]">${safeText(company?.nome, 'Empresa')}</h4>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#4c1d95]">${escapeHtml(category)}</p>
+                    <h4 class="mt-1 text-base font-extrabold leading-tight text-[#111B3F]">${safeHtml(company?.nome, 'Empresa')}</h4>
                   </div>
-                  <span class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">${ratingLabel}</span>
+                  <span class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">${escapeHtml(ratingLabel)}</span>
                 </div>
-                <p class="mt-3 text-sm text-slate-500">Vinculada em ${linkedAt}</p>
+                <p class="mt-3 text-sm text-slate-500">Vinculada em ${escapeHtml(linkedAt)}</p>
               </div>
             </a>
           `;
@@ -5617,18 +5557,18 @@
                 <span class="rounded-full bg-surface-container px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-on-surface-variant">Demo</span>
               </div>
               <div class="mt-4 flex items-center gap-2">
-                <span id="refCodeDisplay" class="flex-1 rounded-[18px] bg-surface-container p-3 text-center text-lg font-bold tracking-widest text-primary">${rd.referral_code}</span>
+                <span id="refCodeDisplay" class="flex-1 rounded-[18px] bg-surface-container p-3 text-center text-lg font-bold tracking-widest text-primary">${escapeHtml(rd.referral_code)}</span>
                 <button id="copyRefCode" class="p-2 bg-primary text-white rounded-xl" title="Copiar código">
                   <span class="material-symbols-outlined text-base">content_copy</span>
                 </button>
               </div>
               <div class="mt-4 grid grid-cols-2 gap-2">
                 <div class="rounded-[18px] bg-surface-container p-3 text-center">
-                  <p class="text-2xl font-bold text-primary">${rd.total_indicados || 0}</p>
+                  <p class="text-2xl font-bold text-primary">${escapeHtml(rd.total_indicados || 0)}</p>
                   <p class="text-xs text-on-surface-variant">Amigos indicados</p>
                 </div>
                 <div class="rounded-[18px] bg-surface-container p-3 text-center">
-                  <p class="text-2xl font-bold text-tertiary">${rd.pontos_ganhos || 0}</p>
+                  <p class="text-2xl font-bold text-tertiary">${escapeHtml(rd.pontos_ganhos || 0)}</p>
                   <p class="text-xs text-on-surface-variant">Pontos ganhos</p>
                 </div>
               </div>
@@ -5725,15 +5665,15 @@
           if (res.ok && qrList.length && qrList[0].code) {
             const qr = qrList[0];
             container.innerHTML = `
-              <img src="${qr.qr_image || qr.qr_url}" alt="QR Code da loja" class="w-44 h-44 rounded-xl border border-outline-variant/40 bg-white p-2" loading="lazy" />
+              <img src="${escapeHtml(qr.qr_image || qr.qr_url)}" alt="QR Code da loja" class="w-44 h-44 rounded-xl border border-outline-variant/40 bg-white p-2" loading="lazy" />
               <div class="bg-surface-container px-4 py-2 rounded-xl text-center">
-                <span class="text-xs font-mono text-on-surface break-all">${qr.code}</span>
+                <span class="text-xs font-mono text-on-surface break-all">${escapeHtml(qr.code)}</span>
               </div>
               <div class="flex flex-wrap items-center justify-center gap-2">
                 <button id="copiarQrLoja" class="px-3 py-1.5 rounded-lg bg-surface-container text-xs font-semibold text-on-surface">Copiar codigo</button>
                 <button id="copiarLinkQrLoja" class="px-3 py-1.5 rounded-lg bg-surface-container text-xs font-semibold text-on-surface">Copiar link</button>
               </div>
-              <p class="text-[10px] text-outline mt-1">Scans: ${qr.usage_count || 0} | Ativo: ${qr.active ? 'Sim' : 'Nao'}</p>`;
+              <p class="text-[10px] text-outline mt-1">Scans: ${escapeHtml(qr.usage_count || 0)} | Ativo: ${qr.active ? 'Sim' : 'Nao'}</p>`;
             document.getElementById('copiarQrLoja')?.addEventListener('click', () => {
               navigator.clipboard.writeText(qr.code).then(() => ui.message('Codigo da loja copiado.', 'success'));
             });
@@ -6003,14 +5943,14 @@
             <div>
               <p class="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">Minha vitrine</p>
               <h2 class="mt-2 font-headline text-xl font-extrabold text-on-surface">Dados públicos da vitrine</h2>
-              <p class="mt-2 text-sm leading-6 text-on-surface-variant">${safeText(info?.descricao, 'Atualize o perfil da empresa para mostrar descrição, contatos e proposta comercial da vitrine.')}</p>
+              <p class="mt-2 text-sm leading-6 text-on-surface-variant">${safeHtml(info?.descricao, 'Atualize o perfil da empresa para mostrar descrição, contatos e proposta comercial da vitrine.')}</p>
             </div>
             <div class="grid gap-2 sm:grid-cols-2">
               <a class="empresa-shortcut-card" href="/gest_o_de_ofertas_parceiro.html">
                 <span class="material-symbols-outlined">edit_square</span>
                 <span>Editar vitrine</span>
               </a>
-              <a class="empresa-shortcut-card" href="${publicUrl}">
+              <a class="empresa-shortcut-card" href="${escapeHtml(publicUrl)}">
                 <span class="material-symbols-outlined">open_in_new</span>
                 <span>Ver página pública</span>
               </a>
@@ -6019,19 +5959,19 @@
           <div class="grid gap-3 sm:grid-cols-2">
             <div class="rounded-xl bg-surface-container-low p-4">
               <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-on-surface-variant">WhatsApp</p>
-              <p class="mt-2 text-sm font-bold text-on-surface">${safeText(info?.whatsapp, 'Não informado')}</p>
+              <p class="mt-2 text-sm font-bold text-on-surface">${safeHtml(info?.whatsapp, 'Não informado')}</p>
             </div>
             <div class="rounded-xl bg-surface-container-low p-4">
               <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-on-surface-variant">Instagram</p>
-              <p class="mt-2 text-sm font-bold text-on-surface">${safeText(info?.instagram, 'Não informado')}</p>
+              <p class="mt-2 text-sm font-bold text-on-surface">${safeHtml(info?.instagram, 'Não informado')}</p>
             </div>
             <div class="rounded-xl bg-surface-container-low p-4">
               <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-on-surface-variant">Facebook</p>
-              <p class="mt-2 text-sm font-bold text-on-surface">${safeText(info?.facebook, 'Não informado')}</p>
+              <p class="mt-2 text-sm font-bold text-on-surface">${safeHtml(info?.facebook, 'Não informado')}</p>
             </div>
             <div class="rounded-xl bg-surface-container-low p-4">
               <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-on-surface-variant">Endereço</p>
-              <p class="mt-2 text-sm font-bold text-on-surface">${safeText(info?.endereco, 'Endereço não informado')}</p>
+              <p class="mt-2 text-sm font-bold text-on-surface">${safeHtml(info?.endereco, 'Endereço não informado')}</p>
             </div>
           </div>
         `;
@@ -6158,13 +6098,13 @@
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center">
               <div class="mx-auto flex h-40 w-40 items-center justify-center rounded-[22px] bg-white p-3 shadow-[0_10px_24px_rgba(0,0,0,0.14)] ring-1 ring-white/10">
                 ${qrPayload.qr_image?.startsWith('data:')
-                  ? `<img src="${qrPayload.qr_image}" alt="QR Code da empresa" class="h-full w-full object-contain" />`
-                  : `<img src="${safeImage(qrPayload.qr_url, IMAGE_FALLBACKS.store)}" alt="QR Code da empresa" class="h-full w-full object-contain" />`}
+                  ? `<img src="${escapeHtml(qrPayload.qr_image)}" alt="QR Code da empresa" class="h-full w-full object-contain" />`
+                  : `<img src="${safeUrl(qrPayload.qr_url, IMAGE_FALLBACKS.store)}" alt="QR Code da empresa" class="h-full w-full object-contain" />`}
               </div>
               <div class="space-y-3 text-sm text-white/80">
                 <div class="rounded-[18px] bg-white/10 px-4 py-3 ring-1 ring-white/10">
                   <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">Codigo da empresa</p>
-                  <p class="mt-2 break-all font-mono text-xs text-white">${safeText(qrPayload.code)}</p>
+                  <p class="mt-2 break-all font-mono text-xs text-white">${safeHtml(qrPayload.code)}</p>
                 </div>
               </div>
             </div>
@@ -6203,24 +6143,24 @@
             const status = statusAtivo ? 'Ativa' : 'Pausada';
             card.innerHTML = `
               <div class="w-24 h-24 flex-shrink-0">
-                <img alt="${p.nome || 'Promoção'}" class="w-full h-full object-cover" src="${img}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'"/>
+                <img alt="${escapeHtml(p.nome || 'Promoção')}" class="w-full h-full object-cover" src="${escapeHtml(img)}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'"/>
               </div>
               <div class="p-4 flex flex-col justify-between flex-grow">
                 <div>
                   <div class="flex justify-between items-start">
-                    <h4 class="font-headline font-bold text-sm text-on-surface">${p.nome || 'Promoção'}</h4>
-                    <span class="glass-badge px-2 py-0.5 rounded-full text-[9px] font-bold text-primary uppercase">${status}</span>
+                    <h4 class="font-headline font-bold text-sm text-on-surface">${escapeHtml(p.nome || 'Promoção')}</h4>
+                    <span class="glass-badge px-2 py-0.5 rounded-full text-[9px] font-bold text-primary uppercase">${escapeHtml(status)}</span>
                   </div>
-                  <p class="text-xs text-on-surface-variant line-clamp-2">${p.descricao || ''}</p>
+                  <p class="text-xs text-on-surface-variant line-clamp-2">${escapeHtml(p.descricao || '')}</p>
                 </div>
                 <div class="flex items-center justify-between mt-2 text-[10px] text-on-surface-variant">
                   <div class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full ${statusAtivo ? 'bg-[#00C2D1]' : 'bg-outline'}"></span>
-                    <span class="font-label font-bold uppercase">${status}</span>
+                    <span class="font-label font-bold uppercase">${escapeHtml(status)}</span>
                   </div>
                   <div class="flex items-center gap-1">
                     <span class="material-symbols-outlined text-xs">calendar_today</span>
-                    <span>${p.validade || p.fim_vigencia || ''}</span>
+                    <span>${escapeHtml(p.validade || p.fim_vigencia || '')}</span>
                   </div>
                 </div>
               </div>`;
@@ -6240,8 +6180,8 @@
           item.innerHTML = `
             <div class="flex items-center justify-between gap-3">
               <div>
-                <p class="text-sm font-bold text-on-surface">${safeText(cliente?.nome, 'Cliente')}</p>
-                <p class="mt-1 text-xs text-on-surface-variant">${safeText(cliente?.email, 'Sem e-mail')} • ${formatDatePtBr(cliente?.data_vinculo, 'Vínculo recente')}</p>
+                <p class="text-sm font-bold text-on-surface">${safeHtml(cliente?.nome, 'Cliente')}</p>
+                <p class="mt-1 text-xs text-on-surface-variant">${safeHtml(cliente?.email, 'Sem e-mail')} • ${formatDatePtBr(cliente?.data_vinculo, 'Vínculo recente')}</p>
               </div>
               <span class="rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-tertiary">${Number(cliente?.dias_inatividade || 0).toLocaleString('pt-BR')}d</span>
             </div>
@@ -6260,8 +6200,8 @@
           item.innerHTML = `
             <div class="flex items-center justify-between gap-3">
               <div>
-                <p class="text-sm font-bold text-on-surface">${safeText(evento?.cliente_nome, 'Cliente')}</p>
-                <p class="mt-1 text-xs text-on-surface-variant">${safeText(evento?.titulo, 'Benefício validado')} • ${safeText(evento?.tipo, 'resgate')}</p>
+                <p class="text-sm font-bold text-on-surface">${safeHtml(evento?.cliente_nome, 'Cliente')}</p>
+                <p class="mt-1 text-xs text-on-surface-variant">${safeHtml(evento?.titulo, 'Benefício validado')} • ${safeHtml(evento?.tipo, 'resgate')}</p>
               </div>
               <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">${formatDatePtBr(evento?.data, 'Agora')}</span>
             </div>
@@ -6326,16 +6266,16 @@
           const pushAtivo = Boolean(c.push_ativo);
           const diasInativo = Number(c.dias_inatividade || 0);
           card.innerHTML = `
-            <img alt="" class="tdt-client-card__avatar" src="${safeImage(c.avatar, '/img/avatar-admin.png')}" onerror="this.onerror=null;this.src='/img/avatar-admin.png';"/>
+            <img alt="" class="tdt-client-card__avatar" src="${safeUrl(c.avatar, '/img/avatar-admin.png')}" onerror="this.onerror=null;this.src='/img/avatar-admin.png';"/>
             <div class="tdt-client-card__body">
               <div class="tdt-client-card__top">
-                <h3 class="tdt-client-card__name">${nome}</h3>
+                <h3 class="tdt-client-card__name">${escapeHtml(nome)}</h3>
                 <div class="tdt-client-card__chips">
                   <span class="tdt-cchip ${inativo ? 'tdt-cchip--warn' : 'tdt-cchip--ok'}">${inativo ? 'Inativo' : 'Ativo'}</span>
                   ${pushAtivo ? '<span class="tdt-cchip tdt-cchip--info">Push</span>' : ''}
                 </div>
               </div>
-              <p class="tdt-client-card__contact">${safeText(c.email, 'Sem e-mail')} · ${safeText(c.telefone, 'Sem telefone')}</p>
+              <p class="tdt-client-card__contact">${safeHtml(c.email, 'Sem e-mail')} · ${safeHtml(c.telefone, 'Sem telefone')}</p>
               <div class="tdt-client-card__meta">
                 <span class="tdt-client-card__pts"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">star</span>${pontos.toLocaleString('pt-BR')} pts</span>
                 <span class="dot"></span><span>Última visita: ${formatDatePtBr(ultima, '—')}</span>
@@ -6553,7 +6493,7 @@
           ? `<p class="mt-1 text-sm font-extrabold text-[#4c1d95]">R$ ${Number(dataPreview.preco).toFixed(2).replace('.', ',')}</p>`
           : '';
         const brindeLine = dataPreview.brinde
-          ? `<p class="mt-1 text-xs text-on-surface-variant">🎁 Brinde: ${safeText(dataPreview.brinde)}</p>`
+          ? `<p class="mt-1 text-xs text-on-surface-variant">🎁 Brinde: ${safeHtml(dataPreview.brinde)}</p>`
           : '';
         overlay.innerHTML = `
           <div class="tdt-modal-dialog">
@@ -6563,11 +6503,11 @@
             </div>
             <p class="text-[11px] text-on-surface-variant mb-3">Assim a promoção aparece para o cliente:</p>
             <article class="tdt-promo-preview">
-              <img class="tdt-promo-preview__media" src="${dataPreview.imagem}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" alt="" />
+              <img class="tdt-promo-preview__media" src="${escapeHtml(dataPreview.imagem)}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" alt="" />
               <div class="p-4">
                 <span class="tdt-status-badge bg-emerald-50 text-emerald-700">Disponível</span>
-                <h3 class="mt-2 font-headline font-extrabold text-on-surface">${safeText(dataPreview.titulo, 'Oferta')}</h3>
-                <p class="mt-1 text-sm text-on-surface-variant">${safeText(dataPreview.descricao, '')}</p>
+                <h3 class="mt-2 font-headline font-extrabold text-on-surface">${safeHtml(dataPreview.titulo, 'Oferta')}</h3>
+                <p class="mt-1 text-sm text-on-surface-variant">${safeHtml(dataPreview.descricao, '')}</p>
                 ${precoLine}${brindeLine}
                 <p class="mt-2 text-[11px] text-on-surface-variant">Validade: ${formatDatePtBr(dataPreview.validade, 'Não informada')}</p>
                 <p class="mt-3 text-[11px] font-semibold text-[#191b2c]">O cliente resgata direto pelo app.</p>
@@ -6640,20 +6580,20 @@
             ? `<span class="inline-flex items-center rounded-full bg-[#4c1d95]/10 px-2 py-0.5 text-[10px] font-bold text-[#4c1d95]">R$ ${Number(p.preco || p.desconto).toFixed(2).replace('.', ',')}</span>`
             : '';
           const tipoTxt = (p.tipo || p.tipo_recompensa)
-            ? `<span class="inline-flex items-center rounded-full bg-surface-container px-2 py-0.5 text-[10px] font-bold text-on-surface-variant uppercase">${safeText(p.tipo || p.tipo_recompensa)}</span>`
+            ? `<span class="inline-flex items-center rounded-full bg-surface-container px-2 py-0.5 text-[10px] font-bold text-on-surface-variant uppercase">${safeHtml(p.tipo || p.tipo_recompensa)}</span>`
             : '';
           const metaRow = (precoTxt || tipoTxt) ? `<div class="mt-1 flex flex-wrap items-center gap-1.5">${tipoTxt}${precoTxt}</div>` : '';
           card.innerHTML = `
             <div class="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-container">
-              <img alt="${p.nome || p.titulo || 'Oferta'}" class="w-full h-full object-cover" src="${img}" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
+              <img alt="${escapeHtml(p.nome || p.titulo || 'Oferta')}" class="w-full h-full object-cover" src="${escapeHtml(img)}" loading="lazy" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
             </div>
             <div class="flex flex-col justify-between flex-grow min-w-0">
               <div>
                 <div class="flex justify-between items-start gap-2">
-                  <h3 class="font-headline font-bold text-on-surface text-base leading-tight">${p.nome || p.titulo || 'Oferta'}</h3>
+                  <h3 class="font-headline font-bold text-on-surface text-base leading-tight">${escapeHtml(p.nome || p.titulo || 'Oferta')}</h3>
                   <span class="tdt-status-badge ${meta.cls} shrink-0">${meta.label}</span>
                 </div>
-                <p class="text-xs text-on-surface-variant line-clamp-2">${p.descricao || ''}</p>
+                <p class="text-xs text-on-surface-variant line-clamp-2">${escapeHtml(p.descricao || '')}</p>
                 ${metaRow}
                 <p class="mt-1 text-[11px] text-on-surface-variant">Validade: ${formatDatePtBr(p.data_expiracao || p.validade, 'Não informada')}</p>
               </div>
@@ -6905,8 +6845,8 @@
             card.innerHTML = `
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <p class="text-sm font-bold text-on-surface">${bonus.titulo || 'Bônus de adesão'}</p>
-                  <p class="mt-1 text-xs leading-5 text-on-surface-variant">${bonus.descricao || 'Sem descrição.'}</p>
+                  <p class="text-sm font-bold text-on-surface">${escapeHtml(bonus.titulo || 'Bônus de adesão')}</p>
+                  <p class="mt-1 text-xs leading-5 text-on-surface-variant">${escapeHtml(bonus.descricao || 'Sem descrição.')}</p>
                   <p class="mt-2 text-[11px] font-semibold text-on-surface-variant">Validade: ${formatDatePtBr(bonus.data_expiracao, 'Não informada')}</p>
                 </div>
                 <span class="shrink-0 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${meta.badgeClass}">${meta.label}</span>
@@ -7081,9 +7021,9 @@
             item.innerHTML = `
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <p class="text-sm font-bold text-on-surface">${card.titulo || 'Cartão fidelidade'}</p>
-                  <p class="mt-1 text-xs leading-5 text-on-surface-variant">${card.regra_ganho || 'Ganhe pontos por visita.'}</p>
-                  <p class="mt-2 text-[11px] font-semibold text-on-surface-variant">Meta: ${card.pontos_necessarios || 0} pontos | Recompensa: ${card.recompensa_descricao || 'Não informada'}</p>
+                  <p class="text-sm font-bold text-on-surface">${escapeHtml(card.titulo || 'Cartão fidelidade')}</p>
+                  <p class="mt-1 text-xs leading-5 text-on-surface-variant">${escapeHtml(card.regra_ganho || 'Ganhe pontos por visita.')}</p>
+                  <p class="mt-2 text-[11px] font-semibold text-on-surface-variant">Meta: ${escapeHtml(card.pontos_necessarios || 0)} pontos | Recompensa: ${escapeHtml(card.recompensa_descricao || 'Não informada')}</p>
                 </div>
                 <span class="shrink-0 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${meta.badgeClass}">${meta.label}</span>
               </div>
@@ -7270,9 +7210,9 @@
             card.innerHTML = `
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <p class="text-sm font-bold text-on-surface">${bonus.titulo || 'Bônus aniversário'}</p>
-                  <p class="mt-1 text-xs leading-5 text-on-surface-variant">${bonus.descricao || 'Sem descrição.'}</p>
-                  <p class="mt-2 text-[11px] font-semibold text-on-surface-variant">${safeText(bonus.validade_descricao, 'Validade não informada')}</p>
+                  <p class="text-sm font-bold text-on-surface">${escapeHtml(bonus.titulo || 'Bônus aniversário')}</p>
+                  <p class="mt-1 text-xs leading-5 text-on-surface-variant">${escapeHtml(bonus.descricao || 'Sem descrição.')}</p>
+                  <p class="mt-2 text-[11px] font-semibold text-on-surface-variant">${safeHtml(bonus.validade_descricao, 'Validade não informada')}</p>
                 </div>
                 <span class="shrink-0 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${meta.badgeClass}">${meta.label}</span>
               </div>
@@ -7493,12 +7433,12 @@
             item.innerHTML = `
               <div class="flex items-start justify-between gap-3">
                 <div class="flex min-w-0 gap-3">
-                  <img class="h-14 w-14 rounded-2xl object-cover shadow-sm" src="${safeImage(reminder.imagem_url, IMAGE_FALLBACKS.promo)}" alt="${safeText(reminder.titulo || 'Lembrete')}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
+                  <img class="h-14 w-14 rounded-2xl object-cover shadow-sm" src="${safeUrl(reminder.imagem_url, IMAGE_FALLBACKS.promo)}" alt="${safeHtml(reminder.titulo || 'Lembrete')}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
                   <div class="min-w-0">
-                    <p class="text-sm font-bold text-on-surface">${reminder.titulo || 'Lembrete de retorno'}</p>
-                    <p class="mt-1 text-xs leading-5 text-on-surface-variant">${reminder.mensagem || 'Sem mensagem.'}</p>
+                    <p class="text-sm font-bold text-on-surface">${escapeHtml(reminder.titulo || 'Lembrete de retorno')}</p>
+                    <p class="mt-1 text-xs leading-5 text-on-surface-variant">${escapeHtml(reminder.mensagem || 'Sem mensagem.')}</p>
                     <p class="mt-2 text-[11px] font-semibold text-on-surface-variant">Envio automático após ${plural(reminder.dias_sem_visita || reminder.dias_ausencia, 'dia')} sem visita</p>
-                    <p class="mt-1 text-[11px] text-on-surface-variant">Push: ${reminder.notification_title || reminder.titulo || 'Não informado'}</p>
+                    <p class="mt-1 text-[11px] text-on-surface-variant">Push: ${escapeHtml(reminder.notification_title || reminder.titulo || 'Não informado')}</p>
                   </div>
                 </div>
                 <span class="shrink-0 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${active ? 'Ativo' : 'Inativo'}</span>
@@ -7679,8 +7619,8 @@
       const linhaSimples = (titulo, detalhe) => `
         <div class="tdt-tx__r">
           <div class="tdt-tx__b">
-            <div class="tdt-tx__t">${titulo}</div>
-            <div class="tdt-tx__d">${detalhe}</div>
+            <div class="tdt-tx__t">${escapeHtml(titulo)}</div>
+            <div class="tdt-tx__d">${escapeHtml(detalhe)}</div>
           </div>
         </div>`;
       const vazio = (texto) => `<p class="tdt-k__d" style="margin:0">${texto}</p>`;
@@ -7706,7 +7646,7 @@
           <div class="tdt-k">
             <div class="tdt-k__l"><span class="material-symbols-outlined">notifications_active</span> Com push ativo</div>
             <div class="tdt-k__v">${activePushCustomers.toLocaleString('pt-BR')}</div>
-            <div class="tdt-k__d">${linkedCustomers ? Math.round((activePushCustomers / linkedCustomers) * 100) + '% da base' : 'Sem base ainda'}</div>
+            <div class="tdt-k__d">${escapeHtml(linkedCustomers ? Math.round((activePushCustomers / linkedCustomers) * 100) + '% da base' : 'Sem base ainda')}</div>
           </div>
           <div class="tdt-k">
             <div class="tdt-k__l"><span class="material-symbols-outlined">notifications_off</span> Sem push</div>
@@ -7777,8 +7717,8 @@
                     return `
                       <div class="tdt-tx__r">
                         <div class="tdt-tx__b">
-                          <div class="tdt-tx__t">${safeText(promo?.nome || promo?.titulo, 'Promoção')}</div>
-                          <div class="tdt-tx__d">${safeText(promo?.descricao, 'Sem descrição')}<br>
+                          <div class="tdt-tx__t">${safeHtml(promo?.nome || promo?.titulo, 'Promoção')}</div>
+                          <div class="tdt-tx__d">${safeHtml(promo?.descricao, 'Sem descrição')}<br>
                             Validade: ${formatDatePtBr(promo?.data_expiracao || promo?.validade, 'não informada')}</div>
                         </div>
                         <span class="tdt-pill ${ativa ? 'tdt-pill--ok' : 'tdt-pill--warn'}">${ativa ? 'Ativa' : 'Pausada'}</span>
@@ -7956,9 +7896,9 @@
               <span class="material-symbols-outlined text-xl" data-icon="">notifications</span>
             </div>
             <div>
-              <p class="text-sm font-semibold text-on-surface">${titulo}</p>
-              <p class="text-xs text-on-surface-variant">${detalhe}</p>
-              <span class="text-[10px] text-outline mt-1 block">${stamp}</span>
+              <p class="text-sm font-semibold text-on-surface">${escapeHtml(titulo)}</p>
+              <p class="text-xs text-on-surface-variant">${escapeHtml(detalhe)}</p>
+              <span class="text-[10px] text-outline mt-1 block">${escapeHtml(stamp)}</span>
             </div>`;
           list?.appendChild(item);
         });
@@ -7969,7 +7909,7 @@
         if (!container) return;
         container.innerHTML = '';
         if (!rows.length) {
-          container.innerHTML = `<p class="text-sm text-on-surface-variant">${emptyText}</p>`;
+          container.innerHTML = `<p class="text-sm text-on-surface-variant">${escapeHtml(emptyText)}</p>`;
           return;
         }
 
@@ -7978,10 +7918,10 @@
           row.className = 'admin-rank-row';
           row.innerHTML = `
             <div class="admin-rank-meta">
-              <p class="admin-rank-title">${safeText(label, 'Item')}</p>
-              ${subtitle ? `<p class="admin-rank-subtitle">${safeText(subtitle, '')}</p>` : ''}
+              <p class="admin-rank-title">${safeHtml(label, 'Item')}</p>
+              ${subtitle ? `<p class="admin-rank-subtitle">${safeHtml(subtitle, '')}</p>` : ''}
             </div>
-            <span class="admin-rank-value ${accentClass}">${safeText(value, '--')}</span>
+            <span class="admin-rank-value ${accentClass}">${safeHtml(value, '--')}</span>
           `;
           container.appendChild(row);
         });
@@ -8072,7 +8012,7 @@
                 <div class="admin-growth-bar admin-growth-bar--users" style="height:${userHeight}px" title="${usersValue} usuario(s)"></div>
                 <div class="admin-growth-bar admin-growth-bar--companies" style="height:${companyHeight}px" title="${plural(companiesValue, 'empresa')}"></div>
               </div>
-              <div class="admin-growth-label">${windowRef.label}</div>
+              <div class="admin-growth-label">${escapeHtml(windowRef.label)}</div>
               <div class="admin-growth-subtitle">${usersValue} / ${companiesValue}</div>
             </div>
           `;
@@ -8218,6 +8158,110 @@
       // Sem banner de erro global aqui para evitar ruido visual duplicado.
     },
 
+    async gestaoPontos() {
+      if (!(await auth.guard(['admin']))) return;
+      const $ = (id) => document.getElementById(id);
+      const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
+      let selecionado = null;
+      let historico = [];
+
+      const carregarKpis = async () => {
+        const { data } = await api.request('/admin/pontos/estatisticas', {}, { notify: false });
+        const s = data?.data || {};
+        if ($('kpiTotalPontos')) $('kpiTotalPontos').textContent = fmt(s.pontos_emitidos_total);
+        if ($('kpiPontosResgatados')) $('kpiPontosResgatados').textContent = fmt(s.pontos_resgatados_total);
+        if ($('kpiSaldoAtivo')) $('kpiSaldoAtivo').textContent = fmt(s.saldo_ativo);
+        if ($('kpiUsuariosComPontos')) $('kpiUsuariosComPontos').textContent = fmt(s.usuarios_com_pontos);
+      };
+
+      const renderHistorico = () => {
+        const tbody = $('tabelaTransacoesPontos');
+        if (!tbody) return;
+        const filtro = $('filtroTipoTransacao')?.value || '';
+        const linhas = historico.filter((a) => {
+          if (filtro === 'credito') return Number(a.pontos) > 0;
+          if (filtro === 'debito') return Number(a.pontos) < 0;
+          return !filtro || filtro === 'ajuste';
+        });
+        tbody.innerHTML = linhas.length
+          ? linhas.map((a) => `
+            <tr class="border-t border-[#e4e7ef]">
+              <td class="py-3 text-sm">${safeHtml(a.user?.name, 'Cliente')}<br><span class="text-xs text-[#5b5b62]">${safeHtml(a.user?.email, '')}</span></td>
+              <td class="py-3 text-sm">—</td>
+              <td class="py-3 text-sm">${Number(a.pontos) >= 0 ? 'Crédito' : 'Débito'} (ajuste)</td>
+              <td class="py-3 text-sm text-right font-bold">${Number(a.pontos) >= 0 ? '+' : ''}${fmt(a.pontos)}</td>
+              <td class="py-3 text-sm">${safeHtml(a.motivo, '—')}</td>
+              <td class="py-3 text-sm">${escapeHtml(formatDatePtBr(a.created_at, '—'))}</td>
+            </tr>`).join('')
+          : '<tr><td colspan="6" class="py-6 text-center text-sm text-[#5b5b62]">Nenhum ajuste registrado.</td></tr>';
+      };
+
+      const carregarHistorico = async () => {
+        const { data } = await api.request('/admin/ajuste-pontos/historico', {}, { notify: false });
+        historico = toArray(data?.data?.data || data?.data);
+        renderHistorico();
+      };
+
+      const selecionar = (u) => {
+        selecionado = u;
+        $('userSearchResult')?.classList.toggle('hidden', !u);
+        if (!u) return;
+        $('selectedUserName').textContent = safeText(u.name || u.nome, 'Cliente');
+        $('selectedUserEmail').textContent = safeText(u.email, '');
+        $('selectedUserPoints').textContent = `${fmt(u.pontos)} pts`;
+      };
+
+      const buscar = async () => {
+        const termo = ($('searchUserPontos')?.value || '').trim();
+        if (termo.length < 2) { selecionar(null); return; }
+        const { data } = await api.request(`/admin/users?perfil=cliente&search=${encodeURIComponent(termo)}`, {}, { notify: false });
+        const lista = toArray(data?.data?.data || data?.data).filter((u) => (u.perfil || 'cliente') === 'cliente');
+        selecionar(lista[0] || null);
+        if (!lista.length) ui.message('Nenhum cliente encontrado.', 'warning');
+      };
+
+      const aplicar = async () => {
+        if (!selecionado) { ui.message('Busque e selecione um cliente.', 'warning'); return; }
+        const tipo = $('pontosTipo')?.value || 'creditar';
+        const qtd = Math.abs(parseInt($('pontosQtd')?.value || '0', 10));
+        const motivo = ($('pontosMotivo')?.value || '').trim();
+        const pontos = tipo === 'zerar' ? -Number(selecionado.pontos || 0) : (tipo === 'debitar' ? -qtd : qtd);
+        if (!pontos) { ui.message('Informe uma quantidade de pontos.', 'warning'); return; }
+        if (!motivo) { ui.message('Informe o motivo do ajuste.', 'warning'); return; }
+        const { res, data } = await api.request(`/admin/ajuste-pontos/usuarios/${selecionado.id}`, {
+          method: 'POST',
+          body: JSON.stringify({ pontos, motivo }),
+        });
+        if (!res.ok || data?.success === false) return;
+        ui.message('Ajuste aplicado.', 'success');
+        selecionado.pontos = Number(selecionado.pontos || 0) + pontos;
+        selecionar(selecionado);
+        if ($('pontosQtd')) $('pontosQtd').value = '';
+        if ($('pontosMotivo')) $('pontosMotivo').value = '';
+        await Promise.all([carregarKpis(), carregarHistorico()]);
+      };
+
+      const exportar = () => {
+        const linhas = [['Cliente', 'Email', 'Pontos', 'Motivo', 'Data']].concat(historico.map((a) => [
+          a.user?.name || '', a.user?.email || '', a.pontos, a.motivo || '', a.created_at || '',
+        ]));
+        const csv = linhas.map((l) => l.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+        link.download = 'ajustes-de-pontos.csv';
+        link.click();
+      };
+
+      let buscaTimer = null;
+      $('searchUserPontos')?.addEventListener('input', () => { clearTimeout(buscaTimer); buscaTimer = setTimeout(buscar, 400); });
+      $('btnAplicarPontos')?.addEventListener('click', aplicar);
+      $('btnCancelarAjuste')?.addEventListener('click', () => { if ($('searchUserPontos')) $('searchUserPontos').value = ''; selecionar(null); });
+      $('filtroTipoTransacao')?.addEventListener('change', renderHistorico);
+      $('btnExportarPontos')?.addEventListener('click', exportar);
+
+      await Promise.all([carregarKpis(), carregarHistorico()]);
+    },
+
     async tickets() {
       if (!(await auth.guard(['admin']))) return;
       ui.setPageState('loading', 'Carregando tickets...');
@@ -8289,19 +8333,19 @@
           row.innerHTML = `
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="text-sm font-bold text-on-surface">${safeText(ticket.title, 'Ticket')}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${chipStatus}">${status}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${chipPrioridade}">${prioridade}</span>
+                <span class="text-sm font-bold text-on-surface">${safeHtml(ticket.title, 'Ticket')}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${chipStatus}">${escapeHtml(status)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${chipPrioridade}">${escapeHtml(prioridade)}</span>
               </div>
-              <p class="text-xs text-on-surface-variant">${safeText(ticket.message, '')}</p>
+              <p class="text-xs text-on-surface-variant">${safeHtml(ticket.message, '')}</p>
               <p class="text-[10px] text-outline mt-1">
-                ${safeText(ticket.user?.name || ticket.user_name, 'Sistema')} · ${safeText(ticket.user?.email || '', '')} · ${createdAt}
+                ${safeHtml(ticket.user?.name || ticket.user_name, 'Sistema')} · ${safeHtml(ticket.user?.email || '', '')} · ${escapeHtml(createdAt)}
               </p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button class="ticket-resolver px-3 py-1.5 rounded-lg bg-tertiary text-on-tertiary text-xs font-semibold hover:opacity-90 ${status === 'resolvido' ? 'hidden' : ''}" data-id="${ticket.id}">Resolver</button>
-              <button class="ticket-reabrir px-3 py-1.5 rounded-lg bg-secondary text-on-secondary text-xs font-semibold hover:opacity-90 ${status === 'pendente' ? 'hidden' : ''}" data-id="${ticket.id}">Reabrir</button>
-              <button class="ticket-fechar px-3 py-1.5 rounded-lg bg-error-container text-on-error-container text-xs font-semibold hover:opacity-90" data-id="${ticket.id}">Fechar</button>
+              <button class="ticket-resolver px-3 py-1.5 rounded-lg bg-tertiary text-on-tertiary text-xs font-semibold hover:opacity-90 ${status === 'resolvido' ? 'hidden' : ''}" data-id="${escapeHtml(ticket.id)}">Resolver</button>
+              <button class="ticket-reabrir px-3 py-1.5 rounded-lg bg-secondary text-on-secondary text-xs font-semibold hover:opacity-90 ${status === 'pendente' ? 'hidden' : ''}" data-id="${escapeHtml(ticket.id)}">Reabrir</button>
+              <button class="ticket-fechar px-3 py-1.5 rounded-lg bg-error-container text-on-error-container text-xs font-semibold hover:opacity-90" data-id="${escapeHtml(ticket.id)}">Fechar</button>
             </div>`;
           list.appendChild(row);
         });
@@ -8431,7 +8475,7 @@
       };
 
       const planoOptions = (selectedId = '') => planosCache
-        .map((p) => `<option value="${p.id}" ${String(p.id) === String(selectedId) ? 'selected' : ''}>${safeText(p.nome, 'Plano')}</option>`)
+        .map((p) => `<option value="${escapeHtml(p.id)}" ${String(p.id) === String(selectedId) ? 'selected' : ''}>${safeHtml(p.nome, 'Plano')}</option>`)
         .join('');
 
       // Modal generico com fade (reaproveita .tdt-modal-overlay do CSS).
@@ -8452,13 +8496,13 @@
             <p class="font-headline font-extrabold text-on-surface">Renovar assinatura</p>
             <button type="button" class="text-on-surface-variant" data-close><span class="material-symbols-outlined">close</span></button>
           </div>
-          <p class="text-sm text-on-surface-variant mb-1">${safeText(e.nome, 'Empresa')}</p>
-          <p class="text-xs text-on-surface-variant mb-4">Vencimento atual: <b>${e.vencimento ? formatDatePtBr(e.vencimento) : 'sem assinatura'}</b></p>
+          <p class="text-sm text-on-surface-variant mb-1">${safeHtml(e.nome, 'Empresa')}</p>
+          <p class="text-xs text-on-surface-variant mb-4">Vencimento atual: <b>${escapeHtml(e.vencimento ? formatDatePtBr(e.vencimento) : 'sem assinatura')}</b></p>
           ${planosCache.length ? `<label class="text-xs font-semibold uppercase text-on-surface-variant">Plano</label>
           <select data-renew-plano class="w-full mb-4 rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm">${planoOptions(e.plano_id)}</select>` : ''}
           <label class="text-xs font-semibold uppercase text-on-surface-variant">Adicionar período</label>
           <div class="grid grid-cols-3 gap-2 mt-2 mb-4">
-            ${[30, 60, 90, 180, 365].map((d) => `<button type="button" data-renew-dias="${d}" class="rounded-xl border border-primary/30 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white transition-colors">${d} dias</button>`).join('')}
+            ${[30, 60, 90, 180, 365].map((d) => `<button type="button" data-renew-dias="${escapeHtml(d)}" class="rounded-xl border border-primary/30 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white transition-colors">${escapeHtml(d)} dias</button>`).join('')}
           </div>
           <p data-renew-msg class="text-xs text-on-surface-variant"></p>
         `);
@@ -8491,19 +8535,19 @@
             <button type="button" class="text-on-surface-variant" data-close><span class="material-symbols-outlined">close</span></button>
           </div>
           <div class="flex items-center gap-3 mb-4">
-            <img src="${safeImage(e.logo, IMAGE_FALLBACKS.store)}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" alt="" class="w-16 h-16 rounded-2xl object-cover shadow-inner"/>
+            <img src="${safeUrl(e.logo, IMAGE_FALLBACKS.store)}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'" alt="" class="w-16 h-16 rounded-2xl object-cover shadow-inner"/>
             <div>
-              <p class="font-headline font-extrabold text-on-surface">${safeText(e.nome, 'Empresa')}</p>
-              <div class="flex flex-wrap gap-1 mt-1">${accountBadge(e.tipo_conta)}<span class="px-2 py-1 rounded-full text-[10px] uppercase font-black ${(statusMeta[e.status] || statusMeta.pending).badge}">${(statusMeta[e.status] || statusMeta.pending).label}</span></div>
+              <p class="font-headline font-extrabold text-on-surface">${safeHtml(e.nome, 'Empresa')}</p>
+              <div class="flex flex-wrap gap-1 mt-1">${accountBadge(e.tipo_conta)}<span class="px-2 py-1 rounded-full text-[10px] uppercase font-black ${escapeHtml((statusMeta[e.status] || statusMeta.pending).badge)}">${escapeHtml((statusMeta[e.status] || statusMeta.pending).label)}</span></div>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3 text-sm">
-            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Responsável</p><p class="font-semibold text-on-surface">${safeText(e.responsavel, '-')}</p></div>
-            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Contato</p><p class="font-semibold text-on-surface">${safeText(e.email, '-')}</p></div>
-            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Telefone</p><p class="font-semibold text-on-surface">${safeText(e.telefone, '-')}</p></div>
-            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Plano</p><p class="font-semibold text-on-surface">${safeText(e.plano, 'Sem plano')}</p></div>
-            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Criação</p><p class="font-semibold text-on-surface">${e.created_at ? formatDatePtBr(e.created_at) : '-'}</p></div>
-            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Vencimento</p><p class="font-semibold text-on-surface">${e.vencimento ? formatDatePtBr(e.vencimento) : '-'}</p></div>
+            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Responsável</p><p class="font-semibold text-on-surface">${safeHtml(e.responsavel, '-')}</p></div>
+            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Contato</p><p class="font-semibold text-on-surface">${safeHtml(e.email, '-')}</p></div>
+            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Telefone</p><p class="font-semibold text-on-surface">${safeHtml(e.telefone, '-')}</p></div>
+            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Plano</p><p class="font-semibold text-on-surface">${safeHtml(e.plano, 'Sem plano')}</p></div>
+            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Criação</p><p class="font-semibold text-on-surface">${escapeHtml(e.created_at ? formatDatePtBr(e.created_at) : '-')}</p></div>
+            <div><p class="text-[10px] uppercase font-bold text-on-surface-variant">Vencimento</p><p class="font-semibold text-on-surface">${escapeHtml(e.vencimento ? formatDatePtBr(e.vencimento) : '-')}</p></div>
           </div>
           <div class="mt-3"><span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold ${venc.cls}"><span class="w-2 h-2 rounded-full ${venc.dot}"></span>${venc.label}</span></div>
           <div class="grid grid-cols-3 gap-2 mt-4 text-center">
@@ -8527,7 +8571,7 @@
             <div><label class="text-xs font-semibold uppercase text-on-surface-variant">Telefone</label><input data-new-telefone class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm" placeholder="(00) 00000-0000"/></div>
             <div class="grid grid-cols-2 gap-2">
               ${planosCache.length ? `<div><label class="text-xs font-semibold uppercase text-on-surface-variant">Plano</label><select data-new-plano class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm">${planoOptions()}</select></div>` : ''}
-              <div><label class="text-xs font-semibold uppercase text-on-surface-variant">Validade</label><select data-new-dias class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm">${[30, 60, 90, 180, 365].map((d) => `<option value="${d}">${d} dias</option>`).join('')}</select></div>
+              <div><label class="text-xs font-semibold uppercase text-on-surface-variant">Validade</label><select data-new-dias class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm">${[30, 60, 90, 180, 365].map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)} dias</option>`).join('')}</select></div>
             </div>
           </div>
           <button type="button" data-new-save class="mt-4 w-full bg-primary text-white rounded-xl py-3 font-semibold">Salvar empresa</button>
@@ -8586,12 +8630,12 @@
         if (categoriaEl && !categoriaEl.dataset.bound) {
           const categorias = ['todas', ...new Set(lista.map((e) => (e.categoria || '').toLowerCase()).filter(Boolean))];
           categoriaEl.innerHTML = categorias
-            .map((c) => `<option value="${c}">${c === 'todas' ? 'Todas' : c.replace(/(^|\s)\S/g, (m) => m.toUpperCase())}</option>`)
+            .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c === 'todas' ? 'Todas' : c.replace(/(^|\s)\S/g, (m) => m.toUpperCase()))}</option>`)
             .join('');
         }
         if (statusEl && !statusEl.dataset.bound) {
           statusEl.innerHTML = ['todos', 'pending', 'active', 'suspended', 'rejected']
-            .map((s) => `<option value="${s}">${s === 'todos' ? 'Todos' : statusLabel(s)}</option>`)
+            .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s === 'todos' ? 'Todos' : statusLabel(s))}</option>`)
             .join('');
         }
 
@@ -8624,19 +8668,19 @@
           card.innerHTML = /* html */ `
             <div class="relative">
               <div class="w-20 h-20 rounded-2xl overflow-hidden bg-surface-container shadow-inner">
-                <img alt="${e.nome}" class="w-full h-full object-cover" src="${e.logo}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'"/>
+                <img alt="${escapeHtml(e.nome)}" class="w-full h-full object-cover" src="${escapeHtml(e.logo)}" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.store}'"/>
               </div>
             </div>
             <div class="flex-1 w-full">
               <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="font-headline font-bold text-on-surface text-lg">${e.nome}</h3>
+                    <h3 class="font-headline font-bold text-on-surface text-lg">${escapeHtml(e.nome)}</h3>
                     ${accountBadge(e.tipo_conta)}
                     <span class="px-2 py-1 rounded-full text-[10px] uppercase font-black ${meta.badge}">${meta.label}</span>
                   </div>
-                  <p class="text-xs text-on-surface-variant mt-2">Usuário: <span class="font-bold">${e.responsavel}</span> · ${e.email}</p>
-                  <p class="text-xs text-on-surface-variant mt-1">Plano: <span class="font-bold">${safeText(e.plano, 'Sem plano')}</span> · Criada em ${e.created_at ? formatDatePtBr(e.created_at) : '-'}</p>
+                  <p class="text-xs text-on-surface-variant mt-2">Usuário: <span class="font-bold">${escapeHtml(e.responsavel)}</span> · ${escapeHtml(e.email)}</p>
+                  <p class="text-xs text-on-surface-variant mt-1">Plano: <span class="font-bold">${safeHtml(e.plano, 'Sem plano')}</span> · Criada em ${escapeHtml(e.created_at ? formatDatePtBr(e.created_at) : '-')}</p>
                 </div>
                 <div class="flex flex-col items-start md:items-end gap-2">
                   <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${venc.cls}"><span class="w-2 h-2 rounded-full ${venc.dot}"></span>${venc.label}</span>
@@ -8644,7 +8688,7 @@
                 </div>
               </div>
               <div class="flex flex-wrap gap-4 mt-3 text-sm text-on-surface-variant">
-                <div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary" data-icon="call">call</span><span class="font-semibold text-on-surface">${e.telefone}</span></div>
+                <div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary" data-icon="call">call</span><span class="font-semibold text-on-surface">${escapeHtml(e.telefone)}</span></div>
                 <div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary" data-icon="storefront">storefront</span><span>${e.qr_code_ready ? 'QR pronto' : 'QR pendente'}</span></div>
                 <div class="flex items-center gap-1"><span class="material-symbols-outlined ${e.pagamento_confirmado ? 'text-emerald-600' : 'text-amber-600'}" data-icon="payments">payments</span><span>${e.pagamento_confirmado ? 'Pago' : 'Aguardando pagamento'}</span></div>
               </div>
@@ -8653,7 +8697,7 @@
                 <button data-company-renew class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-bold hover:opacity-90 transition-opacity"><span class="material-symbols-outlined text-base">event_repeat</span>Renovar</button>
                 <button data-company-action="${meta.action}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg ${meta.actionClass} text-xs font-bold hover:opacity-90 transition-opacity">${meta.actionLabel}</button>
                 ${meta.secondaryAction ? `<button data-company-action="${meta.secondaryAction}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg ${meta.secondaryClass} text-xs font-bold hover:opacity-90 transition-opacity">${meta.secondaryLabel}</button>` : ''}
-                <a href="${detailsHref}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-outline/40 text-on-surface-variant text-xs font-bold hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-base">edit</span>Editar</a>
+                <a href="${escapeHtml(detailsHref)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-outline/40 text-on-surface-variant text-xs font-bold hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-base">edit</span>Editar</a>
               </div>
             </div>`;
 
@@ -8753,8 +8797,8 @@
           const d = r.dias_restantes;
           if (r.vencimento == null || d == null) return '<span class="ui-badge ui-badge--neutral">Sem vencimento</span>';
           if (d < 0) return `<span class="ui-badge ui-badge--error">Vencido ${Math.abs(d)}d</span>`;
-          if (d <= 15) return `<span class="ui-badge ui-badge--warning">${d}d</span>`;
-          return `<span class="ui-badge ui-badge--success">${d}d</span>`;
+          if (d <= 15) return `<span class="ui-badge ui-badge--warning">${escapeHtml(d)}d</span>`;
+          return `<span class="ui-badge ui-badge--success">${escapeHtml(d)}d</span>`;
         };
         const openModal = (inner) => {
           const ov = document.createElement('div');
@@ -8779,13 +8823,13 @@
               </tr></thead>
               <tbody>${revendas.map((r) => `
                 <tr class="border-b border-slate-100">
-                  <td class="py-2 pr-3"><p class="font-semibold text-[#111B3F]">${safeText(r.nome, 'Revenda')}</p><p class="text-xs text-slate-500">${safeText(r.email, '')}</p></td>
-                  <td class="py-2 pr-3"><span class="ui-badge ${String(r.status).toLowerCase() === 'ativo' ? 'ui-badge--success' : 'ui-badge--neutral'}">${safeText(r.status, '-')}</span></td>
-                  <td class="py-2 pr-3 whitespace-nowrap">${r.inicio ? formatDatePtBr(r.inicio) : '-'}</td>
+                  <td class="py-2 pr-3"><p class="font-semibold text-[#111B3F]">${safeHtml(r.nome, 'Revenda')}</p><p class="text-xs text-slate-500">${safeHtml(r.email, '')}</p></td>
+                  <td class="py-2 pr-3"><span class="ui-badge ${String(r.status).toLowerCase() === 'ativo' ? 'ui-badge--success' : 'ui-badge--neutral'}">${safeHtml(r.status, '-')}</span></td>
+                  <td class="py-2 pr-3 whitespace-nowrap">${escapeHtml(r.inicio ? formatDatePtBr(r.inicio) : '-')}</td>
                   <td class="py-2 pr-3 whitespace-nowrap">${vencChip(r)}</td>
-                  <td class="py-2 pr-3 whitespace-nowrap">${safeText(r.telefone, '-')}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">${safeHtml(r.telefone, '-')}</td>
                   <td class="py-2 pr-3 whitespace-nowrap font-bold text-[#191b2c]">${brl(r.creditos)}</td>
-                  <td class="py-2 pr-3"><button type="button" data-renew="${r.id}" class="ui-btn ui-btn--outline ui-btn--sm">Renovar / Créditos</button></td>
+                  <td class="py-2 pr-3"><button type="button" data-renew="${escapeHtml(r.id)}" class="ui-btn ui-btn--outline ui-btn--sm">Renovar / Créditos</button></td>
                 </tr>`).join('')}</tbody>
             </table>`;
           listEl.querySelectorAll('[data-renew]').forEach((btn) => btn.addEventListener('click', () => openRenew(revendas.find((x) => String(x.id) === btn.dataset.renew))));
@@ -8793,10 +8837,10 @@
         const openRenew = (r) => {
           if (!r) return;
           const { ov, close } = openModal(`
-            <div class="flex items-center justify-between mb-4"><p class="font-headline font-extrabold text-on-surface">${safeText(r.nome, 'Revenda')}</p><button type="button" data-close class="text-on-surface-variant"><span class="material-symbols-outlined">close</span></button></div>
-            <p class="text-xs text-on-surface-variant mb-3">Saldo atual: <b>${brl(r.creditos)}</b> · Vence: <b>${r.vencimento ? formatDatePtBr(r.vencimento) : 'sem vencimento'}</b></p>
+            <div class="flex items-center justify-between mb-4"><p class="font-headline font-extrabold text-on-surface">${safeHtml(r.nome, 'Revenda')}</p><button type="button" data-close class="text-on-surface-variant"><span class="material-symbols-outlined">close</span></button></div>
+            <p class="text-xs text-on-surface-variant mb-3">Saldo atual: <b>${brl(r.creditos)}</b> · Vence: <b>${escapeHtml(r.vencimento ? formatDatePtBr(r.vencimento) : 'sem vencimento')}</b></p>
             <label class="ui-label">Renovar acesso</label>
-            <div class="grid grid-cols-4 gap-2 mb-4">${[['30d', 30], ['3m', 90], ['6m', 180], ['12m', 365]].map(([l, d]) => `<button type="button" data-dias="${d}" class="ui-btn ui-btn--outline ui-btn--sm">${l}</button>`).join('')}</div>
+            <div class="grid grid-cols-4 gap-2 mb-4">${[['30d', 30], ['3m', 90], ['6m', 180], ['12m', 365]].map(([l, d]) => `<button type="button" data-dias="${escapeHtml(d)}" class="ui-btn ui-btn--outline ui-btn--sm">${escapeHtml(l)}</button>`).join('')}</div>
             <label class="ui-label">Adicionar créditos (R$)</label>
             <div class="flex gap-2">
               <input type="number" step="0.01" min="0" data-cred class="ui-input" placeholder="Ex: 100.00" />
@@ -8822,7 +8866,7 @@
               <div><label class="ui-label">Usuário (e-mail)</label><input data-f="email" type="email" class="ui-input" placeholder="revenda@exemplo.com" /></div>
               <div><label class="ui-label">Senha</label><input data-f="senha" type="password" class="ui-input" placeholder="Mínimo 6 caracteres" /></div>
               <div class="grid grid-cols-2 gap-2"><div><label class="ui-label">Telefone</label><input data-f="telefone" class="ui-input" placeholder="(00) 0000-0000" /></div><div><label class="ui-label">WhatsApp</label><input data-f="whatsapp" class="ui-input" placeholder="(00) 00000-0000" /></div></div>
-              <div class="grid grid-cols-2 gap-2"><div><label class="ui-label">Créditos (R$)</label><input data-f="creditos" type="number" step="0.01" min="0" class="ui-input" placeholder="0.00" /></div><div><label class="ui-label">Validade</label><select data-f="dias" class="ui-select">${[['30 dias', 30], ['3 meses', 90], ['6 meses', 180], ['12 meses', 365]].map(([l, d]) => `<option value="${d}">${l}</option>`).join('')}</select></div></div>
+              <div class="grid grid-cols-2 gap-2"><div><label class="ui-label">Créditos (R$)</label><input data-f="creditos" type="number" step="0.01" min="0" class="ui-input" placeholder="0.00" /></div><div><label class="ui-label">Validade</label><select data-f="dias" class="ui-select">${[['30 dias', 30], ['3 meses', 90], ['6 meses', 180], ['12 meses', 365]].map(([l, d]) => `<option value="${escapeHtml(d)}">${escapeHtml(l)}</option>`).join('')}</select></div></div>
             </div>
             <button type="button" data-save class="ui-btn ui-btn--primary ui-btn--block mt-4">Salvar revenda</button>
             <p data-msg class="text-xs text-on-surface-variant mt-2"></p>`);
@@ -8854,10 +8898,10 @@
               (u) => `
             <div class="px-4 py-3 flex items-center justify-between text-sm">
               <div>
-                <p class="font-semibold">${u.name || u.email}</p>
-                <p class="text-on-surface-variant">${u.email}</p>
+                <p class="font-semibold">${escapeHtml(u.name || u.email)}</p>
+                <p class="text-on-surface-variant">${escapeHtml(u.email)}</p>
               </div>
-                <span class="font-semibold text-primary">${u.perfil || u.role || ''}</span>
+                <span class="font-semibold text-primary">${escapeHtml(u.perfil || u.role || '')}</span>
             </div>`
             )
             .join('')
@@ -8984,14 +9028,14 @@
           tr.dataset.userCpf = u.cpf || u.documento || '';
           tr.dataset.userBirth = u.data_nascimento || '';
           tr.innerHTML = `
-            <span class="tdt-client-card__avatar tdt-client-card__avatar--initial">${nome.substring(0,1).toUpperCase()}</span>
+            <span class="tdt-client-card__avatar tdt-client-card__avatar--initial">${escapeHtml(nome.substring(0,1).toUpperCase())}</span>
             <div class="tdt-client-card__body">
               <div class="tdt-client-card__top">
-                <h3 class="tdt-client-card__name">${nome}</h3>
-                <span class="tdt-cchip ${chipClass}">${status}</span>
+                <h3 class="tdt-client-card__name">${escapeHtml(nome)}</h3>
+                <span class="tdt-cchip ${chipClass}">${escapeHtml(status)}</span>
               </div>
-              <p class="tdt-client-card__contact">${email} · ${perfil}</p>
-              <div class="tdt-client-card__meta"><span>Desde ${inicio}</span>${telefone !== '-' ? `<span class="dot"></span><span>${telefone}</span>` : ''}</div>
+              <p class="tdt-client-card__contact">${escapeHtml(email)} · ${escapeHtml(perfil)}</p>
+              <div class="tdt-client-card__meta"><span>Desde ${escapeHtml(inicio)}</span>${telefone !== '-' ? `<span class="dot"></span><span>${escapeHtml(telefone)}</span>` : ''}</div>
             </div>
             <div class="tdt-client-card__actions">
               <button data-user-action="edit-sensitive" class="tdt-client-card__action" title="Editar dados sensíveis"><span class="material-symbols-outlined">edit</span></button>
@@ -9034,8 +9078,8 @@
                 <span class="material-symbols-outlined">report_problem</span>
               </div>
               <div class="flex-1">
-                <p class="text-sm font-bold text-on-surface leading-none">${p.name || p.email}</p>
-                <p class="text-xs text-on-surface-variant">${p.email || 'Conta bloqueada'}</p>
+                <p class="text-sm font-bold text-on-surface leading-none">${escapeHtml(p.name || p.email)}</p>
+                <p class="text-xs text-on-surface-variant">${escapeHtml(p.email || 'Conta bloqueada')}</p>
               </div>
               <button class="text-tertiary hover:scale-110 transition-transform" title="Revisar"><span class="material-symbols-outlined text-xl">check_circle</span></button>
             `;
@@ -9076,7 +9120,7 @@
       if (!tbody) {
         ui.clearPageState();
         if (!clientes.length) return ui.message('Nenhum cliente encontrado.', 'warning');
-        return render.section('Clientes', clientes.map((c) => `<div class=\"px-4 py-3\">${c.name || c.email}</div>`).join(''));
+        return render.section('Clientes', clientes.map((c) => `<div class=\"px-4 py-3\">${escapeHtml(c.name || c.email)}</div>`).join(''));
       }
 
       const empty = document.getElementById('adminClientesEmpty');
@@ -9343,16 +9387,16 @@
           tr.dataset.userId = c.id;
           tr.dataset.userName = nome;
           tr.innerHTML = `
-            <span class="tdt-client-card__avatar tdt-client-card__avatar--initial">${nome.substring(0,1).toUpperCase()}</span>
+            <span class="tdt-client-card__avatar tdt-client-card__avatar--initial">${escapeHtml(nome.substring(0,1).toUpperCase())}</span>
             <div class="tdt-client-card__body">
               <div class="tdt-client-card__top">
-                <h3 class="tdt-client-card__name">${nome}</h3>
-                <span class="tdt-cchip ${status === 'Ativo' ? 'tdt-cchip--ok' : 'tdt-cchip--warn'}">${status}</span>
+                <h3 class="tdt-client-card__name">${escapeHtml(nome)}</h3>
+                <span class="tdt-cchip ${status === 'Ativo' ? 'tdt-cchip--ok' : 'tdt-cchip--warn'}">${escapeHtml(status)}</span>
               </div>
-              <p class="tdt-client-card__contact">${email}${cpfTxt}</p>
+              <p class="tdt-client-card__contact">${escapeHtml(email)}${escapeHtml(cpfTxt)}</p>
               <div class="tdt-client-card__meta">
                 <span class="tdt-client-card__pts"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">star</span>${pontos.toLocaleString('pt-BR')} pts</span>
-                <span class="dot"></span><span>Última: ${ultima}</span>
+                <span class="dot"></span><span>Última: ${escapeHtml(ultima)}</span>
               </div>
             </div>
             <button class="tdt-client-card__action btn-suspender" title="${statusAtual === 'ativo' ? 'Suspender conta' : 'Reativar conta'}"><span class="material-symbols-outlined">${statusAtual === 'ativo' ? 'block' : 'check_circle'}</span></button>`;
@@ -9539,7 +9583,7 @@
           statsEntries.forEach(([k, v]) => {
             const row = document.createElement('div');
             row.className = 'flex items-center justify-between px-4 py-2 rounded-lg bg-surface-container-low';
-            row.innerHTML = `<span class="text-sm font-semibold capitalize">${k.replace(/_/g, ' ')}</span><span class="text-sm font-bold text-tertiary">${Number(v || 0).toLocaleString('pt-BR')}</span>`;
+            row.innerHTML = `<span class="text-sm font-semibold capitalize">${escapeHtml(k.replace(/_/g, ' '))}</span><span class="text-sm font-bold text-tertiary">${Number(v || 0).toLocaleString('pt-BR')}</span>`;
             relCheckinsList.appendChild(row);
           });
         }
@@ -9591,14 +9635,14 @@
             const empresa = c.empresa?.nome || c.empresa_nome || 'Empresa';
             const pts = Number(c.pontos || c.points || 0).toLocaleString('pt-BR');
             const data = c.created_at ? new Date(c.created_at).toLocaleString('pt-BR') : '--';
-            return `<div class="flex items-center justify-between bg-surface-container-low p-3 rounded-xl gap-3" data-checkin-id="${c.id}">
+            return `<div class="flex items-center justify-between bg-surface-container-low p-3 rounded-xl gap-3" data-checkin-id="${escapeHtml(c.id)}">
               <div>
-                <p class="font-semibold text-sm text-on-surface">${nome}</p>
-                <p class="text-xs text-on-surface-variant">${empresa} &bull; ${pts} pts &bull; ${data}</p>
+                <p class="font-semibold text-sm text-on-surface">${escapeHtml(nome)}</p>
+                <p class="text-xs text-on-surface-variant">${escapeHtml(empresa)} &bull; ${pts} pts &bull; ${escapeHtml(data)}</p>
               </div>
               <div class="flex gap-2">
-                <button class="btn-aprovar-checkin px-3 py-1 text-xs rounded-lg bg-tertiary text-on-tertiary font-semibold hover:opacity-90" data-id="${c.id}">Aprovar</button>
-                <button class="btn-rejeitar-checkin px-3 py-1 text-xs rounded-lg bg-error-container text-on-error-container font-semibold hover:opacity-90" data-id="${c.id}">Rejeitar</button>
+                <button class="btn-aprovar-checkin px-3 py-1 text-xs rounded-lg bg-tertiary text-on-tertiary font-semibold hover:opacity-90" data-id="${escapeHtml(c.id)}">Aprovar</button>
+                <button class="btn-rejeitar-checkin px-3 py-1 text-xs rounded-lg bg-error-container text-on-error-container font-semibold hover:opacity-90" data-id="${escapeHtml(c.id)}">Rejeitar</button>
               </div>
             </div>`;
           }).join('');
@@ -9761,14 +9805,14 @@
           const iniciais = String(e.nome || '?').trim().split(/\s+/).slice(0, 2)
             .map((p) => p.charAt(0).toUpperCase()).join('');
           return `
-            <a class="tdt-row" href="/detalhe_do_parceiro.html?id=${encodeURIComponent(e.id)}">
-              <div class="tdt-client-card__avatar">${safeText(iniciais, '?')}</div>
+            <a class="tdt-row" href="/detalhe_do_parceiro.html?id=${escapeHtml(encodeURIComponent(e.id))}">
+              <div class="tdt-client-card__avatar">${safeHtml(iniciais, '?')}</div>
               <div class="tdt-row__body">
-                <div class="tdt-row__name">${safeText(e.nome, 'Estabelecimento')}</div>
-                <div class="tdt-row__meta">${safeText(e.plano, 'Sem plano')}${e.telefone ? ' · ' + safeText(e.telefone, '') : ''}</div>
+                <div class="tdt-row__name">${safeHtml(e.nome, 'Estabelecimento')}</div>
+                <div class="tdt-row__meta">${safeHtml(e.plano, 'Sem plano')}${escapeHtml(e.telefone ? ' · ' + safeText(e.telefone, '') : '')}</div>
                 ${e.vencimento ? `<div class="tdt-row__meta">Vence ${formatDatePtBr(e.vencimento)}</div>` : ''}
               </div>
-              <span class="tdt-pill ${ativo ? 'tdt-pill--ok' : 'tdt-pill--warn'}">${ativo ? 'Ativo' : safeText(e.status, 'Pendente')}</span>
+              <span class="tdt-pill ${ativo ? 'tdt-pill--ok' : 'tdt-pill--warn'}">${escapeHtml(ativo ? 'Ativo' : safeText(e.status, 'Pendente'))}</span>
             </a>`;
         }).join('');
       };
@@ -9806,7 +9850,7 @@
                 <label class="tdt-field__l" for="revDias">Validade do plano</label>
                 <select id="revDias" data-f="dias" class="tdt-select">
                   ${[['30 dias', 30], ['3 meses', 90], ['6 meses', 180], ['12 meses', 365]]
-                    .map(([l, d]) => `<option value="${d}">${l}</option>`).join('')}
+                    .map(([l, d]) => `<option value="${escapeHtml(d)}">${escapeHtml(l)}</option>`).join('')}
                 </select>
               </div>
             </div>
@@ -10113,10 +10157,10 @@
         const grid = document.createElement('div');
         grid.className = 'max-w-6xl mx-auto px-4 py-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4';
         grid.innerHTML = empresas.map((emp) => `
-          <a href="/detalhe_do_parceiro.html?id=${emp.id}" class="flex flex-col items-center gap-2 bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-            <img src="${safeImage(emp.logo, IMAGE_FALLBACKS.store)}" alt="${emp.nome || 'Parceiro'}" class="w-14 h-14 rounded-xl object-cover" onerror="this.src='${IMAGE_FALLBACKS.store}'">
-            <p class="font-semibold text-sm text-center text-on-surface leading-tight">${emp.nome || 'Parceiro'}</p>
-            <span class="text-[10px] text-on-surface-variant uppercase tracking-wide">${(emp.ramo || 'Parceiro').toString()}</span>
+          <a href="/detalhe_do_parceiro.html?id=${escapeHtml(emp.id)}" class="flex flex-col items-center gap-2 bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+            <img src="${safeUrl(emp.logo, IMAGE_FALLBACKS.store)}" alt="${escapeHtml(emp.nome || 'Parceiro')}" class="w-14 h-14 rounded-xl object-cover" onerror="this.src='${IMAGE_FALLBACKS.store}'">
+            <p class="font-semibold text-sm text-center text-on-surface leading-tight">${escapeHtml(emp.nome || 'Parceiro')}</p>
+            <span class="text-[10px] text-on-surface-variant uppercase tracking-wide">${escapeHtml((emp.ramo || 'Parceiro').toString())}</span>
           </a>`).join('');
         main.appendChild(grid);
       }
@@ -10347,6 +10391,7 @@
     gest_o_de_clientes_master: admin.clientesMaster,
     relat_rios_gerais_master: admin.relatorios,
     tickets_admin_master: admin.tickets,
+    gestao_pontos: admin.gestaoPontos,
     configuracoes_admin: admin.configuracoes,
     banners_e_categorias_master: async () => {
       if (!(await auth.guard(['admin']))) return;
@@ -10364,13 +10409,6 @@
       const heroButton = document.getElementById('btnConteudoAviso');
       if (heroButton) heroButton.textContent = 'Entendi';
 
-      const escapeHtml = (value) =>
-        String(value ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/\"/g, '&quot;')
-          .replace(/'/g, '&#39;');
 
       const fetchContent = async () => {
         const { res, data } = await api.request('/admin/content', {}, { notify: false });
@@ -10405,7 +10443,7 @@
             <div class="space-y-2">
               <p><strong>${Number(banners.length).toLocaleString('pt-BR')}</strong> banner(s) e <strong>${Number(categorias.length).toLocaleString('pt-BR')}</strong> categoria(s) carregados.</p>
               <p>Origem atual: <strong>${sourceLabel}</strong>.</p>
-              <p>${isUnavailable ? (payload?.message || 'A API de conteúdo não respondeu. Tente novamente mais tarde.') : isPartial ? 'A API de conteúdo respondeu em modo somente leitura.' : 'A operação está pronta para editar sem popups.'}</p>
+              <p>${isUnavailable ? escapeHtml(payload?.message || 'A API de conteúdo não respondeu. Tente novamente mais tarde.') : isPartial ? 'A API de conteúdo respondeu em modo somente leitura.' : 'A operação está pronta para editar sem popups.'}</p>
             </div>
           `;
         }

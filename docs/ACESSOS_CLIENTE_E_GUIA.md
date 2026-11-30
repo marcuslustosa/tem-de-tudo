@@ -4,18 +4,10 @@
 - `https://tem-de-tudo.up.railway.app`
 
 ## Acessos por perfil
-- **Admin**
-  - Email: `admin@demo.local`
-  - Senha: `password`
-  - Uso: gestão geral (usuários, empresas, relatórios, conteúdo)
-- **Empresa**
-  - Email: `malagueta@demo.local`
-  - Senha: `password`
-  - Uso: operação do parceiro (ofertas, validação, clientes)
-- **Cliente**
-  - Email: `joao@demo.local`
-  - Senha: `password`
-  - Uso: saldo, histórico, recompensas e resgates
+E-mails e senhas ficam nas variáveis do serviço no Railway, nunca no repositório (que é público).
+- **Admin**: `DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD`. Uso: gestão geral (usuários, empresas, relatórios, conteúdo)
+- **Empresa**: `DEMO_EMPRESA_EMAIL` / `DEMO_EMPRESA_PASSWORD`. Uso: operação do parceiro (ofertas, validação, clientes)
+- **Cliente**: `DEMO_CLIENTE_EMAIL` / `DEMO_CLIENTE_PASSWORD`. Uso: saldo, histórico, recompensas e resgates
 
 ## Fluxo de validação recomendado (passo a passo)
 1. Acesse `https://tem-de-tudo.up.railway.app/entrar.html`.

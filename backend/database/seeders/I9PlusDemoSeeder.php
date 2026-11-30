@@ -28,7 +28,8 @@ use Illuminate\Support\Facades\Schema;
 
 class I9PlusDemoSeeder extends Seeder
 {
-    private const DEMO_PASSWORD = 'password';
+    // Senha que versoes antigas do seed gravavam; e publica, entao e trocada no proximo boot.
+    private const SENHA_LEGADA_PUBLICA = 'password';
 
     /** @var array<string, array<string, bool>> */
     private array $columnsCache = [];
@@ -53,7 +54,7 @@ class I9PlusDemoSeeder extends Seeder
 
         $admin = $this->syncUser('admin@demo.local', [
             'name' => 'Admin Demo i9Plus',
-            'password' => Hash::make(self::DEMO_PASSWORD),
+            'password' => Hash::make((string) config('demo.admin_senha')),
             'perfil' => 'admin',
             'status' => 'ativo',
             'telefone' => '(11) 99999-0000',
@@ -66,7 +67,7 @@ class I9PlusDemoSeeder extends Seeder
         $owners = [
             'malagueta' => $this->syncUser('malagueta@demo.local', [
                 'name' => 'Camila Malagueta',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.empresa_senha')),
                 'perfil' => 'empresa',
                 'status' => 'ativo',
                 'telefone' => '(11) 98888-1101',
@@ -74,7 +75,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'texano' => $this->syncUser('texano@demo.local', [
                 'name' => 'Bruno Texano',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.empresa_senha')),
                 'perfil' => 'empresa',
                 'status' => 'ativo',
                 'telefone' => '(11) 98888-1102',
@@ -82,7 +83,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'makoto' => $this->syncUser('makoto@demo.local', [
                 'name' => 'Keiko Makoto',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.empresa_senha')),
                 'perfil' => 'empresa',
                 'status' => 'ativo',
                 'telefone' => '(11) 98888-1103',
@@ -90,7 +91,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'florenza' => $this->syncUser('florenza@demo.local', [
                 'name' => 'Laura Florenza',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.empresa_senha')),
                 'perfil' => 'empresa',
                 'status' => 'ativo',
                 'telefone' => '(11) 98888-1104',
@@ -98,7 +99,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'pending' => $this->syncUser('pendente@demo.local', [
                 'name' => 'Empresa Pendente Demo',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.empresa_senha')),
                 'perfil' => 'empresa',
                 'status' => 'pendente',
                 'telefone' => '(11) 98888-1105',
@@ -106,7 +107,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'suspended' => $this->syncUser('suspensa@demo.local', [
                 'name' => 'Empresa Suspensa Demo',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.empresa_senha')),
                 'perfil' => 'empresa',
                 'status' => 'bloqueado',
                 'telefone' => '(11) 98888-1106',
@@ -114,7 +115,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'rejected' => $this->syncUser('rejeitada@demo.local', [
                 'name' => 'Empresa Rejeitada Demo',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.empresa_senha')),
                 'perfil' => 'empresa',
                 'status' => 'bloqueado',
                 'telefone' => '(11) 98888-1107',
@@ -242,7 +243,7 @@ class I9PlusDemoSeeder extends Seeder
             // e o demo rico ia parar em joao@demo.local em vez da conta real.
             'joao' => $this->syncUser(config('demo.cliente_email', 'joao@demo.local'), [
                 'name' => config('demo.cliente_nome', 'João Cliente Demo'),
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.cliente_senha')),
                 'perfil' => 'cliente',
                 'status' => 'ativo',
                 'telefone' => '(11) 97777-3001',
@@ -254,7 +255,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'maria' => $this->syncUser('maria@demo.local', [
                 'name' => 'Maria Aniversariante',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.cliente_senha')),
                 'perfil' => 'cliente',
                 'status' => 'ativo',
                 'telefone' => '(11) 97777-3002',
@@ -266,7 +267,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'pedro' => $this->syncUser('pedro@demo.local', [
                 'name' => 'Pedro Inativo',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.cliente_senha')),
                 'perfil' => 'cliente',
                 'status' => 'ativo',
                 'telefone' => '(11) 97777-3003',
@@ -278,7 +279,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'ana' => $this->syncUser('ana@demo.local', [
                 'name' => 'Ana Fidelidade',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.cliente_senha')),
                 'perfil' => 'cliente',
                 'status' => 'ativo',
                 'telefone' => '(11) 97777-3004',
@@ -290,7 +291,7 @@ class I9PlusDemoSeeder extends Seeder
             ]),
             'push_iphone' => $this->syncUser('cliente.push@demo.local', [
                 'name' => 'Cliente Push iPhone',
-                'password' => Hash::make(self::DEMO_PASSWORD),
+                'password' => Hash::make((string) config('demo.cliente_senha')),
                 'perfil' => 'cliente',
                 'status' => 'ativo',
                 'telefone' => '(11) 97777-3005',
@@ -762,7 +763,7 @@ class I9PlusDemoSeeder extends Seeder
         // Em producao o cliente principal e a conta de handoff (DEMO_CLIENTE_EMAIL),
         // cuja senha vem de DEMO_CLIENTE_PASSWORD. O seed roda a cada boot, entao so
         // define senha em usuario novo para nao invalidar o acesso ja divulgado.
-        if ($user->exists) {
+        if ($user->exists && !Hash::check(self::SENHA_LEGADA_PUBLICA, (string) $user->password)) {
             unset($attributes['password']);
         }
 

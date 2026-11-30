@@ -239,7 +239,7 @@ class EnsureDemoAccess extends Command
             email: 'cliente.push@demo.local',
             name: 'Cliente Push iPhone',
             perfil: 'cliente',
-            password: 'password',
+            password: (string) config('demo.cliente_senha'),
             telefone: '(11) 99999-1004',
             syncPassword: true
         );

@@ -135,6 +135,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 \Illuminate\Support\Facades\Log::error('Falha ao processar reservas expiradas');
             });
         
+        // Remove tokens de login vencidos (validade em config/sanctum.php)
+        $schedule->command('sanctum:prune-expired --hours=24')->daily();
+
         // Monitorar sistema - a cada 10 minutos
         $schedule->command('monitor:system')
             ->everyTenMinutes()

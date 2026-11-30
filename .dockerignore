@@ -29,7 +29,7 @@
 **/coverage
 **/.idea
 **/.vscode
-**/__proto/__screens
+**/__proto
 
 # Documentacao e capturas.
 *.md

@@ -92,39 +92,6 @@ class AdminReportController extends Controller
     }
 
     /**
-     * Obter estatisticas gerais do sistema
-     */
-    public function getSystemStats(Request $request)
-    {
-        $days = (int) $request->get('days', 30);
-
-        $userQuery = User::query();
-        $activeUsers = User::whereTrue('is_active')->count();
-
-        $adminsTotal = class_exists(Admin::class) ? Admin::count() : 0;
-        $adminsActive = class_exists(Admin::class) ? Admin::whereTrue('is_active')->count() : 0;
-
-        $stats = [
-            'users' => [
-                'total' => $userQuery->count(),
-                'active' => $activeUsers,
-                'new_this_month' => User::where('created_at', '>=', Carbon::now()->subDays(30))->count(),
-            ],
-            'admins' => [
-                'total' => $adminsTotal,
-                'active' => $adminsActive,
-            ],
-            'security' => AuditLog::getLoginStats($days),
-            'recent_activity' => AuditLog::recent(7)->count(),
-        ];
-
-        return response()->json([
-            'success' => true,
-            'data' => $stats,
-        ]);
-    }
-
-    /**
      * Obter logs de auditoria com filtros
      */
     public function getAuditLogs(Request $request)
@@ -160,51 +127,6 @@ class AdminReportController extends Controller
                 'per_page' => $logs->perPage(),
                 'last_page' => $logs->lastPage()
             ]
-        ]);
-    }
-
-    /**
-     * Obter eventos de seguranca recentes
-     */
-    public function getSecurityEvents(Request $request)
-    {
-        if (!$this->hasTable('audit_logs')) {
-            return response()->json(['success' => true, 'data' => []]);
-        }
-
-        $days = (int) $request->get('days', 7);
-        $events = AuditLog::getSecurityEvents($days);
-
-        return response()->json([
-            'success' => true,
-            'data' => $events,
-        ]);
-    }
-
-    /**
-     * Obter estatisticas de login detalhadas
-     */
-    public function getLoginStats(Request $request)
-    {
-        if (!$this->hasTable('audit_logs')) {
-            return response()->json(['success' => true, 'data' => []]);
-        }
-
-        $days = (int) $request->get('days', 30);
-        $stats = AuditLog::getLoginStats($days);
-
-        $loginsByDay = AuditLog::where('action', 'login_success')
-            ->where('created_at', '>=', Carbon::now()->subDays($days))
-            ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
-            ->groupBy('date')
-            ->orderBy('date')
-            ->get();
-
-        $stats['daily_logins'] = $loginsByDay;
-
-        return response()->json([
-            'success' => true,
-            'data' => $stats,
         ]);
     }
 
@@ -246,43 +168,6 @@ class AdminReportController extends Controller
                 'per_page' => $users->perPage(),
                 'last_page' => $users->lastPage()
             ]
-        ]);
-    }
-
-    /**
-     * Limpar logs antigos
-     */
-    public function cleanupLogs(Request $request)
-    {
-        $user = $request->get('authenticated_user') ?? $request->user();
-
-        if (($user->role ?? null) !== 'super_admin') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Apenas super admins podem limpar logs',
-            ], 403);
-        }
-
-        if (!$this->hasTable('audit_logs')) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Tabela de logs nao existe neste ambiente.',
-                'deleted_count' => 0,
-            ]);
-        }
-
-        $keepDays = (int) $request->get('keep_days', 90);
-        $deletedCount = AuditLog::cleanup($keepDays);
-
-        AuditLog::logEvent('logs_cleanup', $user->id, $request, [
-            'keep_days' => $keepDays,
-            'deleted_count' => $deletedCount,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => "Foram removidos {$deletedCount} logs antigos",
-            'deleted_count' => $deletedCount,
         ]);
     }
 

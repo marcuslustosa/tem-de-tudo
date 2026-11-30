@@ -152,7 +152,7 @@ class FidelityFlowTest extends TestCase
             ->assertJsonPath('success', true);
     }
 
-    public function test_cliente_resgate_usa_pontos_necessarios_quando_disponivel(): void
+    public function test_cliente_nao_conclui_resgate_de_promocao_sozinho_nem_perde_pontos(): void
     {
         $cliente = User::factory()->create([
             'perfil' => 'cliente',
@@ -187,16 +187,14 @@ class FidelityFlowTest extends TestCase
             ->postJson("/api/cliente/promocoes/{$promocaoId}/resgatar");
 
         $response
-            ->assertOk()
-            ->assertJsonPath('success', true)
-            ->assertJsonPath('data.pontos_gastos', 120);
+            ->assertStatus(409)
+            ->assertJsonPath('success', false);
 
-        $this->assertDatabaseHas('pontos', [
+        $this->assertDatabaseMissing('pontos', [
             'user_id' => $cliente->id,
-            'empresa_id' => $empresa->id,
             'tipo' => 'resgate',
-            'pontos' => 120,
         ]);
+        $this->assertSame(300, (int) $cliente->fresh()->pontos);
     }
 
     public function test_programa_fidelidade_endpoint_retorna_regras_ativas(): void

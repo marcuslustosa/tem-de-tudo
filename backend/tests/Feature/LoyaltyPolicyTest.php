@@ -130,44 +130,16 @@ class LoyaltyPolicyTest extends TestCase
             ]);
     }
 
-    public function test_admin_can_manage_company_policy_and_view_onboarding(): void
+    public function test_politica_de_fidelidade_e_configurada_so_pela_propria_empresa(): void
     {
-        $admin = User::factory()->create([
-            'perfil' => 'admin',
-            'status' => 'ativo',
-        ]);
+        $empresaOwner = User::factory()->create(['perfil' => 'empresa', 'status' => 'ativo']);
+        $empresa = Empresa::factory()->create(['owner_id' => $empresaOwner->id]);
 
-        $empresaOwner = User::factory()->create([
-            'perfil' => 'empresa',
-            'status' => 'ativo',
-        ]);
+        Sanctum::actingAs(User::factory()->create(['perfil' => 'admin', 'status' => 'ativo']));
 
-        $empresa = Empresa::factory()->create([
-            'owner_id' => $empresaOwner->id,
-        ]);
-
-        Sanctum::actingAs($admin);
-
-        $this->putJson("/api/admin/empresas/{$empresa->id}/fidelidade/config", [
-            'points_per_real' => 1.8,
-            'scan_base_points' => 140,
-            'min_redeem_points' => 60,
-            'is_active' => true,
-        ])
-            ->assertOk()
-            ->assertJsonPath('success', true)
-            ->assertJsonPath('data.policy.points_per_real', 1.8)
-            ->assertJsonPath('data.policy.scan_base_points', 140)
-            ->assertJsonPath('data.policy.min_redeem_points', 60);
-
-        $this->getJson("/api/admin/empresas/{$empresa->id}/fidelidade/config")
-            ->assertOk()
-            ->assertJsonPath('success', true)
-            ->assertJsonPath('data.company.id', $empresa->id);
-
+        $this->putJson("/api/admin/empresas/{$empresa->id}/fidelidade/config", ['points_per_real' => 1.8])
+            ->assertNotFound();
         $this->getJson("/api/admin/empresas/{$empresa->id}/fidelidade/onboarding")
-            ->assertOk()
-            ->assertJsonPath('success', true)
-            ->assertJsonPath('data.company_id', $empresa->id);
+            ->assertNotFound();
     }
 }

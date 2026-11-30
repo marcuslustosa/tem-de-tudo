@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -589,33 +590,6 @@ class AuthController extends Controller
         }
     }
     
-    public function addPontos(Request $request)
-    {
-        $request->validate([
-            'pontos' => 'required|integer|min:1',
-            'descricao' => 'nullable|string|max:255',
-        ]);
-
-        $user = $request->user();
-        $user->increment('pontos', $request->pontos);
-
-        // Registrar no histórico
-        \App\Models\Ponto::create([
-            'user_id' => $user->id,
-            'pontos' => $request->pontos,
-            'descricao' => $request->descricao ?? 'Pontos adicionados manualmente',
-            'tipo' => 'ganho'
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => "Você ganhou {$request->pontos} pontos!",
-            'data' => [
-                'pontos_total' => $user->fresh()->pontos,
-                'nivel' => $this->calcularNivel($user->pontos)
-            ]
-        ]);
-    }
     /**
      * Resolve usuário autenticado mesmo em rota pública com Bearer token.
      */

@@ -9,9 +9,7 @@
 - Responsável cliente: `________________________`
 
 ## Acessos de validação
-- Admin: `admin@demo.local` / `password`
-- Empresa: `malagueta@demo.local` / `password`
-- Cliente: `joao@demo.local` / `password`
+Credenciais nas variáveis `DEMO_*_EMAIL` / `DEMO_*_PASSWORD` do serviço no Railway.
 
 ## Checklist de aceite (Passou/Falhou)
 
@@ -64,4 +62,4 @@
 - **Pronto para produção**: SIM (todos os itens validados)
 
 ---
-Referência operacional: [ACESSOS_CLIENTE_E_GUIA.md](/C:/Users/X472795/Desktop/tem-de-tudo/tem-de-tudo/docs/ACESSOS_CLIENTE_E_GUIA.md)
+Referência operacional: [ACESSOS_CLIENTE_E_GUIA.md](ACESSOS_CLIENTE_E_GUIA.md)

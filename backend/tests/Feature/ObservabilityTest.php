@@ -8,6 +8,7 @@ use App\Services\LedgerService;
 use App\Services\RedemptionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class ObservabilityTest extends TestCase
@@ -35,6 +36,7 @@ class ObservabilityTest extends TestCase
 
     public function test_metrics_endpoint_returns_system_metrics(): void
     {
+        Sanctum::actingAs(User::factory()->create(['perfil' => 'admin', 'status' => 'ativo']));
         $response = $this->getJson('/api/metrics');
 
         $response->assertOk()->assertJsonStructure([
@@ -52,6 +54,7 @@ class ObservabilityTest extends TestCase
 
     public function test_metrics_endpoint_respects_rate_limit(): void
     {
+        Sanctum::actingAs(User::factory()->create(['perfil' => 'admin', 'status' => 'ativo']));
         for ($i = 0; $i < 61; $i++) {
             $response = $this->getJson('/api/metrics');
             if ($i < 60) {

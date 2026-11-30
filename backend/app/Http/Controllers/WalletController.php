@@ -90,6 +90,13 @@ class WalletController extends Controller
                 ], 422);
             }
 
+            if (!$this->operadorAtendeCliente($operador, $cliente)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'O cliente nao esta vinculado a sua empresa.',
+                ], 403);
+            }
+
             $pontosAnteriores = $this->ledgerService->getBalance($cliente->id);
             $nivelAnterior = (string) ($cliente->nivel ?? 'bronze');
             $pontosAdicionados = (int) $validated['pontos'];
@@ -422,6 +429,20 @@ class WalletController extends Controller
         $perfil = $this->normalizePerfil($user?->perfil);
 
         return in_array($perfil, ['admin', 'empresa'], true);
+    }
+
+    private function operadorAtendeCliente(User $operador, User $cliente): bool
+    {
+        if ($this->normalizePerfil($operador->perfil) === 'admin') {
+            return true;
+        }
+
+        $empresa = $operador->empresa()->first();
+
+        return $empresa !== null && \App\Models\InscricaoEmpresa::query()
+            ->where('empresa_id', $empresa->id)
+            ->where('user_id', $cliente->id)
+            ->exists();
     }
 
     private function isCliente(User $user): bool

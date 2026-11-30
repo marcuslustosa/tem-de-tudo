@@ -207,6 +207,9 @@ class PromocaoInstantaneaPhase5FlowTest extends TestCase
 
     public function test_company_weekly_send_limit_blocks_next_promotion_after_limit(): void
     {
+        // O padrao e ilimitado (decisao de 2026-06-15); o limite vale quando a env e definida.
+        putenv('PROMOTION_WEEKLY_SEND_LIMIT=' . PromocaoInstantaneaService::WEEKLY_SEND_LIMIT);
+        $this->beforeApplicationDestroyed(fn () => putenv('PROMOTION_WEEKLY_SEND_LIMIT'));
         [, $empresa, $token] = $this->makeActiveCompany();
 
         for ($index = 1; $index <= PromocaoInstantaneaService::WEEKLY_SEND_LIMIT; $index++) {

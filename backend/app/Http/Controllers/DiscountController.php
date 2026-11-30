@@ -78,6 +78,11 @@ class DiscountController extends Controller
             $empresaId = $request->input('empresa_id');
             $purchaseAmount = $request->input('purchase_amount');
 
+            $operador = $request->user();
+            if ($operador->id !== (int) $userId && !$this->gerenciaEmpresa($operador, (int) $empresaId)) {
+                return $this->acessoNegado();
+            }
+
             // Obter pontos do usuário
             $userPoints = Ponto::where('user_id', $userId)->sum('pontos');
 
@@ -162,6 +167,10 @@ class DiscountController extends Controller
             $discountLevelId = $request->input('discount_level_id');
             $purchaseAmount = $request->input('purchase_amount');
             $pointsToSpend = $request->input('points_to_spend');
+
+            if (!$this->gerenciaEmpresa($request->user(), (int) $empresaId)) {
+                return $this->acessoNegado();
+            }
 
             // Verificar se usuário tem pontos suficientes
             $userPoints = Ponto::where('user_id', $userId)->sum('pontos');
@@ -381,5 +390,19 @@ class DiscountController extends Controller
     {
         // Aqui você pode criar uma tabela de auditoria específica se necessário
         // Por enquanto, já está registrado na tabela de pontos
+    }
+
+    private function gerenciaEmpresa(User $user, int $empresaId): bool
+    {
+        return $user->isAdmin()
+            || Empresa::query()->whereKey($empresaId)->where('owner_id', $user->id)->exists();
+    }
+
+    private function acessoNegado(): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'Acesso negado.',
+        ], 403);
     }
 }
