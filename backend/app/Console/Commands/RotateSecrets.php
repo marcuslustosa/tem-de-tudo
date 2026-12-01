@@ -20,7 +20,7 @@ class RotateSecrets extends Command
      *
      * @var string
      */
-    protected $description = 'Gerar novos secrets para rotação de segurança (JWT, VAPID, API keys)';
+    protected $description = 'Gerar novos secrets para rotação de segurança (VAPID, API keys)';
 
     /**
      * Execute the console command.
@@ -36,17 +36,12 @@ class RotateSecrets extends Command
 
         $novosSecrets = [];
 
-        // 1. JWT Secret
-        $this->line('Gerando novo JWT_SECRET...');
-        $novosSecrets['JWT_SECRET'] = base64_encode(random_bytes(32));
-        $novosSecrets['JWT_SECRET_OLD'] = env('JWT_SECRET'); // Backup do antigo
-
-        // 2. APP_KEY (Laravel)
+        // 1. APP_KEY (Laravel)
         $this->line('Gerando novo APP_KEY...');
         $novosSecrets['APP_KEY'] = 'base64:' . base64_encode(random_bytes(32));
         $novosSecrets['APP_KEY_OLD'] = env('APP_KEY');
 
-        // 3. VAPID Keys para Push Notifications
+        // 2. VAPID Keys para Push Notifications
         $this->line('Gerando novos VAPID keys...');
         $vapidKeys = $this->generateVAPIDKeys();
         $novosSecrets['VAPID_PUBLIC_KEY'] = $vapidKeys['public'];

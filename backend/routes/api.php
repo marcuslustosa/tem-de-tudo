@@ -14,9 +14,6 @@ use App\Http\Controllers\CartaoFidelidadeController;
 use App\Http\Controllers\LembreteRetornoController;
 use App\Http\Controllers\PromocaoController;
 use App\Http\Controllers\AvaliacaoController;
-use App\Http\Controllers\InscricaoController;
-use App\Http\Controllers\ClienteController;
-use App\Http\Controllers\EmpresaPromocaoController;
 use App\Http\Controllers\API\ClienteAPIController;
 use App\Http\Controllers\API\EmpresaAPIController;
 use App\Http\Controllers\SetupController;
@@ -246,12 +243,12 @@ Route::get('/auth/check-access', function () {
     return response()->json(['message' => 'Access check endpoint']);
 });
 
-// Rotas de admin com JWT
+// Rotas de admin com token Sanctum
 Route::prefix('admin')->group(function () {
     // Login de admin (pÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âºblico)
     Route::post('/login', [AuthController::class, 'adminLogin']);
     
-    // Rotas protegidas por JWT
+    // Rotas protegidas por token Sanctum
     Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/logout', [AuthController::class, 'adminLogout']);
         Route::get('/me', [AuthController::class, 'adminProfile']);
@@ -536,7 +533,7 @@ Route::middleware('auth:sanctum')->prefix('pontos')->group(function () {
     Route::post('/usar-cupom/{cupom}', [PontosController::class, 'usarCupom']);
 });
 
-// Rotas administrativas do sistema de pontos (protegidas por JWT e admin)
+// Rotas administrativas do sistema de pontos (protegidas por token Sanctum e admin)
 Route::middleware(['auth:sanctum'])->prefix('admin/pontos')->group(function () {
     // Aprovar/rejeitar check-ins
     Route::post('/checkin/{checkin}/aprovar', [PontosController::class, 'aprovarCheckin'])
