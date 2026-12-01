@@ -38,6 +38,12 @@ npx --yes tailwindcss@3 -c resources/tailwind/utilities.config.cjs -i resources/
 php -l caminho/do/arquivo.php
 ```
 
+## Fontes e ícones (sem Google)
+
+- Inter e os ícones vêm de `backend/public/fonts/` e `css/fonts.css`; nenhuma página chama o Google.
+- Ícone novo em HTML, JS, seeders ou migrations: regerar a fonte com `python backend/scripts/gerar_fonte_de_icones.py <pasta>/node_modules/material-symbols`
+  (precisa de `pip install fonttools brotli` e `npm i material-symbols`). Ícone que não entra na fonte aparece como texto.
+
 ## ⚠️ Gotchas críticos (PostgreSQL em produção)
 
 O app foi desenvolvido para **SQLite/MySQL** (tolerantes) mas roda em **PostgreSQL**

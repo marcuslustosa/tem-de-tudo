@@ -81,6 +81,16 @@
     return escapeHtml(permitido ? value : fallback);
   }
 
+  // Telefone brasileiro vira link do WhatsApp; sem numero valido, devolve vazio.
+  function whatsappLink(telefone, nome) {
+    let digitos = String(telefone ?? '').replace(/\D/g, '');
+    if (digitos.length < 10 || digitos.length > 13) return '';
+    if (digitos.length <= 11) digitos = `55${digitos}`;
+    const primeiroNome = safeText(nome, '').split(' ')[0];
+    const texto = primeiroNome ? `Olá, ${primeiroNome}! Tudo bem?` : 'Olá! Tudo bem?';
+    return `https://wa.me/${digitos}?text=${encodeURIComponent(texto)}`;
+  }
+
   function normalizeCategoryKey(value) {
     return safeText(value)
       .normalize('NFD')
@@ -5729,7 +5739,9 @@
             <p class="text-sm text-outline">Carregando...</p>
           </div>
           <button id="gerarQRBtn" class="tdt-btn tdt-btn--block" style="margin-top:16px">
-            <span class="material-symbols-outlined">autorenew</span> Gerar / Renovar QR Code</button>`;
+            <span class="material-symbols-outlined">autorenew</span> Gerar / Renovar QR Code</button>
+          <a href="/cartaz_loja.html" class="tdt-btn tdt-btn--ghost tdt-btn--block" style="margin-top:10px">
+            <span class="material-symbols-outlined">print</span> Imprimir cartaz de balcão</a>`;
         main.prepend(qrSection);
 
         const renderQR = async () => {
@@ -6344,6 +6356,7 @@
           const inativo = c.status_inatividade === 'inactive';
           const pushAtivo = Boolean(c.push_ativo);
           const diasInativo = Number(c.dias_inatividade || 0);
+          const linkWhatsapp = whatsappLink(c.telefone, nome);
           card.innerHTML = `
             <img alt="" class="tdt-client-card__avatar" src="${safeUrl(c.avatar, '/img/avatar-admin.png')}" onerror="this.onerror=null;this.src='/img/avatar-admin.png';"/>
             <div class="tdt-client-card__body">
@@ -6361,6 +6374,7 @@
                 ${diasInativo > 0 ? `<span class="dot"></span><span>${plural(diasInativo, 'dia')} sem visita</span>` : ''}
               </div>
             </div>
+            ${linkWhatsapp ? `<div class="tdt-client-card__actions"><a href="${escapeHtml(linkWhatsapp)}" target="_blank" rel="noopener noreferrer" aria-label="Chamar ${escapeHtml(nome)} no WhatsApp" title="Chamar no WhatsApp"><span class="material-symbols-outlined">chat</span></a></div>` : ''}
           `;
           listaEl?.appendChild(card);
         });

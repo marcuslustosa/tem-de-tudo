@@ -3929,3 +3929,6 @@ body[data-page="vincular_empresa"] { background: var(--bg); }
 
 /* Aviso de instalar dentro da coluna de conteudo */
 .ap-main > .tdt-install-bar, .tdt-panelmain > .tdt-install-bar { width: 100%; margin: 0; }
+
+/* WhatsApp na lista de clientes da loja */
+.tdt-client-card__actions a:hover { color: var(--acc-texto); border-color: var(--accent); }
