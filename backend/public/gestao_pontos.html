@@ -2,20 +2,22 @@
 <html class="light" lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
+  <meta name="theme-color" content="#0d0d11" />
+  <link rel="manifest" href="/manifest.json" />
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>Gestão de Pontos - Tem de Tudo</title>  <link rel="icon" type="image/png" href="/img/logo.png" />
-  <link rel="shortcut icon" href="/img/logo.png" />
+<title>Gestão de Pontos - Winvo</title>  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <link href="/css/tdt-utilities.css?v=20261130-ui47" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261130-ui47" rel="stylesheet" />
+  <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261201-ui65" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 <style>
   .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-  .bg-brand-gradient { background: #4c1d95; }
+  .bg-brand-gradient { background: var(--accent); }
 </style>
-<script src="/dist/stitch-app.min.js?v=20261130-app60" defer></script>
+<script src="/dist/stitch-app.min.js?v=20261201-app71" defer></script>
 </head>
 <body class="bg-[#f7f7f7] font-body antialiased min-h-screen" data-page="gestao_pontos">
 
@@ -26,7 +28,7 @@
       <span class="material-symbols-outlined" style="color:#fff;font-size:20px;">bolt</span>
     </div>
     <div>
-      <div class="font-headline font-black text-sm text-[#2e2e34]">Tem de Tudo</div>
+      <div class="font-headline font-black text-sm text-[#2e2e34]">Winvo</div>
       <div class="font-label text-[10px] font-semibold uppercase tracking-widest text-[#5b5b62]">Admin Master</div>
     </div>
   </div>
@@ -214,7 +216,7 @@
 
   <!-- Tabela de Transacoes de Pontos -->
   <section class="admin-card p-6">
-    <div class="flex items-center justify-between mb-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
       <h2 class="font-headline font-bold text-lg text-[#2e2e34]">Histórico de Transações</h2>
       <div class="flex gap-2">
         <select id="filtroTipoTransacao" class="rounded-lg text-xs font-semibold py-1.5 px-3 border border-[#e4e7ef] bg-white text-[#5b5b62] focus:outline-none">

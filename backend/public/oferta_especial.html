@@ -2,37 +2,39 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta name="theme-color" content="#0d0d11" />
+  <link rel="manifest" href="/manifest.json" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Oferta Especial - Tem de Tudo</title>  <link rel="icon" type="image/png" href="/img/logo.png" />
-  <link rel="shortcut icon" href="/img/logo.png" />
+  <title>Oferta Especial - Winvo</title>  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
   <style>
     .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-    .main-gradient { background: #4c1d95; }
+    .main-gradient { background: var(--accent); }
     body { font-family: 'Inter', sans-serif; }
     h1, h2, h3 { font-family: 'Inter', sans-serif; }
   </style>
-  <script src="/dist/stitch-app.min.js?v=20261130-app60" defer></script>
-  <link href="/css/tdt-utilities.css?v=20261130-ui47" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261130-ui47" rel="stylesheet" />
+  <script src="/dist/stitch-app.min.js?v=20261201-app71" defer></script>
+  <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261201-ui65" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 </head>
 <body data-page="oferta_especial" class="bg-[#f7f7f7] min-h-screen">
   <section class="min-h-screen flex items-center justify-center px-6 py-12">
     <div class="offer-hero-shell max-w-4xl mx-auto text-center space-y-8">
       <div class="offer-card inline-flex items-center justify-center p-6 rounded-3xl bg-white shadow-2xl">
-        <img src="/img/logo.png" alt="Tem de Tudo" class="h-16 w-auto" onerror="this.onerror=null;this.src='/img/logo.png.png';" />
+        <span class="winvo-marca h-16" role="img" aria-label="Winvo"></span>
       </div>
 
       <div class="space-y-4">
-        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#f7f7f7] text-[#111b3f] font-bold text-sm uppercase tracking-wider border border-[rgba(76,29,149,0.15)]">
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#f7f7f7] text-[#111b3f] font-bold text-sm uppercase tracking-wider border border-[#e9e7f1]">
           <span class="material-symbols-outlined text-lg">bolt</span>
           Campanha especial
         </span>
         <h1 class="text-4xl md:text-6xl font-black text-gray-900">
-          Ganhe <span class="text-transparent bg-clip-text bg-[#4c1d95]">3x mais benefícios</span> hoje!
+          Ganhe <span style="color:var(--acc-texto)">3x mais benefícios</span> hoje!
         </h1>
         <p class="text-xl md:text-2xl text-gray-600 max-w-2xl mx-auto">
           Cadastre-se, escaneie o QR Code do estabelecimento e receba <strong class="text-[#111b3f]">1.000 pontos de bônus</strong> para ativar sua primeira jornada de fidelidade.
@@ -87,7 +89,7 @@
         </div>
       </div>
 
-      <div class="offer-card rounded-2xl p-6 shadow-2xl max-w-2xl mx-auto mt-12" style="background:#4c1d95">
+      <div class="tdt-destaque offer-card rounded-2xl p-6 shadow-2xl max-w-2xl mx-auto mt-12">
         <p class="text-white font-semibold text-sm uppercase tracking-wider mb-3">Campanha válida por tempo limitado</p>
         <div class="grid grid-cols-4 gap-4">
           <div class="text-center">
@@ -103,7 +105,7 @@
             <p class="text-xs text-white/70 font-semibold uppercase">Segundos</p>
           </div>
           <div class="text-center">
-            <a href="/criar_conta.html" class="inline-flex items-center justify-center w-full h-full bg-white text-[#111b3f] rounded-xl font-black text-sm hover:scale-105 transition">
+            <a href="/criar_conta.html" class="inline-flex items-center justify-center self-center w-full py-4 bg-white text-[#111b3f] rounded-xl font-black text-sm hover:scale-105 transition">
               IR
             </a>
           </div>

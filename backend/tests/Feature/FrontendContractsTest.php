@@ -92,5 +92,17 @@ class FrontendContractsTest extends TestCase
 
         return false;
     }
-}
 
+    public function test_todo_indicador_da_gestao_de_usuarios_e_preenchido(): void
+    {
+        $html = file_get_contents(public_path('gest_o_de_usu_rios_master.html'));
+        $js = file_get_contents(public_path('js' . DIRECTORY_SEPARATOR . 'stitch-app.js'));
+
+        preg_match_all('/id="(adminUsers\w+)">--</', $html, $matches);
+        $this->assertNotEmpty($matches[1]);
+
+        $semValor = array_values(array_filter($matches[1], fn ($id) => !str_contains($js, "metric('{$id}'")));
+
+        $this->assertSame([], $semValor, 'Indicadores que ficam em "--": ' . implode(', ', $semValor));
+    }
+}

@@ -9,7 +9,7 @@
         .header { background: {{ $tipo === 'ganho' ? 'linear-gradient(135deg, #4CAF50 0%, #45a049 100%)' : 'linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%)' }}; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
         .content { background: #fff; padding: 30px; border: 1px solid #ddd; }
         .footer { background: #f8f9fa; padding: 20px; text-align: center; border-radius: 0 0 10px 10px; font-size: 14px; color: #666; }
-        .btn { display: inline-block; padding: 12px 25px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; margin: 10px 0; }
+        .btn { display: inline-block; padding: 12px 25px; background: #2f55d4; color: white; text-decoration: none; border-radius: 5px; margin: 10px 0; }
         .highlight { background: {{ $tipo === 'ganho' ? '#e8f5e8' : '#ffe8e8' }}; padding: 20px; border-radius: 10px; margin: 20px 0; text-align: center; }
         .points { font-size: 36px; font-weight: bold; color: {{ $tipo === 'ganho' ? '#4CAF50' : '#FF6B6B' }}; }
         .emoji { font-size: 24px; }
@@ -28,7 +28,7 @@
         <p>Olá <strong>{{ $user->name }}</strong>!</p>
         
         @if($tipo === 'ganho')
-            <p>Parabéns! Você acabou de ganhar pontos na <strong>{{ $empresa->nome ?? 'TemDeTudo' }}</strong>! 🛍️</p>
+            <p>Parabéns! Você acabou de ganhar pontos na <strong>{{ $empresa->nome ?? 'Winvo' }}</strong>! 🛍️</p>
             
             <div class="highlight">
                 <div class="points">+{{ $pontos }}</div>
@@ -78,11 +78,11 @@
         </p>
         
         <p>Atenciosamente,<br>
-        <strong>Equipe TemDeTudo</strong> 💜</p>
+        <strong>Equipe Winvo</strong> 💜</p>
     </div>
     
     <div class="footer">
-        <p>© {{ date('Y') }} TemDeTudo - Plataforma de Fidelidade</p>
+        <p>© {{ date('Y') }} Winvo - Plataforma de Fidelidade</p>
         <p>Este email foi enviado para {{ $user->email }}</p>
         <p><a href="{{ env('APP_URL') }}/estabelecimentos.html">Descubra mais empresas parceiras</a></p>
     </div>

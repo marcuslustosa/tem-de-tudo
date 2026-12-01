@@ -414,7 +414,7 @@ class LoyaltyProgramService
     private function defaultSettings(): array
     {
         return [
-            'platform_name' => 'Tem de Tudo',
+            'platform_name' => 'Winvo',
             'support_email' => 'contato@temdetudo.com',
             'support_whatsapp' => '(11) 99999-0000',
             'points_base_per_real' => 1.0,

@@ -3,15 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Relatório Administrativo - TemDeTudo</title>
+    <title>Relatório Administrativo - Winvo</title>
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }
-        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+        .header { background: #2f55d4; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
         .content { background: #fff; padding: 30px; border: 1px solid #ddd; }
         .footer { background: #f8f9fa; padding: 20px; text-align: center; border-radius: 0 0 10px 10px; font-size: 14px; color: #666; }
         .stats { display: flex; flex-wrap: wrap; gap: 20px; margin: 20px 0; }
         .stat-card { background: #f8f9fa; padding: 20px; border-radius: 10px; flex: 1; min-width: 150px; text-align: center; }
-        .stat-number { font-size: 32px; font-weight: bold; color: #667eea; }
+        .stat-number { font-size: 32px; font-weight: bold; color: #2f55d4; }
         .stat-label { font-size: 14px; color: #666; margin-top: 5px; }
         .section { margin: 30px 0; }
         .table { width: 100%; border-collapse: collapse; margin: 15px 0; }
@@ -32,7 +32,7 @@
     <div class="content">
         <p>Olá <strong>{{ $admin->name }}</strong>,</p>
         
-        <p>Aqui está o resumo {{ strtolower($periodName) }} das atividades da plataforma TemDeTudo:</p>
+        <p>Aqui está o resumo {{ strtolower($periodName) }} das atividades da plataforma Winvo:</p>
         
         <div class="section">
             <h2>📈 Visão Geral</h2>
@@ -188,11 +188,11 @@
         <p>Para relatórios detalhados, acesse o <a href="{{ env('APP_URL') }}/admin.html">Dashboard Administrativo</a>.</p>
         
         <p>Atenciosamente,<br>
-        <strong>Sistema Automático de Relatórios - TemDeTudo</strong> 🤖</p>
+        <strong>Sistema Automático de Relatórios - Winvo</strong> 🤖</p>
     </div>
     
     <div class="footer">
-        <p>© {{ date('Y') }} TemDeTudo - Plataforma de Fidelidade</p>
+        <p>© {{ date('Y') }} Winvo - Plataforma de Fidelidade</p>
         <p>Relatório gerado automaticamente em {{ now()->format('d/m/Y H:i:s') }}</p>
         <p>Próximo relatório: {{ now()->addDay()->format('d/m/Y') }}</p>
     </div>

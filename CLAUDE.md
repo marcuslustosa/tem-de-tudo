@@ -4,7 +4,7 @@ Guia para trabalhar neste repositório. Edite à vontade.
 
 ## O que é o projeto
 
-**Tem de Tudo** — plataforma de programa de fidelidade que conecta **clientes** e
+**Winvo** (antes "Tem de Tudo", nome que segue no repositório, no endereço e nas chaves internas) — plataforma de programa de fidelidade que conecta **clientes** e
 **estabelecimentos (empresas)**. Cliente acumula/resgata pontos, bônus e benefícios;
 empresa cria ofertas e valida no balcão; **admin master** aprova empresas e gerencia tudo.
 
@@ -31,8 +31,7 @@ npx --yes terser public/js/stitch-app.js --compress --mangle --output public/dis
 
 # O app NAO carrega o Tailwind: as classes utilitarias usadas pelas paginas vem de
 # public/css/tdt-utilities.css (gerado). Ao usar uma classe nova, regerar a partir de backend/:
-#   content: public/*.html e public/js/stitch-app.js; corePlugins.preflight = false; entrada "@tailwind utilities;"
-npx --yes tailwindcss@3 -c <config> -i <entrada.css> -o public/css/tdt-utilities.css --minify
+npx --yes tailwindcss@3 -c resources/tailwind/utilities.config.cjs -i resources/tailwind/utilities.css -o public/css/tdt-utilities.css --minify
 # Cores claras (bg-white, bg-slate-*) tem mapeamento do tema escuro no fim do tdt-ui.css.
 
 # Lint PHP antes de commitar:
@@ -71,8 +70,8 @@ O app foi desenvolvido para **SQLite/MySQL** (tolerantes) mas roda em **PostgreS
 ## Convenções
 
 - Mensagens de commit **nunca** levam linha de co-autoria (sem `Co-Authored-By` de IA).
-- Frontend: textos em pt-BR **com acentuação correta**; cor da marca / magenta = **#b01774**
-  (token `--accent` em [tdt-ui.css](backend/public/css/tdt-ui.css), a folha que todas as páginas carregam;
-  o protótipo aprovado de onde ela veio está em [backend/public/__proto/](backend/public/__proto/)).
+- Frontend: textos em pt-BR **com acentuação correta**; marca = **rosa #d317a4** (token `--accent`) com
+  ponto **amarelo** (token `--ponto`), ambos em [tdt-ui.css](backend/public/css/tdt-ui.css), a folha que todas
+  as páginas carregam. Logo: `.winvo-marca` (variantes `--escuro` e `--branco`) e os SVG em [backend/public/img/](backend/public/img/).
 - Models com mutator boolean próprio (não duplicar): `Promocao` (ativo), `NotificacaoPush`
   (enviado), `BonusAdesaoResgate` (resgatado), `InscricaoEmpresa`.

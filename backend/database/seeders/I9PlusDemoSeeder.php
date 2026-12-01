@@ -642,7 +642,7 @@ class I9PlusDemoSeeder extends Seeder
             }
 
             $company = $companies[$companyKey] ?? null;
-            $brandName = $company?->nome ?: 'Tem de Tudo';
+            $brandName = $company?->nome ?: 'Winvo';
 
             $reminder->forceFill([
                 'imagem_url' => $company?->logo ?: '/img/icon-192.png',

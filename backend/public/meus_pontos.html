@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Início - Tem de Tudo</title>
+  <title>Início - Winvo</title>
   <meta name="theme-color" content="#ffffff" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/png" href="/img/logo.png" />
-  <link rel="shortcut icon" href="/img/logo.png" />
+  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <!-- Sistema visual aprovado. Esta tela NAO carrega i9plus-phase8.css nem o
        Tailwind: eram eles que mantinham o heroi roxo e os cards claros. -->
-  <link href="/css/tdt-utilities.css?v=20261130-ui47" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261130-ui47" rel="stylesheet" />
+  <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261201-ui65" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 </head>
 <body data-page="meus_pontos">
@@ -53,11 +53,8 @@
           <div class="ap-ring">
             <svg width="108" height="108" viewBox="0 0 108 108" aria-hidden="true">
               <circle cx="54" cy="54" r="46" fill="none" stroke="var(--ring-track)" stroke-width="10"/>
-              <circle cx="54" cy="54" r="46" fill="none" stroke="url(#ringGrad)" stroke-width="10"
+              <circle cx="54" cy="54" r="46" fill="none" style="stroke:var(--ponto)" stroke-width="10"
                       stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" data-tdt-ring-arc/>
-              <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#e91e85"/><stop offset="100%" stop-color="#f7c948"/>
-              </linearGradient></defs>
             </svg>
             <div class="ap-ring__txt">
               <div class="ap-ring__num" data-tdt-ring-num>0%</div>
@@ -71,7 +68,7 @@
         <div class="wallet-card__progress" style="position:relative;z-index:1;margin-top:18px">
           <div class="wallet-card__bar" style="height:8px;border-radius:999px;background:rgba(255,255,255,0.16);overflow:hidden">
             <div id="hero-progress-bar" class="wallet-card__fill"
-                 style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#e91e85,#f7c948);transition:width .5s ease"></div>
+                 style="height:100%;width:0%;border-radius:999px;transition:width .5s ease"></div>
           </div>
           <p id="hero-progress-msg" class="ap-spark__cap" style="margin:10px 0 0">Carregando seu saldo…</p>
         </div>
@@ -97,16 +94,16 @@
           <svg viewBox="0 0 320 62" preserveAspectRatio="none" role="img" id="hero-spark-svg">
             <defs>
               <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#e91e85" stop-opacity="0.45"/>
-                <stop offset="100%" stop-color="#e91e85" stop-opacity="0"/>
+                <stop offset="0%" style="stop-color:var(--ponto)" stop-opacity="0.4"/>
+                <stop offset="100%" style="stop-color:var(--ponto)" stop-opacity="0"/>
               </linearGradient>
             </defs>
             <path id="hero-spark-area" d="" fill="url(#sparkFill)"/>
-            <path id="hero-spark-line" d="" fill="none" stroke="#f472b6" stroke-width="2"
+            <path id="hero-spark-line" d="" fill="none" style="stroke:var(--ponto)" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
           </svg>
           <span id="hero-spark-dot"
-                style="position:absolute;right:1px;width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid #e91e85;display:none"></span>
+                style="position:absolute;right:1px;width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid var(--ponto);display:none"></span>
         </div>
       </section>
 
@@ -138,13 +135,13 @@
                  autocomplete="off" enterkeyhint="search" aria-label="Buscar empresas" />
         </form>
         <nav class="ap-chips" aria-label="Categorias">
-          <a href="/parceiros_tem_de_tudo.html" class="ap-chip is-active"><span class="material-symbols-outlined">grid_view</span>Tudo</a>
-          <a href="/parceiros_tem_de_tudo.html?categoria=restaurantes" class="ap-chip"><span class="material-symbols-outlined">restaurant</span>Restaurantes</a>
-          <a href="/parceiros_tem_de_tudo.html?categoria=beleza" class="ap-chip"><span class="material-symbols-outlined">content_cut</span>Beleza</a>
-          <a href="/parceiros_tem_de_tudo.html?categoria=japonesa" class="ap-chip"><span class="material-symbols-outlined">ramen_dining</span>Japonesa</a>
-          <a href="/parceiros_tem_de_tudo.html?categoria=sorveterias" class="ap-chip"><span class="material-symbols-outlined">icecream</span>Sorveterias</a>
-          <a href="/parceiros_tem_de_tudo.html?categoria=petshops" class="ap-chip"><span class="material-symbols-outlined">pets</span>Petshops</a>
-          <a href="/parceiros_tem_de_tudo.html?categoria=bares" class="ap-chip"><span class="material-symbols-outlined">local_bar</span>Bares</a>
+          <a href="/parceiros.html" class="ap-chip is-active"><span class="material-symbols-outlined">grid_view</span>Tudo</a>
+          <a href="/parceiros.html?categoria=restaurantes" class="ap-chip"><span class="material-symbols-outlined">restaurant</span>Restaurantes</a>
+          <a href="/parceiros.html?categoria=beleza" class="ap-chip"><span class="material-symbols-outlined">content_cut</span>Beleza</a>
+          <a href="/parceiros.html?categoria=japonesa" class="ap-chip"><span class="material-symbols-outlined">ramen_dining</span>Japonesa</a>
+          <a href="/parceiros.html?categoria=sorveterias" class="ap-chip"><span class="material-symbols-outlined">icecream</span>Sorveterias</a>
+          <a href="/parceiros.html?categoria=petshops" class="ap-chip"><span class="material-symbols-outlined">pets</span>Petshops</a>
+          <a href="/parceiros.html?categoria=bares" class="ap-chip"><span class="material-symbols-outlined">local_bar</span>Bares</a>
         </nav>
       </section>
 
@@ -181,7 +178,7 @@
       <section class="hidden" id="featuredCompaniesSection">
         <div class="ap-sec__head">
           <h2 class="ap-sec__title">Descubra empresas</h2>
-          <a href="/parceiros_tem_de_tudo.html" class="ap-sec__link">Ver todas</a>
+          <a href="/parceiros.html" class="ap-sec__link">Ver todas</a>
         </div>
         <div id="featuredCompaniesList" class="tdt-feat-scroll"></div>
       </section>
@@ -190,7 +187,7 @@
     <!-- TRILHO (desktop) -->
     <aside class="ap-rail">
       <a href="/meu_qrcode.html" class="ap-qr">
-        <div class="ap-qr__top"><span>Meu cartão</span><span>Tem de Tudo</span></div>
+        <div class="ap-qr__top"><span>Meu cartão</span><span>Winvo</span></div>
         <div class="ap-qr__code"><i></i></div>
         <div class="ap-qr__who">
           <div class="ap-qr__name">Mostrar meu QR</div>
@@ -228,7 +225,7 @@
     </aside>
   </div>
 
-  <script src="/dist/stitch-app.min.js?v=20261130-app60"></script>
+  <script src="/dist/stitch-app.min.js?v=20261201-app71"></script>
   <script>
     (function () {
       var bar = document.getElementById('homeAppbar');

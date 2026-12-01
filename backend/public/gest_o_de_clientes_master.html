@@ -3,9 +3,11 @@
 <html class="light" lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
+  <meta name="theme-color" content="#0d0d11" />
+  <link rel="manifest" href="/manifest.json" />
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>Gestão de Clientes - Tem de Tudo</title>  <link rel="icon" type="image/png" href="/img/logo.png" />
-  <link rel="shortcut icon" href="/img/logo.png" />
+<title>Gestão de Clientes - Winvo</title>  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -19,16 +21,16 @@
             backdrop-filter: blur(12px);
         }
     </style>
-<script src="/dist/stitch-app.min.js?v=20261130-app60" defer></script>
-  <link href="/css/tdt-utilities.css?v=20261130-ui47" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261130-ui47" rel="stylesheet" />
+<script src="/dist/stitch-app.min.js?v=20261201-app71" defer></script>
+  <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261201-ui65" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 </head>
 <body class="bg-[#f7f7f7] bg-surface font-body text-on-surface" data-page="gest_o_de_clientes_master">
 <header class="admin-header sticky top-0 z-40 w-full">
 <div class="flex justify-between items-center w-full px-6 py-3">
 <div class="flex items-center gap-4">
-<span class="text-xl font-black "><img src="/img/logo.png" alt="Tem de Tudo" class="h-8 w-auto" onerror="this.onerror=null;this.src='/img/logo.png.png';" /></span>
+<span class="text-xl font-black "><span class="winvo-marca h-8" role="img" aria-label="Winvo"></span></span>
 </div>
 <div class="flex items-center gap-6">
 <div class="relative hidden md:block">
@@ -56,7 +58,7 @@
     <span class="material-symbols-outlined" style="color:#fff;font-size:20px;">bolt</span>
   </div>
   <div>
-    <div class="font-headline font-black text-sm text-[#2e2e34]">Tem de Tudo</div>
+    <div class="font-headline font-black text-sm text-[#2e2e34]">Winvo</div>
     <div class="font-label text-[10px] font-semibold uppercase tracking-widest text-[#5b5b62]">Admin Master</div>
   </div>
 </div>
@@ -108,7 +110,7 @@
 </aside>
 <main class="flex-1 lg:ml-64 p-4 md:p-8 pb-24 md:pb-8">
 <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-<div class="md:col-span-2 p-6 rounded-xl text-white flex flex-col justify-between overflow-hidden relative group" style="background:#4c1d95">
+<div class="tdt-destaque md:col-span-2 p-6 rounded-xl flex flex-col justify-between overflow-hidden relative group">
 <div class="z-10">
 <p class="text-sm font-medium opacity-80 mb-1">Total de Clientes Ativos</p>
 <h2 class="text-4xl font-headline font-extrabold" id="adminClientesTotal">--</h2>
@@ -128,7 +130,7 @@
 <div class="p-6 rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/10 flex flex-col justify-between">
 <p class="text-sm font-medium text-on-surface-variant mb-1">Novos (24h)</p>
 <h2 class="text-2xl font-headline font-bold text-tertiary" id="adminClientesNovos">--</h2>
-<p class="text-xs text-on-surface-variant">Cadastro via App Movel</p>
+<p class="text-xs text-on-surface-variant">Cadastro via app móvel</p>
 </div>
 </section>
 <div class="bg-surface-container-low p-4 rounded-xl mb-6 flex flex-wrap gap-4 items-center">

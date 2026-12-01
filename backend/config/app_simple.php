@@ -3,7 +3,7 @@
 return [
     'debug' => env('APP_DEBUG', false),
     'env' => env('APP_ENV', 'production'),
-    'name' => env('APP_NAME', 'Tem de Tudo'),
+    'name' => env('APP_NAME', 'Winvo'),
     'url' => env('APP_URL', 'https://tem-de-tudo.up.railway.app'),
     'timezone' => env('APP_TIMEZONE', 'America/Sao_Paulo'),
     'locale' => env('APP_LOCALE', 'pt_BR'),

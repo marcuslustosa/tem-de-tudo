@@ -39,7 +39,7 @@
             padding: 20px 0;
         }
         .highlight-box {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2f55d4;
             color: white;
             padding: 20px;
             border-radius: 8px;
@@ -64,7 +64,7 @@
         }
         .cta-button {
             display: inline-block;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2f55d4;
             color: white;
             padding: 15px 30px;
             text-decoration: none;
@@ -91,7 +91,7 @@
         .stat-value {
             font-size: 24px;
             font-weight: bold;
-            color: #667eea;
+            color: #2f55d4;
         }
         .stat-label {
             font-size: 12px;
@@ -102,7 +102,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>⚠️ Tem de Tudo</h1>
+            <h1>⚠️ Winvo</h1>
         </div>
 
         <div class="warning-icon">⏰</div>
@@ -110,7 +110,7 @@
         <div class="content">
             <h2 style="color: #FF6B35;">Olá, {{ $userName }}!</h2>
             
-            <p>Temos um aviso importante sobre seus pontos no <strong>Tem de Tudo</strong>.</p>
+            <p>Temos um aviso importante sobre seus pontos no <strong>Winvo</strong>.</p>
 
             <div class="highlight-box">
                 <h2>{{ $pontosExpirando }} pontos</h2>
@@ -145,11 +145,11 @@
 
         <div class="footer">
             <p>
-                Esta é uma notificação automática do sistema Tem de Tudo.<br>
+                Esta é uma notificação automática do sistema Winvo.<br>
                 Você está recebendo este e-mail porque possui pontos que estão próximos da data de expiração.
             </p>
             <p style="margin-top: 10px;">
-                © {{ date('Y') }} Tem de Tudo - Programa de Fidelidade
+                © {{ date('Y') }} Winvo - Programa de Fidelidade
             </p>
         </div>
     </div>

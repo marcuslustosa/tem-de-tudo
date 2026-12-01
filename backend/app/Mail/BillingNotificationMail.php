@@ -29,7 +29,7 @@ class BillingNotificationMail extends Mailable implements ShouldQueue
 
         $subject = $typeMap[$this->notificationType] ?? 'Atualizacao da sua fatura';
 
-        return $this->subject("[Tem de Tudo] {$subject}")
+        return $this->subject("[Winvo] {$subject}")
             ->view('emails.billing-notification')
             ->with([
                 'invoice' => $this->invoice,

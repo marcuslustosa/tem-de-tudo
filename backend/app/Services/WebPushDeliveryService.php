@@ -226,7 +226,7 @@ class WebPushDeliveryService
         $image = $this->normalizePushImage($data['image'] ?? $data['imagem'] ?? $data['imagem_url'] ?? null);
 
         return [
-            'title' => trim($title) !== '' ? $title : 'Tem de Tudo',
+            'title' => trim($title) !== '' ? $title : 'Winvo',
             'body' => trim($body) !== '' ? $body : 'Voce recebeu uma nova notificacao.',
             'icon' => $data['icon'] ?? '/img/icon-192.png',
             'badge' => $data['badge'] ?? '/img/icon-96.png',

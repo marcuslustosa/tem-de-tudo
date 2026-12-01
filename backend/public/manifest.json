@@ -1,15 +1,22 @@
 {
-  "name": "Tem de Tudo - Programa de Fidelidade",
-  "short_name": "Tem de Tudo",
+  "name": "Winvo - Programa de Fidelidade",
+  "short_name": "Winvo",
   "description": "Escaneie o QR Code do estabelecimento, acompanhe beneficios e valide promocoes presencialmente.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
-  "background_color": "#133F8C",
-  "theme_color": "#133F8C",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#0d0d11",
+  "theme_color": "#2f55d4",
   "orientation": "portrait-primary",
-  "categories": ["shopping", "lifestyle", "finance"],
+  "categories": [
+    "shopping",
+    "lifestyle",
+    "finance"
+  ],
   "lang": "pt-BR",
   "dir": "ltr",
   "icons": [
@@ -26,39 +33,6 @@
       "purpose": "any maskable"
     }
   ],
-  "shortcuts": [
-    {
-      "name": "Meu QR Code",
-      "short_name": "QR Code",
-      "description": "Mostre seu QR Code para acumular pontos",
-      "url": "/meus_pontos.html",
-      "icons": [{ "src": "/img/icon-qr.png", "sizes": "96x96" }]
-    },
-    {
-      "name": "Scanner",
-      "short_name": "Scanner",
-      "description": "Escaneie QR Codes",
-      "url": "/parceiros_tem_de_tudo.html",
-      "icons": [{ "src": "/img/icon-scan.png", "sizes": "96x96" }]
-    },
-    {
-      "name": "Meu Perfil",
-      "short_name": "Perfil",
-      "description": "Veja seus pontos e estatisticas",
-      "url": "/meu_perfil.html",
-      "icons": [{ "src": "/img/icon-96.png", "sizes": "96x96" }]
-    }
-  ],
   "prefer_related_applications": false,
-  "related_applications": [],
-  "share_target": {
-    "action": "/share",
-    "method": "POST",
-    "enctype": "application/x-www-form-urlencoded",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  }
+  "related_applications": []
 }

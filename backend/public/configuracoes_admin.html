@@ -2,9 +2,11 @@
 <html class="light" lang="pt-BR">
 <head>
   <meta charset="utf-8" />
+  <meta name="theme-color" content="#0d0d11" />
+  <link rel="manifest" href="/manifest.json" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tem de Tudo - Configurações</title>  <link rel="icon" type="image/png" href="/img/logo.png" />
-  <link rel="shortcut icon" href="/img/logo.png" />
+  <title>Winvo - Configurações</title>  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,8 +19,8 @@
     body { font-family: 'Inter', sans-serif; }
     .font-headline { font-family: 'Inter', sans-serif; }
   </style>
-  <link href="/css/tdt-utilities.css?v=20261130-ui47" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261130-ui47" rel="stylesheet" />
+  <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261201-ui65" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 </head>
 <body data-page="configuracoes_admin" class="bg-[#f7f7f7] text-[#2e2e34] min-h-screen">
@@ -28,7 +30,7 @@
     <span class="material-symbols-outlined" style="color:#fff;font-size:20px;">bolt</span>
   </div>
   <div>
-    <div class="font-headline font-black text-sm text-[#2e2e34]">Tem de Tudo</div>
+    <div class="font-headline font-black text-sm text-[#2e2e34]">Winvo</div>
     <div class="font-label text-[10px] font-semibold uppercase tracking-widest text-[#5b5b62]">Admin Master</div>
   </div>
 </div>
@@ -94,16 +96,16 @@
       <div class="grid md:grid-cols-2 gap-4">
         <label class="space-y-2">
           <span class="text-sm font-semibold">Nome da plataforma</span>
-          <input id="cfgPlatformName" type="text" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#b01774]/20" />
+          <input id="cfgPlatformName" type="text" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#2f55d4]/20" />
         </label>
         <label class="space-y-2">
           <span class="text-sm font-semibold">Email de suporte</span>
-          <input id="cfgSupportEmail" type="email" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#b01774]/20" />
+          <input id="cfgSupportEmail" type="email" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#2f55d4]/20" />
         </label>
       </div>
       <label class="space-y-2 block">
         <span class="text-sm font-semibold">WhatsApp de suporte</span>
-        <input id="cfgSupportWhatsapp" type="text" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#b01774]/20" />
+        <input id="cfgSupportWhatsapp" type="text" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#2f55d4]/20" />
       </label>
     </section>
 
@@ -112,22 +114,22 @@
       <div class="grid md:grid-cols-2 gap-4">
         <label class="space-y-2">
           <span class="text-sm font-semibold">Pontos base por R$ 1,00</span>
-          <input id="cfgPointsBase" type="number" step="0.1" min="0" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#b01774]/20" />
+          <input id="cfgPointsBase" type="number" step="0.1" min="0" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#2f55d4]/20" />
         </label>
         <label class="space-y-2">
           <span class="text-sm font-semibold">Expiração dos pontos (dias)</span>
-          <input id="cfgPointsExpiration" type="number" min="1" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#b01774]/20" />
+          <input id="cfgPointsExpiration" type="number" min="1" class="w-full rounded-xl border-[#dedbe7] focus:border-[#4c1d95] focus:ring-[#2f55d4]/20" />
         </label>
       </div>
     </section>
 
     <section class="bg-white rounded-2xl border border-[#dedbe7] p-6 space-y-4">
-      <h2 class="font-headline text-lg font-bold">Permissoes Globais</h2>
+      <h2 class="font-headline text-lg font-bold">Permissões Globais</h2>
       <div class="grid md:grid-cols-2 gap-3">
-        <label class="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f7f7] border border-[#dedbe7]"><input id="cfgAllowCliente" type="checkbox" class="rounded border-[#4c1d95] text-[#111b3f] focus:ring-[#b01774]/20" />Cadastro público de clientes</label>
-        <label class="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f7f7] border border-[#dedbe7]"><input id="cfgAllowEmpresa" type="checkbox" class="rounded border-[#4c1d95] text-[#111b3f] focus:ring-[#b01774]/20" />Cadastro público de empresas</label>
-        <label class="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f7f7] border border-[#dedbe7]"><input id="cfgPushEnabled" type="checkbox" class="rounded border-[#4c1d95] text-[#111b3f] focus:ring-[#b01774]/20" />Notificações push habilitadas</label>
-        <label class="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f7f7] border border-[#dedbe7]"><input id="cfgMaintenanceMode" type="checkbox" class="rounded border-[#4c1d95] text-[#111b3f] focus:ring-[#b01774]/20" />Modo manutenção</label>
+        <label class="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f7f7] border border-[#dedbe7]"><input id="cfgAllowCliente" type="checkbox" class="rounded border-[#4c1d95] text-[#111b3f] focus:ring-[#2f55d4]/20" />Cadastro público de clientes</label>
+        <label class="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f7f7] border border-[#dedbe7]"><input id="cfgAllowEmpresa" type="checkbox" class="rounded border-[#4c1d95] text-[#111b3f] focus:ring-[#2f55d4]/20" />Cadastro público de empresas</label>
+        <label class="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f7f7] border border-[#dedbe7]"><input id="cfgPushEnabled" type="checkbox" class="rounded border-[#4c1d95] text-[#111b3f] focus:ring-[#2f55d4]/20" />Notificações push habilitadas</label>
+        <label class="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f7f7] border border-[#dedbe7]"><input id="cfgMaintenanceMode" type="checkbox" class="rounded border-[#4c1d95] text-[#111b3f] focus:ring-[#2f55d4]/20" />Modo manutenção</label>
       </div>
     </section>
 
@@ -141,6 +143,6 @@
     </section>
   </main>
 
-  <script src="/dist/stitch-app.min.js?v=20261130-app60"></script>
+  <script src="/dist/stitch-app.min.js?v=20261201-app71"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tem de Tudo - Sistema de Fidelização</title>
+    <title>Winvo - Sistema de Fidelização</title>
     <link rel="icon" type="image/png" href="/frontend/img/logo.png">
     
     <!-- Fonts -->
@@ -23,7 +23,7 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #f5f5f7;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -58,7 +58,7 @@
             width: 80px;
             height: 80px;
             margin: 0 auto 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2f55d4;
             border-radius: 20px;
             display: flex;
             align-items: center;
@@ -75,7 +75,7 @@
             margin-bottom: 12px;
             font-size: 3em;
             font-weight: 800;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2f55d4;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -135,7 +135,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2f55d4;
             opacity: 0;
             transition: opacity 0.3s;
             z-index: 0;
@@ -148,7 +148,7 @@
         .feature-card:hover {
             transform: translateY(-8px);
             box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
-            border-color: #667eea;
+            border-color: #2f55d4;
         }
 
         .feature-card > * {
@@ -159,7 +159,7 @@
         .feature-icon {
             font-size: 2.5em;
             margin-bottom: 16px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2f55d4;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -189,7 +189,7 @@
         }
 
         .footer-links a {
-            color: #667eea;
+            color: #2f55d4;
             text-decoration: none;
             font-size: 0.95em;
             font-weight: 500;
@@ -197,7 +197,7 @@
         }
 
         .footer-links a:hover {
-            color: #764ba2;
+            color: #2745ae;
             text-decoration: underline;
         }
 
@@ -231,7 +231,7 @@
             <i class="fas fa-award"></i>
         </div>
         
-        <h1>🎯 Tem de Tudo</h1>
+        <h1>🎯 Winvo</h1>
         <p class="subtitle">Sistema de Fidelização Digital</p>
         
         <div class="status-badge">

@@ -481,7 +481,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'title' => 'Novos Parceiros na Plataforma',
                     'image_url' => $logos[3],
-                    'link' => '/parceiros_tem_de_tudo.html',
+                    'link' => '/parceiros.html',
                     'active' => true,
                     'position' => 2,
                     'created_at' => $now,

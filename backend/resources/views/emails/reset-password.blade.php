@@ -7,7 +7,7 @@
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #f5f5f7;
             margin: 0;
             padding: 20px;
         }
@@ -20,7 +20,7 @@
             box-shadow: 0 10px 40px rgba(0,0,0,0.2);
         }
         .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2f55d4;
             padding: 40px 20px;
             text-align: center;
         }
@@ -47,7 +47,7 @@
         }
         .button {
             display: inline-block;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2f55d4;
             color: white;
             padding: 15px 40px;
             text-decoration: none;
@@ -70,7 +70,7 @@
         .token {
             font-family: 'Courier New', monospace;
             font-size: 18px;
-            color: #667eea;
+            color: #2f55d4;
             font-weight: bold;
             letter-spacing: 2px;
         }
@@ -97,7 +97,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🔐 Tem de Tudo</h1>
+            <h1>🔐 Winvo</h1>
             <p>Sistema de Fidelidade</p>
         </div>
 
@@ -142,13 +142,13 @@
 
         <div class="footer">
             <p>
-                <strong>Tem de Tudo</strong><br>
+                <strong>Winvo</strong><br>
                 Sistema de Fidelidade e Promoções<br>
                 © {{ date('Y') }} Todos os direitos reservados
             </p>
             <p style="margin-top: 15px;">
                 📧 suporte@temdetudo.com.br<br>
-                🌐 www.temdetudo.com.br
+                🌐 {{ config('app.url') }}
             </p>
         </div>
     </div>

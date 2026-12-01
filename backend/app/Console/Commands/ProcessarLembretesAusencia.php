@@ -53,11 +53,11 @@ class ProcessarLembretesAusencia extends Command
                     // Enviar e-mail de lembrete (se Mail estiver configurado)
                     if (config('mail.default') && config('mail.mailers.' . config('mail.default') . '.host')) {
                         Mail::raw(
-                            "Ola, {$cliente->name}! Sentimos sua falta no Tem de Tudo. " .
+                            "Ola, {$cliente->name}! Sentimos sua falta no Winvo. " .
                             "Acesse agora e acumule mais pontos nos nossos parceiros!",
                             function ($msg) use ($cliente) {
                                 $msg->to($cliente->email)
-                                    ->subject('Sentimos sua falta! Volte ao Tem de Tudo');
+                                    ->subject('Sentimos sua falta! Volte ao Winvo');
                             }
                         );
                     }

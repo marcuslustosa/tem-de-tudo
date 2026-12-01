@@ -31,7 +31,7 @@ class ResetPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Recuperação de Senha - Tem de Tudo',
+            subject: 'Recuperação de Senha - Winvo',
         );
     }
 

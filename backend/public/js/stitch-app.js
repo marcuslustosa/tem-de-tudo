@@ -1,5 +1,5 @@
 /**
- * Stitch Integration Layer (Tem de Tudo)
+ * Stitch Integration Layer (Winvo)
  * Objetivo: manter comportamento atual, com codigo mais organizado e claro.
  * Modulos internos: api, auth, ui, render, pages (cliente/empresa/admin/shared).
  */
@@ -771,7 +771,7 @@
       case 'public':
         return {
           label: 'Pública',
-          badgeClass: 'bg-fuchsia-50 text-fuchsia-700',
+          badgeClass: 'bg-[#4c1d95]/10 text-[#4c1d95]',
           message: 'Entre como cliente e leia o QR da empresa para resgatar.',
         };
       default:
@@ -812,7 +812,7 @@
       case 'out_of_window':
         return {
           label: 'Fora da janela',
-          badgeClass: 'bg-fuchsia-50 text-fuchsia-700',
+          badgeClass: 'bg-[#4c1d95]/10 text-[#4c1d95]',
           message: 'Este bônus aparece apenas no mês do aniversário ou na janela configurada pela empresa.',
         };
       case 'public':
@@ -1028,7 +1028,7 @@
     const pageGroups = {
       admin: ['dashboard_admin_master', 'gest_o_de_estabelecimentos', 'gest_o_de_usu_rios_master', 'gest_o_de_clientes_master', 'relat_rios_gerais_master', 'tickets_admin_master', 'banners_e_categorias_master', 'configuracoes_admin', 'gestao_pontos'],
       empresa: ['dashboard_parceiro', 'gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja', 'clientes_fidelizados_loja'],
-      cliente: ['meus_pontos', 'parceiros_tem_de_tudo', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente'],
+      cliente: ['meus_pontos', 'parceiros', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente'],
     };
 
     if (page === 'meu_perfil' || page === 'validar_resgate') {
@@ -1081,8 +1081,8 @@
       cliente: {
         dashboard: '/meus_pontos.html',
         home: '/meus_pontos.html',
-        storefront: '/parceiros_tem_de_tudo.html',
-        store: '/parceiros_tem_de_tudo.html',
+        storefront: '/parceiros.html',
+        store: '/parceiros.html',
         stars: '/recompensas.html',
         redeem: '/recompensas.html',
         local_offer: '/recompensas.html',
@@ -1112,7 +1112,7 @@
     if (text.includes('usuario')) return scope === 'admin' ? '/gest_o_de_usu_rios_master.html' : '/meu_perfil.html';
     if (text.includes('cliente')) return scope === 'admin' ? '/gest_o_de_clientes_master.html' : '/clientes_fidelizados_loja.html';
     if (text.includes('estabelecimento') || text.includes('parceiro')) {
-      return scope === 'admin' ? '/gest_o_de_estabelecimentos.html' : (scope === 'empresa' ? '/clientes_fidelizados_loja.html' : '/parceiros_tem_de_tudo.html');
+      return scope === 'admin' ? '/gest_o_de_estabelecimentos.html' : (scope === 'empresa' ? '/clientes_fidelizados_loja.html' : '/parceiros.html');
     }
     if (text.includes('relatorio') || text.includes('metrica')) return scope === 'admin' ? '/relat_rios_gerais_master.html' : '/minhas_campanhas_loja.html';
     if (text.includes('ticket')) return scope === 'admin' ? '/tickets_admin_master.html' : null;
@@ -1253,6 +1253,69 @@
     push.mountCards();
   }
 
+  // Aviso "adicionar a tela de inicio": no maximo 3 vezes, com 15 dias de intervalo.
+  const ATALHO_KEY = 'tdt-atalho';
+  const ATALHO_INTERVALO_MS = 15 * 24 * 60 * 60 * 1000;
+  const ATALHO_MAX_VEZES = 3;
+  const ATALHO_ESPERA_MS = 4000;
+  const ATALHO_PAGINAS = ['meus_pontos', 'dashboard_parceiro'];
+
+  const atalho = {
+    ler() {
+      try { return JSON.parse(localStorage.getItem(ATALHO_KEY)) || {}; } catch (_) { return {}; }
+    },
+    gravar(dados) {
+      try {
+        localStorage.setItem(ATALHO_KEY, JSON.stringify({ ...this.ler(), ...dados }));
+        return true;
+      } catch (_) { return false; }
+    },
+    concluido() {
+      return this.ler().feito === true;
+    },
+    concluir() {
+      this.gravar({ feito: true });
+      document.getElementById('tdtInstallBar')?.remove();
+      document.getElementById('tdtAtalho')?.remove();
+    },
+    podeMostrar() {
+      const { feito, vezes = 0, ultima = 0 } = this.ler();
+      return !feito && vezes < ATALHO_MAX_VEZES && Date.now() - ultima >= ATALHO_INTERVALO_MS;
+    },
+  };
+
+  function abrirPainelAtalho(instalar) {
+    const outraJanela = document.querySelector('.tdt-modal-overlay:not(.hidden), .tdt-install-sheet-overlay.is-open');
+    if (outraJanela || !atalho.podeMostrar()) return;
+    // Sem onde guardar a resposta, o painel voltaria a cada visita.
+    if (!atalho.gravar({ vezes: (atalho.ler().vezes || 0) + 1, ultima: Date.now() })) return;
+
+    const painel = document.createElement('div');
+    painel.id = 'tdtAtalho';
+    painel.className = 'tdt-modal-overlay tdt-atalho';
+    painel.innerHTML = `
+      <div class="tdt-modal-dialog tdt-atalho__folha" role="dialog" aria-modal="true" aria-labelledby="tdtAtalhoTitulo">
+        <div class="tdt-install-sheet__head">
+          <img src="/img/icon-192.png" alt="" class="tdt-install-sheet__icon" />
+          <div>
+            <p class="tdt-install-sheet__title" id="tdtAtalhoTitulo">Coloque o Winvo na sua tela de início</p>
+            <p class="tdt-install-sheet__sub">Abre direto pelo ícone, como um aplicativo.</p>
+          </div>
+        </div>
+        <button type="button" class="tdt-atalho__botao tdt-atalho__botao--principal" data-atalho="adicionar">Adicionar</button>
+        <button type="button" class="tdt-atalho__botao" data-atalho="depois">Agora não</button>
+        <button type="button" class="tdt-atalho__botao tdt-atalho__botao--texto" data-atalho="feito">Já adicionei</button>
+      </div>`;
+    painel.addEventListener('click', (event) => {
+      const acao = event.target.closest('[data-atalho]')?.dataset.atalho || (event.target === painel ? 'depois' : '');
+      if (!acao) return;
+      painel.remove();
+      if (acao === 'adicionar') instalar();
+      if (acao === 'feito') atalho.concluir();
+    });
+    document.body.appendChild(painel);
+  }
+
   // ---- Instalar app (PWA): botao nativo no Android + guia no iPhone ----
   function mountInstallPrompt() {
     try {
@@ -1260,6 +1323,9 @@
         || window.navigator.standalone === true;
 
       let deferredPrompt = null;
+
+      // O Android so oferece a instalacao nativa com o service worker registrado.
+      navigator.serviceWorker?.register('/sw-push.js').catch(() => null);
 
       // Android/Chrome/Edge: captura a porta oficial de instalacao SEM mostrar
       // nada na tela (nada de botao flutuante que fica piscando). O usuario
@@ -1271,6 +1337,7 @@
 
       window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
+        atalho.concluir();
         try { ui.message('App instalado! Abra pelo icone na tela de inicio.', 'success'); } catch (_) { /* silencioso */ }
       });
 
@@ -1306,7 +1373,7 @@
       const mockBarra = (icone, voltar) => `
                   <div class="tdt-install-step__mock tdt-install-step__mock--bar" aria-hidden="true">
                     <span class="material-symbols-outlined">${escapeHtml(voltar || 'arrow_back')}</span>
-                    <span class="tdt-install-step__url">temdetudo.app</span>
+                    <span class="tdt-install-step__url">${escapeHtml(window.location.host)}</span>
                     <span class="tdt-install-step__target"><span class="material-symbols-outlined">${icone}</span></span>
                   </div>`;
       const mockMenu = (linhaFria, linhaQuente, icone) => `
@@ -1334,7 +1401,7 @@
           `
                   <div class="tdt-install-step__mock tdt-install-step__mock--bar" aria-hidden="true">
                     <span class="material-symbols-outlined">arrow_back_ios_new</span>
-                    <span class="tdt-install-step__url">temdetudo.app</span>
+                    <span class="tdt-install-step__url">${escapeHtml(window.location.host)}</span>
                     <span class="tdt-install-step__target"><span class="material-symbols-outlined">ios_share</span></span>
                     <span class="material-symbols-outlined">content_copy</span>
                   </div>`),
@@ -1408,7 +1475,7 @@
             <div class="tdt-install-sheet__head">
               <img src="/img/icon-192.png" alt="" class="tdt-install-sheet__icon" onerror="this.style.display='none'" />
               <div>
-                <p class="tdt-install-sheet__title">Instalar o Tem de Tudo</p>
+                <p class="tdt-install-sheet__title">Instalar o Winvo</p>
                 <p class="tdt-install-sheet__sub">Fica igual a um app, com atalho na tela de início.</p>
               </div>
             </div>
@@ -1438,7 +1505,7 @@
       // Card VISIVEL e fixo no topo do dashboard de cada perfil (nao flutua,
       // nao pisca). So aparece se o app ainda NAO estiver instalado.
       const dashboards = ['meus_pontos', 'dashboard_parceiro', 'dashboard_admin_master', 'revenda_painel'];
-      if (!isStandalone && dashboards.includes(page)) {
+      if (!isStandalone && !atalho.concluido() && dashboards.includes(page)) {
         const header = document.querySelector('header');
         if (header && !document.getElementById('tdtInstallBar')) {
           const bar = document.createElement('div');
@@ -1450,9 +1517,15 @@
               <span class="tdt-install-bar__text"><b>Instalar o aplicativo</b><small>Atalho na tela de início e notificações</small></span>
               <span class="material-symbols-outlined tdt-install-bar__chevron">chevron_right</span>
             </button>`;
-          header.insertAdjacentElement('afterend', bar);
+          const conteudo = document.querySelector('.ap-main, .tdt-panelmain');
+          if (conteudo) conteudo.prepend(bar);
+          else header.insertAdjacentElement('afterend', bar);
           bar.querySelector('button')?.addEventListener('click', () => window.tdtInstallApp());
         }
+      }
+
+      if (!isStandalone && (isIOS || isAndroid) && ATALHO_PAGINAS.includes(page)) {
+        setTimeout(() => abrirPainelAtalho(() => window.tdtInstallApp()), ATALHO_ESPERA_MS);
       }
     } catch (_) {
       /* instalacao e melhoria progressiva: nunca deve quebrar a pagina */
@@ -1495,7 +1568,7 @@
   function mountPageBackButton() {
     const scope = getScopeForCurrentPage();
     const fallbackByPage = {
-      detalhe_do_parceiro: '/parceiros_tem_de_tudo.html',
+      detalhe_do_parceiro: '/parceiros.html',
       gest_o_de_ofertas_parceiro: '/dashboard_parceiro.html',
       minhas_campanhas_loja: '/dashboard_parceiro.html',
       clientes_fidelizados_loja: '/dashboard_parceiro.html',
@@ -1608,7 +1681,7 @@
           btn.disabled = true;
           ui.message('Carregando notificacoes...', 'info');
           try {
-            await notifications.load('Notificacoes');
+            await notifications.load('Notificações');
             await notifications.markAllRead().catch(() => null);
           } catch (err) {
             console.error('notifications_button_fail', err);
@@ -1658,8 +1731,8 @@
   }
 
   function normalizeBrandingVisuals() {
-    const logoHtml = '<img src="/img/logo.png" alt="Tem de Tudo" class="h-8 w-auto" onerror="this.onerror=null;this.src=\'/img/logo.png.png\';">';
-    const brandTexts = ['tem de tudo admin', 'admin master', 'radiant admin', 'tudo vibrante admin'];
+    const logoHtml = '<span class="winvo-marca h-8" role="img" aria-label="Winvo"></span>';
+    const brandTexts = ['winvo admin', 'admin master', 'radiant admin', 'tudo vibrante admin'];
     const subtitleTexts = ['plataforma de fidelidade'];
 
     document.querySelectorAll('header span, header h1, header h2, aside span, aside h1, aside h2').forEach((el) => {
@@ -1677,35 +1750,35 @@
       if (text !== 'T') return;
       const cls = el.className || '';
       if (!/(w-10|w-9|w-8)/.test(cls) || !/(h-10|h-9|h-8)/.test(cls)) return;
-      if ((el.parentElement?.querySelectorAll('img[alt=\"Tem de Tudo\"]').length || 0) > 1) {
+      if ((el.parentElement?.querySelectorAll('.winvo-marca').length || 0) > 1) {
         el.textContent = '';
         return;
       }
       if (el.dataset.brandPatched === '1') return;
       el.dataset.brandPatched = '1';
-      el.innerHTML = '<img src="/img/logo.png" alt="Tem de Tudo" class="h-6 w-auto" onerror="this.onerror=null;this.src=\'/img/logo.png.png\';">';
+      el.innerHTML = '<span class="winvo-marca h-6" role="img" aria-label="Winvo"></span>';
     });
 
     document.querySelectorAll('header span, aside span, header p, aside p').forEach((el) => {
       const text = safeText(el.textContent).toLowerCase();
       if (!subtitleTexts.includes(text)) return;
-      el.textContent = 'Tem de Tudo';
+      el.textContent = 'Winvo';
     });
 
     document.querySelectorAll('p, span, h1, h2, h3').forEach((el) => {
       const current = el.textContent || '';
-      if (!current.includes('Tem de Tudo Admin')) return;
-      el.textContent = current.replace(/Tem de Tudo Admin/g, 'Tem de Tudo');
+      if (!current.includes('Winvo Admin')) return;
+      el.textContent = current.replace(/Winvo Admin/g, 'Winvo');
     });
 
     document.querySelectorAll('header, aside').forEach((container) => {
       container.querySelectorAll('.brand-row').forEach((row) => {
-        const logos = Array.from(row.querySelectorAll('img[alt="Tem de Tudo"]'));
+        const logos = Array.from(row.querySelectorAll('.winvo-marca'));
         if (logos.length <= 1) return;
         logos.slice(1).forEach((img) => img.remove());
       });
 
-      const logoWrappers = Array.from(container.querySelectorAll('img[alt="Tem de Tudo"]')).map((img) => img.closest('div') || img.parentElement);
+      const logoWrappers = Array.from(container.querySelectorAll('.winvo-marca')).map((img) => img.closest('div') || img.parentElement);
       const seen = new Set();
       logoWrappers.forEach((wrapper) => {
         if (!wrapper) return;
@@ -1823,7 +1896,14 @@
       || Array.from(header.querySelectorAll('.material-symbols-outlined'))
         .some((s) => (s.getAttribute('data-icon') || s.textContent || '').trim().toLowerCase() === 'logout');
     if (hasLogout) return;
-    const right = header.children.length > 1 ? header.lastElementChild : header;
+    let right = header.lastElementChild || header;
+    if (header.children.length === 1 && right.children.length > 1) {
+      const linha = right;
+      right = document.createElement('div');
+      right.className = 'flex flex-wrap items-center justify-end gap-2';
+      right.appendChild(linha.lastElementChild);
+      linha.appendChild(right);
+    }
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.setAttribute('data-admin-logout', '1');
@@ -1858,7 +1938,7 @@
           <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-500">Você recebe campanhas somente das empresas vinculadas à sua conta. Escaneie o QR da empresa para se vincular e resgatar os benefícios direto na página dela.</p>
         </div>
         <div class="grid gap-2 sm:grid-cols-2">
-          <a href="/parceiros_tem_de_tudo.html" class="app-secondary-button justify-center">Explorar empresas</a>
+          <a href="/parceiros.html" class="app-secondary-button justify-center">Explorar empresas</a>
           <a href="/validar_resgate.html?modo=vinculo-empresa" class="app-primary-button justify-center">Ler QR da empresa</a>
         </div>
       </div>
@@ -1930,7 +2010,7 @@
     `;
   }
 
-  const NAV_EXCLUDED_PAGES = ['revenda_painel', 'entrar', 'criar_conta', 'escolher-tipo', 'forgot_password', 'redirect_bridge', 'home_tem_de_tudo', 'bonus_resgatado'];
+  const NAV_EXCLUDED_PAGES = ['revenda_painel', 'entrar', 'criar_conta', 'escolher-tipo', 'forgot_password', 'redirect_bridge', 'home', 'bonus_resgatado'];
 
   function buildNavConfigs(pageKey) {
     return {
@@ -1940,42 +2020,42 @@
           { label: 'Dashboard', icon: 'home', href: '/dashboard_admin_master.html', active: ['dashboard_admin_master'] },
           { label: 'Empresas', icon: 'storefront', href: '/gest_o_de_estabelecimentos.html', active: ['gest_o_de_estabelecimentos'] },
           { label: 'Clientes', icon: 'groups', href: '/gest_o_de_clientes_master.html', active: ['gest_o_de_clientes_master', 'gest_o_de_usu_rios_master'] },
-          { label: 'Relatorios', icon: 'analytics', href: '/relat_rios_gerais_master.html', active: ['relat_rios_gerais_master'] },
+          { label: 'Relatórios', icon: 'analytics', href: '/relat_rios_gerais_master.html', active: ['relat_rios_gerais_master'] },
         ],
         more: [
           { label: 'Conteudo', icon: 'collections', href: '/banners_e_categorias_master.html' },
-          { label: 'Usuarios', icon: 'group', href: '/gest_o_de_usu_rios_master.html' },
-          { label: 'Configuracoes', icon: 'settings', href: '/configuracoes_admin.html' },
+          { label: 'Usuários', icon: 'group', href: '/gest_o_de_usu_rios_master.html' },
+          { label: 'Configurações', icon: 'settings', href: '/configuracoes_admin.html' },
           { label: 'Suporte', icon: 'support_agent', href: '/tickets_admin_master.html' },
         ],
       },
       empresa: {
         title: 'Painel da empresa',
         items: [
-          { label: 'Inicio', icon: 'home', href: '/dashboard_parceiro.html', active: ['dashboard_parceiro'] },
+          { label: 'Início', icon: 'home', href: '/dashboard_parceiro.html', active: ['dashboard_parceiro'] },
           { label: 'Clientes', icon: 'groups', href: '/clientes_fidelizados_loja.html', active: ['clientes_fidelizados_loja'] },
           { label: 'Ofertas', icon: 'campaign', href: '/gest_o_de_ofertas_parceiro.html', active: ['gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja'] },
           { label: 'Meu QR', icon: 'qr_code_2', href: '/validar_resgate.html?modo=beneficios', active: pageKey === 'empresa:validar_resgate' ? ['validar_resgate'] : [] , accent: true },
         ],
         more: [
-          { label: 'Operacao', icon: 'insights', href: '/minhas_campanhas_loja.html' },
+          { label: 'Operação', icon: 'insights', href: '/minhas_campanhas_loja.html' },
           { label: 'Push', icon: 'send', href: '/gest_o_de_ofertas_parceiro.html#empresaOffersPushSummary' },
           { label: 'Perfil', icon: 'person', href: '/meu_perfil.html' },
-          { label: 'Aniversario', icon: 'cake', href: '/gest_o_de_ofertas_parceiro.html#birthdayBonusSection' },
+          { label: 'Aniversário', icon: 'cake', href: '/gest_o_de_ofertas_parceiro.html#birthdayBonusSection' },
         ],
       },
       cliente: {
-        title: 'Tem de Tudo',
+        title: 'Winvo',
         items: [
-          { label: 'Inicio', icon: 'home', href: '/meus_pontos.html', active: ['meus_pontos'] },
-          { label: 'Buscar', icon: 'storefront', href: '/parceiros_tem_de_tudo.html', active: ['parceiros_tem_de_tudo', 'detalhe_do_parceiro'] },
+          { label: 'Início', icon: 'home', href: '/meus_pontos.html', active: ['meus_pontos'] },
+          { label: 'Buscar', icon: 'storefront', href: '/parceiros.html', active: ['parceiros', 'detalhe_do_parceiro'] },
           { label: 'QR', icon: 'qr_code_scanner', href: '/validar_resgate.html?modo=vinculo-empresa', active: pageKey === 'cliente:validar_resgate' ? ['validar_resgate'] : [], accent: true },
           { label: 'Novidades', icon: 'notifications', href: '/recompensas.html', active: ['recompensas'] },
         ],
         more: [
-          { label: 'Historico', icon: 'history', href: '/hist_rico_de_uso.html' },
+          { label: 'Histórico', icon: 'history', href: '/hist_rico_de_uso.html' },
           { label: 'Perfil', icon: 'person', href: '/meu_perfil.html' },
-          { label: 'Notificacoes', icon: 'campaign', href: '/recompensas.html' },
+          { label: 'Notificações', icon: 'campaign', href: '/recompensas.html' },
         ],
       },
     };
@@ -2117,7 +2197,7 @@
     let configCache = null;
     let promptModal = null;
     let promptState = null;
-    const promptPages = new Set(['meus_pontos', 'meu_perfil', 'detalhe_do_parceiro', 'parceiros_tem_de_tudo']);
+    const promptPages = new Set(['meus_pontos', 'meu_perfil', 'detalhe_do_parceiro', 'parceiros']);
 
     function urlBase64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -2225,8 +2305,8 @@
           key: config.loadFailed ? 'unavailable' : 'config_missing',
           tone: 'warning',
           badge: 'Pendente',
-          status: config.message || 'Configuração de push pendente no servidor.',
-          helper: 'O servidor precisa expor VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY e VAPID_SUBJECT para habilitar o envio real.',
+          status: 'Os avisos ainda não estão disponíveis.',
+          helper: 'Assim que forem liberados, você poderá ativar por aqui.',
         };
       }
 
@@ -2302,7 +2382,7 @@
       wrapper.setAttribute('data-push-prompt-modal', 'true');
       wrapper.innerHTML = `
         <div class="w-full max-w-xl overflow-hidden rounded-[30px] bg-white shadow-[0_30px_90px_rgba(11,31,58,0.28)] ring-1 ring-black/5">
-          <div class="bg-[#111B3F] px-6 py-6 text-white">
+          <div class="tdt-destaque px-6 py-6">
             <div class="flex items-start justify-between gap-4">
               <div class="space-y-2">
                 <span class="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em]" data-push-prompt-kicker>Bem-vindo</span>
@@ -2968,7 +3048,7 @@
       await api.request('/notifications/read', { method: 'POST' });
     }
 
-    function renderList(items, title = 'Notificacoes') {
+    function renderList(items, title = 'Notificações') {
       if (!items.length) {
         ui.setPageState('empty', 'Sem notificações.');
         return;
@@ -2988,7 +3068,7 @@
       render.section(title, inner);
     }
 
-    async function load(title = 'Notificacoes') {
+    async function load(title = 'Notificações') {
       const items = await fetchAll();
       renderList(items, title);
     }
@@ -3192,8 +3272,8 @@
           ev.preventDefault();
           const term = (homeSearchInput?.value || '').trim();
           window.location.href = term
-            ? `/parceiros_tem_de_tudo.html?busca=${encodeURIComponent(term)}`
-            : '/parceiros_tem_de_tudo.html';
+            ? `/parceiros.html?busca=${encodeURIComponent(term)}`
+            : '/parceiros.html';
         });
 
         return;
@@ -3238,12 +3318,12 @@
       if (progressBar) progressBar.style.width = `${perc}%`;
 
       const progressMsg = document.getElementById('hero-progress-msg');
-      if (progressMsg) progressMsg.textContent = `Faltam ${Math.max(meta - saldo, 0)} pontos para o próximo nivel.`;
+      if (progressMsg) progressMsg.textContent = `Faltam ${Math.max(meta - saldo, 0)} pontos para o próximo nível.`;
 
       const ganhosInfo = document.querySelector('button.w-full.mb-10 p.text-on-surface-variant');
       if (ganhosInfo) ganhosInfo.textContent = `Ganhos: ${totalGanho.toLocaleString('pt-BR')} | Resgates: ${totalGasto.toLocaleString('pt-BR')}`;
       document.querySelector('button.w-full.mb-10')?.addEventListener('click', () => {
-        window.location.href = '/parceiros_tem_de_tudo.html';
+        window.location.href = '/parceiros.html';
       });
 
       const kpiIn = document.getElementById('hero-kpi-in');
@@ -3313,7 +3393,7 @@
               <span class="text-on-surface-variant">${pct}%</span>
             </div>
             <div class="h-2 bg-surface-container rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-primary to-tertiary rounded-full" style="width:${pct}%"></div>
+              <div class="h-full tdt-fill-ponto rounded-full" style="width:${pct}%"></div>
             </div>
           </div>`;
         }).join('');
@@ -3375,7 +3455,7 @@
           const sec = document.createElement('section');
           sec.id = 'descontoSection';
           sec.className = 'max-w-6xl mx-auto px-4 pt-4';
-          const nivelCores = { bronze: 'text-amber-700 bg-amber-50', prata: 'text-slate-500 bg-slate-50', ouro: 'text-yellow-600 bg-yellow-50', platina: 'text-indigo-600 bg-indigo-50' };
+          const nivelCores = { bronze: 'text-amber-700 bg-amber-50', prata: 'text-slate-500 bg-slate-50', ouro: 'text-yellow-600 bg-yellow-50', platina: 'text-slate-600 bg-slate-50' };
           const cor = nivelCores[nivel] || nivelCores.bronze;
           sec.innerHTML = `
             <div class="rounded-2xl border border-surface-variant/30 bg-white/80 shadow-sm p-4 flex flex-wrap gap-4 items-center justify-between">
@@ -3419,7 +3499,7 @@
               </div>
               <p class="text-xs text-on-surface-variant">${escapeHtml(d.descricao || '')}</p>
               <div class="h-1.5 bg-surface-container rounded-full overflow-hidden mt-1">
-                <div class="h-full bg-gradient-to-r from-primary to-tertiary rounded-full" style="width:${pct}%"></div>
+                <div class="h-full tdt-fill-ponto rounded-full" style="width:${pct}%"></div>
               </div>
               <div class="flex justify-between text-[10px] text-on-surface-variant">
                 <span>${escapeHtml(d.progresso_atual || 0)} / ${escapeHtml(d.meta || 1)}</span>
@@ -4213,7 +4293,7 @@
             const card = document.createElement('article');
             card.className = 'tdt-benefit';
             card.innerHTML = `
-              <img class="tdt-benefit__img" style="height:140px" src="${safeUrl(promo.imagem_url || promo.imagem, IMAGE_FALLBACKS.promo)}" alt="" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
+              <img class="tdt-benefit__img" src="${safeUrl(promo.imagem_url || promo.imagem, IMAGE_FALLBACKS.promo)}" alt="" onerror="this.onerror=null;this.src='${IMAGE_FALLBACKS.promo}'" />
               <div class="tdt-benefit__body">
                 <div class="tdt-benefit__head">
                   <h3 class="tdt-benefit__title">${safeHtml(promo.titulo, 'Promoção')}</h3>
@@ -4614,7 +4694,7 @@
         document.getElementById('partnerActionShare')?.addEventListener('click', async () => {
           const shareData = {
             title: safeText(companyInfo.nome, 'Empresa'),
-            text: `Confira ${safeText(companyInfo.nome, 'esta empresa')} no Tem de Tudo`,
+            text: `Confira ${safeText(companyInfo.nome, 'esta empresa')} no Winvo`,
             url: window.location.href,
           };
           try {
@@ -4977,7 +5057,7 @@
       if (promos.length) {
         const promosWrap = document.createElement('section');
         promosWrap.className = 'max-w-6xl mx-auto px-4 pt-4';
-        promosWrap.innerHTML = `<h3 class="text-lg font-semibold text-on-surface mb-3">Promoções instantaneas</h3>
+        promosWrap.innerHTML = `<h3 class="text-lg font-semibold text-on-surface mb-3">Promoções instantâneas</h3>
           <div id="promosGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>`;
         host.appendChild(promosWrap);
 
@@ -4986,7 +5066,7 @@
           const meta = promotionStatusMeta(p.viewer_status || p.status);
           const empresaUrl = p?.empresa?.public_page_url || (p?.empresa?.id ? `/detalhe_do_parceiro.html?id=${p.empresa.id}` : '#');
           const ctaLabel = p.viewer_status === 'available'
-            ? 'Resgatar'
+            ? 'Ver como usar'
             : (p.viewer_status === 'redeemed' ? 'Já utilizada' : 'Ver empresa');
           const card = document.createElement('div');
           card.className = 'rounded-2xl bg-white/80 border border-surface-variant/30 shadow-sm p-4 flex flex-col gap-2';
@@ -5014,7 +5094,7 @@
         grid.addEventListener('click', async (e) => {
           const btn = e.target.closest('.btn-promo-info');
           if (!btn || btn.disabled) return;
-          const targetUrl = btn.dataset.promoUrl || '/parceiros_tem_de_tudo.html';
+          const targetUrl = btn.dataset.promoUrl || '/parceiros.html';
           // O resgate acontece na página da empresa (cliente escaneou e resgata lá).
           window.location.href = targetUrl;
         });
@@ -5223,20 +5303,20 @@
 
       const pontos = dados.pontos_total ?? user?.pontos ?? 0;
       const pend = dados.pontos_pendentes ?? 0;
-      const nextTarget = Math.max(1000, pontos + 2000);
-      const perc = Math.min(100, Math.round((pontos / nextTarget) * 100));
+      const nextTarget = Number(dados.nivel?.proximo) || null;
+      const perc = nextTarget ? Math.min(100, Math.round((pontos / nextTarget) * 100)) : 100;
 
       const remapPerfilNav = (perfilAtual) => {
         const map = perfilAtual === 'admin'
           ? {
               '/meus_pontos.html': '/relat_rios_gerais_master.html',
-              '/parceiros_tem_de_tudo.html': '/gest_o_de_estabelecimentos.html',
+              '/parceiros.html': '/gest_o_de_estabelecimentos.html',
               '/recompensas.html': '/relat_rios_gerais_master.html',
             }
           : perfilAtual === 'empresa'
             ? {
                 '/meus_pontos.html': '/dashboard_parceiro.html',
-                '/parceiros_tem_de_tudo.html': '/clientes_fidelizados_loja.html',
+                '/parceiros.html': '/clientes_fidelizados_loja.html',
                 '/recompensas.html': '/gest_o_de_ofertas_parceiro.html',
               }
             : {};
@@ -5323,7 +5403,7 @@
       if (heroStatus) heroStatus.textContent = user?.status || 'Ativo';
       if (heroPoints) heroPoints.textContent = pontos;
       if (heroMetricLabel) heroMetricLabel.textContent = 'pontos';
-      if (heroProgressText) heroProgressText.textContent = `Faltam ${nextTarget - pontos} para o próximo nivel`;
+      if (heroProgressText) heroProgressText.textContent = nextTarget && nextTarget > pontos ? `Faltam ${(nextTarget - pontos).toLocaleString('pt-BR')} pontos para o próximo nível` : 'Você está no nível máximo.';
       if (heroProgressBar) heroProgressBar.style.width = `${perc}%`;
 
       if (perfil === 'empresa') {
@@ -5591,9 +5671,9 @@
 
             document.getElementById('shareRefLink')?.addEventListener('click', () => {
               const link = rd.link_indicacao || (window.location.origin + '/criar_conta.html?ref=' + rd.referral_code);
-              const text = `Entrou no Tem de Tudo? Use meu código ${rd.referral_code} e ganhe pontos extras na primeira compra! ${link}`;
+              const text = `Entrou no Winvo? Use meu código ${rd.referral_code} e ganhe pontos extras na primeira compra! ${link}`;
               if (navigator.share) {
-                navigator.share({ title: 'Tem de Tudo – Indicação', text, url: link }).catch(() => {});
+                navigator.share({ title: 'Winvo – Indicação', text, url: link }).catch(() => {});
               } else {
                 navigator.clipboard.writeText(text).then(() => ui.message('Link copiado para a área de transferência!', 'success'));
               }
@@ -5765,7 +5845,7 @@
           ui.message(data?.message || 'Empresa vinculada com sucesso.', 'success');
           const empresaId = data?.data?.empresa?.id || '';
           const publicUrl = data?.data?.public_page_url
-            || (empresaId ? `/detalhe_do_parceiro.html?id=${encodeURIComponent(empresaId)}` : '/parceiros_tem_de_tudo.html');
+            || (empresaId ? `/detalhe_do_parceiro.html?id=${encodeURIComponent(empresaId)}` : '/parceiros.html');
           const target = publicUrl.includes('?') ? `${publicUrl}&linked=1` : `${publicUrl}?linked=1`;
           setTimeout(() => {
             window.location.href = target;
@@ -5924,7 +6004,7 @@
         if (!main) return;
 
         const info = payload?.info || {};
-        const publicUrl = safeText(payload?.publicUrl, '/parceiros_tem_de_tudo.html');
+        const publicUrl = safeText(payload?.publicUrl, '/parceiros.html');
         const anchor = document.getElementById('empresaPushCampaignsSummary')
           || kpiVolume?.closest('section')
           || campanhasBox?.closest('section')
@@ -5944,7 +6024,7 @@
               <h2 class="mt-2 font-headline text-xl font-extrabold text-on-surface">Dados públicos da vitrine</h2>
               <p class="mt-2 text-sm leading-6 text-on-surface-variant">${safeHtml(info?.descricao, 'Atualize o perfil da empresa para mostrar descrição, contatos e proposta comercial da vitrine.')}</p>
             </div>
-            <div class="grid gap-2 sm:grid-cols-2">
+            <div class="grid w-full grid-cols-2 gap-2 sm:w-auto">
               <a class="empresa-shortcut-card" href="/gest_o_de_ofertas_parceiro.html">
                 <span class="material-symbols-outlined">edit_square</span>
                 <span>Editar vitrine</span>
@@ -6068,7 +6148,7 @@
       });
       renderCompanyStorefrontBlock({
         info: storefrontInfo,
-        publicUrl: qrPayload?.public_page_url || '/parceiros_tem_de_tudo.html',
+        publicUrl: qrPayload?.public_page_url || '/parceiros.html',
       });
 
       if (heroName) heroName.textContent = safeText(storefrontInfo?.nome, safeText(currentUser?.name, 'Sua empresa'));
@@ -6077,7 +6157,7 @@
       }
       if (heroMeta) {
         heroMeta.textContent = safeText(currentUser?.name)
-          ? `Responsavel: ${safeText(currentUser.name)}`
+          ? `Responsável: ${safeText(currentUser.name)}`
           : 'Fluxo operacional completo para a equipe da loja';
       }
       if (heroLogo) {
@@ -7218,7 +7298,7 @@
               <div class="mt-3 flex flex-wrap gap-2">
                 <button data-action="edit" class="rounded-lg bg-surface-container px-3 py-2 text-xs font-semibold text-on-surface">Editar</button>
                 <button data-action="toggle" class="rounded-lg ${bonus.ativo ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white'} px-3 py-2 text-xs font-semibold">${bonus.ativo ? 'Desativar' : 'Ativar'}</button>
-                <button data-action="send" class="rounded-lg ${canSend ? 'bg-[#111B3F] text-white' : 'bg-surface-container text-on-surface-variant'} px-3 py-2 text-xs font-semibold" ${canSend ? '' : 'disabled'}>Enviar push</button>
+                <button data-action="send" class="rounded-lg ${canSend ? 'bg-[#4c1d95] text-white' : 'bg-surface-container text-on-surface-variant'} px-3 py-2 text-xs font-semibold" ${canSend ? '' : 'disabled'}>Enviar push</button>
               </div>`;
             card.querySelector('[data-action="edit"]')?.addEventListener('click', () => fillBirthdayForm(bonus));
             card.querySelector('[data-action="toggle"]')?.addEventListener('click', async () => {
@@ -7873,7 +7953,7 @@
       if (ids('adminTicketsPendentes')) ids('adminTicketsPendentes').textContent = `${Number(totalTicketsPendentes || 0).toLocaleString('pt-BR')} ticket(s) pendente(s)`;
       if (ids('adminTicketsUrgentes')) ids('adminTicketsUrgentes').textContent = totalTicketsUrgentes > 0
         ? `${Number(totalTicketsUrgentes).toLocaleString('pt-BR')} ticket(s) urgente(s)`
-        : 'Sem urgencias no momento';
+        : 'Sem urgências no momento';
 
       const atividadesApi = toArray(recent.data?.data || recent.data);
       const atividades = atividadesApi;
@@ -8029,7 +8109,7 @@
         if (!dashboardSearchUi.hint) return;
         dashboardSearchUi.hint.textContent = message;
         dashboardSearchUi.hint.style.color = (
-          tone === 'success' ? '#4c1d95'
+          tone === 'success' ? 'var(--accent)'
             : tone === 'warning' ? '#d97706'
               : '#5b5b62'
         );
@@ -8059,10 +8139,10 @@
         const routeMatches = [
           { patterns: ['cliente', 'push', 'assinatura', 'subscription'], href: '/gest_o_de_clientes_master.html', label: 'Clientes' },
           { patterns: ['empresa', 'parceiro', 'estabelecimento', 'aprovacao'], href: '/gest_o_de_estabelecimentos.html', label: 'Estabelecimentos' },
-          { patterns: ['relatorio', 'relatorio', 'metrica', 'volume'], href: '/relat_rios_gerais_master.html', label: 'Relatorios' },
+          { patterns: ['relatorio', 'relatorio', 'metrica', 'volume'], href: '/relat_rios_gerais_master.html', label: 'Relatórios' },
           { patterns: ['conteudo', 'banner', 'categoria'], href: '/banners_e_categorias_master.html', label: 'Conteudo' },
-          { patterns: ['usuario', 'acesso', 'perfil'], href: '/gest_o_de_usu_rios_master.html', label: 'Usuarios' },
-          { patterns: ['config', 'ajuste', 'parametro'], href: '/configuracoes_admin.html', label: 'Configuracoes' },
+          { patterns: ['usuario', 'acesso', 'perfil'], href: '/gest_o_de_usu_rios_master.html', label: 'Usuários' },
+          { patterns: ['config', 'ajuste', 'parametro'], href: '/configuracoes_admin.html', label: 'Configurações' },
           { patterns: ['ticket', 'suporte'], href: '/tickets_admin_master.html', label: 'Suporte' },
         ];
 
@@ -8324,7 +8404,7 @@
             ? 'bg-rose-100 text-rose-700'
             : prioridade === 'baixa'
               ? 'bg-slate-100 text-slate-600'
-              : 'bg-indigo-100 text-indigo-700';
+              : 'bg-slate-100 text-slate-700';
 
           const row = document.createElement('div');
           row.className = 'p-4 rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center md:justify-between gap-3';
@@ -8468,7 +8548,7 @@
 
       const accountBadge = (tipo) => {
         const t = safeText(tipo, 'oficial').toLowerCase();
-        if (t === 'demo') return '<span class="px-2 py-1 rounded-full text-[10px] uppercase font-black bg-violet-100 text-violet-700">Demo</span>';
+        if (t === 'demo') return '<span class="px-2 py-1 rounded-full text-[10px] uppercase font-black bg-slate-100 text-slate-700">Demo</span>';
         if (t === 'teste') return '<span class="px-2 py-1 rounded-full text-[10px] uppercase font-black bg-sky-100 text-sky-700">Teste</span>';
         return '<span class="px-2 py-1 rounded-full text-[10px] uppercase font-black bg-emerald-600 text-white">Oficial</span>';
       };
@@ -8992,13 +9072,15 @@
         const bloqueados = listaAlvo.filter(suspenso).length;
         metric('adminUsersTotal', Number(total || 0).toLocaleString('pt-BR'));
         metric('adminUsersAtivosPct', total ? `${Math.round((ativos / total) * 100)}% ativos` : '0% ativos');
+        const admins = listaAlvo.filter((u) => auth.normalizePerfil(u.perfil || u.role || u.tipo) === 'admin').length;
+        metric('adminUsersAdmins', Number(admins || 0).toLocaleString('pt-BR'));
         metric('adminUsersSubs', Number(subs || 0).toLocaleString('pt-BR'));
         metric('adminUsersBloqueados', Number(bloqueados || 0).toLocaleString('pt-BR'));
         metric('adminUsersCrescimento', total ? `${total} registrados` : 'Sem registros');
         metric('adminUsersNovos', '');
         metric('adminUsersReviso', bloqueados ? `${bloqueados} em revisão` : 'OK');
         const resumoText = resumo?.querySelector('p');
-        if (resumoText) resumoText.textContent = total ? `Listando ${total} administradores` : 'Nenhum administrador encontrado';
+        if (resumoText) resumoText.textContent = total ? `Listando ${total} usuário(s)` : 'Nenhum usuário encontrado';
       };
 
       const renderLista = (listaAlvo) => {
@@ -9528,10 +9610,10 @@
             { label: 'Clientes', value: Number(totalClientes || 0).toLocaleString('pt-BR') },
             { label: 'Empresas', value: Number(totalEmpresas || 0).toLocaleString('pt-BR') },
             { label: 'Vínculos cliente x empresa', value: Number(totalVínculos || 0).toLocaleString('pt-BR') },
-            { label: 'Promocoes', value: Number(totalPromocoes || 0).toLocaleString('pt-BR') },
+            { label: 'Promoções', value: Number(totalPromocoes || 0).toLocaleString('pt-BR') },
             { label: 'Resgates', value: Number(totalResgates || 0).toLocaleString('pt-BR') },
-            { label: 'Notificacoes', value: Number(totalNotificacoes || 0).toLocaleString('pt-BR') },
-            { label: 'Média geral de avaliacoes', value: mediaGeralAvaliacoes },
+            { label: 'Notificações', value: Number(totalNotificacoes || 0).toLocaleString('pt-BR') },
+            { label: 'Média geral de avaliações', value: mediaGeralAvaliacoes },
             { label: 'Volume estimado', value: `R$ ${Number(totalVolume || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
           ],
           'text-primary',
@@ -9571,6 +9653,12 @@
         'Nenhum ranking de resgates disponível.'
       );
 
+      const ROTULOS_METRICAS = {
+        checkins_hoje: 'Check-ins hoje', checkins_ontem: 'Check-ins ontem', checkins_pendentes: 'Check-ins pendentes',
+        pontos_distribuidos_mes: 'Pontos distribuídos no mês', cupons_resgatados_mes: 'Cupons resgatados no mês',
+        usuarios_ativos_mes: 'Usuários ativos no mês', pontos_emitidos_total: 'Pontos emitidos (total)',
+        pontos_resgatados_total: 'Pontos resgatados (total)', saldo_ativo: 'Saldo ativo', usuarios_com_pontos: 'Usuários com pontos',
+      };
       const relCheckinsList = document.getElementById('relCheckinsList');
       if (relCheckinsList) {
         relCheckinsList.innerHTML = '';
@@ -9582,7 +9670,7 @@
           statsEntries.forEach(([k, v]) => {
             const row = document.createElement('div');
             row.className = 'flex items-center justify-between px-4 py-2 rounded-lg bg-surface-container-low';
-            row.innerHTML = `<span class="text-sm font-semibold capitalize">${escapeHtml(k.replace(/_/g, ' '))}</span><span class="text-sm font-bold text-tertiary">${Number(v || 0).toLocaleString('pt-BR')}</span>`;
+            row.innerHTML = `<span class="text-sm font-semibold">${escapeHtml(ROTULOS_METRICAS[k] || k.replace(/_/g, ' '))}</span><span class="text-sm font-bold text-tertiary">${Number(v || 0).toLocaleString('pt-BR')}</span>`;
             relCheckinsList.appendChild(row);
           });
         }
@@ -9682,7 +9770,7 @@
       const cfg = data.data;
       const bind = (id) => document.getElementById(id);
 
-      if (bind('cfgPlatformName')) bind('cfgPlatformName').value = cfg.platform_name || 'Tem de Tudo';
+      if (bind('cfgPlatformName')) bind('cfgPlatformName').value = cfg.platform_name || 'Winvo';
       if (bind('cfgSupportEmail')) bind('cfgSupportEmail').value = cfg.support_email || '';
       if (bind('cfgSupportWhatsapp')) bind('cfgSupportWhatsapp').value = cfg.support_whatsapp || '';
       if (bind('cfgPointsBase')) bind('cfgPointsBase').value = Number(cfg.points_base_per_real ?? 1);
@@ -9696,7 +9784,7 @@
 
       bind('cfgSaveBtn')?.addEventListener('click', async () => {
         const payload = {
-          platform_name: bind('cfgPlatformName')?.value || 'Tem de Tudo',
+          platform_name: bind('cfgPlatformName')?.value || 'Winvo',
           support_email: bind('cfgSupportEmail')?.value || '',
           support_whatsapp: bind('cfgSupportWhatsapp')?.value || '',
           points_base_per_real: Number(bind('cfgPointsBase')?.value || 1),
@@ -10099,7 +10187,7 @@
         setText('receiptDescription', safeText(payload.message, 'Este bônus ainda não consta como resgatado.'));
       }
     },
-    home_tem_de_tudo: async () => {
+    home: async () => {
       const cards = document.querySelectorAll('main section.space-y-4 .grid > div');
       if (!cards.length) return;
       const { data } = await api.request('/empresas', {}, { requireAuth: false });
@@ -10203,7 +10291,7 @@
     // Cliente
     meus_pontos: cliente.dashboard,
     revenda_painel: revenda.painel,
-    parceiros_tem_de_tudo: cliente.parceiros,
+    parceiros: cliente.parceiros,
     detalhe_do_parceiro: cliente.detalheParceiro,
     recompensas: cliente.recompensas,
     hist_rico_de_uso: cliente.historico,
@@ -10260,7 +10348,7 @@
         if (nascimentoInput) nascimentoInput.required = !isEmpresa;
         referralField?.classList.toggle('hidden', isEmpresa);
         empresaRestricao?.classList.toggle('hidden', !isEmpresa || isAdminCompanyFlow);
-        if (nomeLabel) nomeLabel.textContent = isEmpresa ? 'Responsavel' : 'Nome';
+        if (nomeLabel) nomeLabel.textContent = isEmpresa ? 'Responsável' : 'Nome';
         if (nomeInput) nomeInput.placeholder = isEmpresa ? 'Nome do responsavel' : 'Seu nome completo';
         if (isEmpresa) await loadCategorias();
       };
@@ -10466,7 +10554,7 @@
                   </label>
                   <label class="block">
                     <span class="text-xs font-bold uppercase tracking-[0.16em] text-on-surface-variant">Link</span>
-                    <input data-banner-field="link" class="mt-2 w-full rounded-2xl border border-outline-variant/20 bg-white px-4 py-3 text-sm focus:ring-2 focus:ring-primary" value="${escapeHtml(item?.link || '')}" placeholder="/parceiros_tem_de_tudo.html" />
+                    <input data-banner-field="link" class="mt-2 w-full rounded-2xl border border-outline-variant/20 bg-white px-4 py-3 text-sm focus:ring-2 focus:ring-primary" value="${escapeHtml(item?.link || '')}" placeholder="/parceiros.html" />
                   </label>
                   <label class="block">
                     <span class="text-xs font-bold uppercase tracking-[0.16em] text-on-surface-variant">Imagem</span>

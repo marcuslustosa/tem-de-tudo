@@ -17,9 +17,9 @@ class BannersSeeder extends Seeder
 
         $banners = [
             [
-                'title' => 'Bem-vindo ao Tem de Tudo!',
+                'title' => 'Bem-vindo ao Winvo!',
                 'image_url' => 'https://picsum.photos/seed/banner1/1200/400',
-                'link' => '/parceiros_tem_de_tudo.html',
+                'link' => '/parceiros.html',
                 'active' => true,
                 'position' => 1,
                 'starts_at' => Carbon::now()->subDays(7),
@@ -47,7 +47,7 @@ class BannersSeeder extends Seeder
             [
                 'title' => 'Promoção Especial - Dobro de Pontos!',
                 'image_url' => 'https://picsum.photos/seed/banner3/1200/400',
-                'link' => '/parceiros_tem_de_tudo.html',
+                'link' => '/parceiros.html',
                 'active' => true,
                 'position' => 3,
                 'starts_at' => Carbon::now(),

@@ -26,6 +26,15 @@ if (app()->environment(['local', 'testing'])) {
     });
 }
 
+// Enderecos antigos que ainda podem estar salvos em aparelhos e banners.
+foreach (['home', 'parceiros'] as $tela) {
+    Route::get("/{$tela}_tem_de_tudo.html", function (\Illuminate\Http\Request $request) use ($tela) {
+        $filtros = $request->getQueryString();
+
+        return redirect("/{$tela}.html" . ($filtros ? "?{$filtros}" : ''));
+    });
+}
+
 // Dynamic route for all HTML pages. Keep this after specific routes.
 Route::get('/{page}', function ($page) {
     $page = str_replace('.html', '', $page);

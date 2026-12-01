@@ -2,14 +2,16 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
+  <meta name="theme-color" content="#0d0d11" />
+  <link rel="manifest" href="/manifest.json" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Empresa - Tem de Tudo</title>  <link rel="icon" type="image/png" href="/img/logo.png" />
-  <link rel="shortcut icon" href="/img/logo.png" />
+  <title>Empresa - Winvo</title>  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-  <link href="/css/tdt-utilities.css?v=20261130-ui47" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261130-ui47" rel="stylesheet" />
+  <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261201-ui65" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
   <style>
     /* O fundo vem do token do tema. Fixar #fff aqui deixava o nome da
@@ -22,9 +24,9 @@
   <!-- Capa -->
   <div class="tdt-cover">
     <img id="partner-banner" class="tdt-cover__img" src="" alt="" style="display:none" />
-    <div id="partner-banner-fallback" class="tdt-cover__img" style="background:#4c1d95"></div>
+    <div id="partner-banner-fallback" class="tdt-cover__img" style="background:var(--surface-2)"></div>
     <div class="tdt-cover__top">
-      <a class="tdt-cover__back" href="/parceiros_tem_de_tudo.html" aria-label="Voltar"><span class="material-symbols-outlined">arrow_back</span></a>
+      <a class="tdt-cover__back" href="/parceiros.html" aria-label="Voltar"><span class="material-symbols-outlined">arrow_back</span></a>
       <span id="partner-status-badge" class="hidden"></span>
     </div>
   </div>
@@ -82,7 +84,7 @@
           </div>
           <p id="partnerBonusDescription" class="tdt-benefit__desc">Leia o QR da empresa para se vincular e verificar o bônus de adesão.</p>
           <p id="partnerBonusHint" class="tdt-benefit__hint"></p>
-          <button id="partnerBonusAction" type="button">Ver</button>
+          <button id="partnerBonusAction" type="button" class="btn btn--primary mt-3">Ver</button>
         </div>
       </article>
 
@@ -104,7 +106,7 @@
           <div class="tdt-progress__track"><div id="partnerLoyaltyProgressBar" class="tdt-progress__bar"></div></div>
           <p id="partnerLoyaltyHint" class="tdt-benefit__hint"></p>
         </div>
-        <button id="partnerLoyaltyAction" type="button">Registrar visita</button>
+        <button id="partnerLoyaltyAction" type="button" class="btn btn--primary mt-3">Registrar visita</button>
       </article>
 
       <article id="partnerPromotionsCard" class="tdt-benefit tdt-benefit--pad">
@@ -127,7 +129,7 @@
           <p id="partnerBirthdayDescription" class="tdt-benefit__desc">Se a empresa oferece um mimo de aniversário, ele aparece aqui para você.</p>
           <p id="partnerBirthdayHint" class="tdt-benefit__hint"></p>
           <p id="partnerBirthdayValidity" class="hidden"></p>
-          <button id="partnerBirthdayAction" type="button">Ver regra</button>
+          <button id="partnerBirthdayAction" type="button" class="btn btn--primary mt-3">Ver regra</button>
         </div>
       </article>
     </section>
@@ -161,7 +163,7 @@
             <button type="button" data-rating="4" class="tdt-review-star">4</button>
             <button type="button" data-rating="5" class="tdt-review-star">5</button>
           </div>
-          <textarea id="partnerReviewComment" rows="3" maxlength="500" class="block w-full rounded-xl border border-[color:var(--i9-border)] bg-white px-3 py-2.5 text-sm text-[#3f4453] focus:ring-2 focus:ring-[#b01774]/20 outline-none" placeholder="Comentário (opcional)"></textarea>
+          <textarea id="partnerReviewComment" rows="3" maxlength="500" class="block w-full rounded-xl border border-[color:var(--i9-border)] bg-white px-3 py-2.5 text-sm text-[#3f4453] focus:ring-2 focus:ring-[#2f55d4]/20 outline-none" placeholder="Comentário (opcional)"></textarea>
           <div class="flex gap-2">
             <button id="partnerReviewSubmit" type="submit" class="btn btn--primary">Salvar avaliação</button>
             <button id="partnerReviewShowQr" type="button" class="btn btn--neutral hidden">Meu QR</button>
@@ -202,6 +204,6 @@
     </section>
   </main>
 
-  <script src="/dist/stitch-app.min.js?v=20261130-app60"></script>
+  <script src="/dist/stitch-app.min.js?v=20261201-app71"></script>
 </body>
 </html>

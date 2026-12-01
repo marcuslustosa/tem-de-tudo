@@ -75,11 +75,11 @@
         <p>Se você tem dúvidas ou precisa de ajuda, nossa equipe de suporte está disponível 24/7.</p>
         
         <p>Atenciosamente,<br>
-        <strong>Equipe de Segurança TemDeTudo</strong> 🔐</p>
+        <strong>Equipe de Segurança Winvo</strong> 🔐</p>
     </div>
     
     <div class="footer">
-        <p>© {{ date('Y') }} TemDeTudo - Plataforma de Fidelidade</p>
+        <p>© {{ date('Y') }} Winvo - Plataforma de Fidelidade</p>
         <p>Este alerta foi enviado para {{ $user->email }}</p>
         <p><strong>Contato de Segurança:</strong> seguranca@temdetudo.com | WhatsApp: (11) 99999-9999</p>
     </div>

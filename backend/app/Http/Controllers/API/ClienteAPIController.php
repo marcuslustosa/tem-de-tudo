@@ -824,7 +824,7 @@ class ClienteAPIController extends Controller
             ->leftJoin('empresas', 'pontos.empresa_id', '=', 'empresas.id')
             ->select(
                 'pontos.*',
-                DB::raw("COALESCE(empresas.nome, 'Tem de Tudo') as empresa_nome")
+                DB::raw("COALESCE(empresas.nome, 'Winvo') as empresa_nome")
             )
             ->where('pontos.user_id', $user->id);
         

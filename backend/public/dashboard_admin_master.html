@@ -2,9 +2,11 @@
 
 <html class="light" lang="pt-BR"><head>
 <meta charset="utf-8"/>
+  <meta name="theme-color" content="#0d0d11" />
+  <link rel="manifest" href="/manifest.json" />
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>Tem de Tudo - Dashboard Geral</title>  <link rel="icon" type="image/png" href="/img/logo.png" />
-  <link rel="shortcut icon" href="/img/logo.png" />
+<title>Winvo - Dashboard Geral</title>  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
 <!-- Fonts -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -13,12 +15,12 @@
 <!-- Icons -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-  <link href="/css/tdt-utilities.css?v=20261130-ui47" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261130-ui47" rel="stylesheet" />
+  <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261201-ui65" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 <style>
       .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-      .bg-vibrant-gradient { background: #4c1d95; }
+      .bg-vibrant-gradient { background: var(--accent); }
       .admin-search {
         background: #f7f7f7;
         border: 1px solid #e9e7f1;
@@ -53,7 +55,7 @@
     <span class="material-symbols-outlined" style="color:#fff;font-size:20px;" data-icon="bolt">bolt</span>
   </div>
   <div>
-    <div class="font-headline font-black text-sm text-[#2e2e34]">Tem de Tudo</div>
+    <div class="font-headline font-black text-sm text-[#2e2e34]">Winvo</div>
     <div class="font-label text-[10px] font-semibold uppercase tracking-widest text-[#5b5b62]">Admin Master</div>
   </div>
 </div>
@@ -143,7 +145,7 @@
 <div>
 <p class="font-label text-xs font-semibold uppercase tracking-widest mb-2" style="color:#5b5b62">Visão Geral da Plataforma</p>
 <h1 class="admin-section-title font-headline">Dashboard Geral</h1>
-<p class="font-body mt-1 text-sm" style="color:#5b5b62">Bem-vindo de volta. Aqui esta o pulso da plataforma.</p>
+<p class="font-body mt-1 text-sm" style="color:#5b5b62">Bem-vindo de volta. Aqui está o pulso da plataforma.</p>
 </div>
 <div class="flex gap-2 items-center shrink-0">
 <span class="admin-badge-live"><span class="dot"></span>Sistema Online</span>
@@ -228,7 +230,7 @@
 <div class="admin-card p-6">
 <div class="flex justify-between items-center mb-5">
 <h3 class="font-headline font-bold text-base" style="color:#2e2e34">Atividade Recente</h3>
-<a class="text-xs font-bold" style="color:#b01774" href="/relat_rios_gerais_master.html">Ver todas</a>
+<a class="text-xs font-bold" style="color:var(--acc-texto)" href="/relat_rios_gerais_master.html">Ver todas</a>
 </div>
 <div id="adminRecentList" class="space-y-4"></div>
 <p id="adminRecentEmpty" class="text-xs" style="color:#5b5b62">Nenhuma atividade recente.</p>
@@ -269,7 +271,7 @@
 <div>
 <h4 class="font-bold text-sm" style="color:#2e2e34">Tickets Pendentes</h4>
 <p class="text-xs font-semibold mt-1" id="adminTicketsUrgentes" style="color:#f87171">Carregando...</p>
-<p class="text-[10px] mt-0.5" id="adminTicketsPendentes" style="color:#5b5b62">Carregando pendencias...</p>
+<p class="text-[10px] mt-0.5" id="adminTicketsPendentes" style="color:#5b5b62">Carregando pendências...</p>
 </div>
 </a>
 </div>
@@ -299,5 +301,5 @@
 <span class="font-['Inter'] text-[10px] font-semibold uppercase tracking-wider">Perfil</span>
 </a>
 </nav>
-<script src="/dist/stitch-app.min.js?v=20261130-app60"></script>
+<script src="/dist/stitch-app.min.js?v=20261201-app71"></script>
 </body></html>

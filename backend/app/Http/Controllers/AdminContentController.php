@@ -39,7 +39,7 @@ class AdminContentController extends Controller
                     'id' => 2,
                     'title' => 'Novos Parceiros na Plataforma',
                     'image_url' => '/assets/images/company3.jpg',
-                    'link' => '/parceiros_tem_de_tudo.html',
+                    'link' => '/parceiros.html',
                     'active' => true,
                     'position' => 2,
                     'created_at' => now()->toISOString(),

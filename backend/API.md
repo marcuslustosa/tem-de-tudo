@@ -1,4 +1,4 @@
-# API Tem de Tudo (Resumo Operacional)
+# API Winvo (Resumo Operacional)
 
 ## Autenticacao
 - `POST /api/auth/register`

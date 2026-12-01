@@ -575,7 +575,7 @@ class PontosController extends Controller
             try {
                 SendWebPushJob::dispatch(
                     title: 'Você subiu de nível! 🎉',
-                    body: "Parabéns! Agora você é {$nivelAtual['nome']} no Tem de Tudo.",
+                    body: "Parabéns! Agora você é {$nivelAtual['nome']} no Winvo.",
                     data: ['type' => 'nivel_up', 'nivel' => $nivelAtual['nome'], 'url' => '/meu_perfil.html'],
                     userIds: [$user->id]
                 );
