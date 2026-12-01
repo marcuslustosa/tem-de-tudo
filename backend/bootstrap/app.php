@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // O Railway termina o HTTPS no proxy; sem isso os redirecionamentos saem como http://.
+        $middleware->trustProxies(at: '*');
+
         // Mantem o grupo "api" stateless para evitar CSRF em endpoints JSON de login/cadastro.
         $middleware->appendToGroup('api', [
             \App\Http\Middleware\ForceJsonResponse::class,
