@@ -325,8 +325,6 @@ class AvaliacaoController extends Controller
                         'cliente' => [
                             'id' => (int) ($row->user_id ?? 0),
                             'nome' => $this->safeString($user['nome'] ?? null),
-                            'email' => $this->safeString($user['email'] ?? null),
-                            'telefone' => $this->safeString($user['telefone'] ?? null),
                         ],
                     ];
                 })->values()->all();

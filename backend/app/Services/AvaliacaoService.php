@@ -63,7 +63,7 @@ class AvaliacaoService
             'empresa' => $this->serializeEmpresaResumo($empresa),
             'summary' => $this->summary($empresa),
             'items' => $items->map(function (Avaliacao $avaliacao) {
-                return $this->serializeReview($avaliacao, includeCompany: false, includeUser: true);
+                return $this->serializeReview($avaliacao, includeCompany: false, includeUser: true, includeContact: true);
             })->values()->all(),
         ];
     }
@@ -180,7 +180,8 @@ class AvaliacaoService
     public function serializeReview(
         Avaliacao $avaliacao,
         bool $includeCompany = false,
-        bool $includeUser = true
+        bool $includeUser = true,
+        bool $includeContact = false
     ): array {
         $payload = [
             'id' => $avaliacao->id,
@@ -197,9 +198,11 @@ class AvaliacaoService
             $payload['cliente'] = [
                 'id' => (int) ($avaliacao->user?->id ?? $avaliacao->user_id),
                 'nome' => $avaliacao->user?->name ?? $avaliacao->user?->nome,
-                'email' => $avaliacao->user?->email,
-                'telefone' => $avaliacao->user?->telefone ?? $avaliacao->user?->phone ?? $avaliacao->user?->celular,
             ];
+            if ($includeContact) {
+                $payload['cliente']['email'] = $avaliacao->user?->email;
+                $payload['cliente']['telefone'] = $avaliacao->user?->telefone ?? $avaliacao->user?->phone ?? $avaliacao->user?->celular;
+            }
         }
 
         if ($includeCompany) {
