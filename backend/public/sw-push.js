@@ -3,12 +3,12 @@
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
   const inner = data.data || {};
-  const title = data.title || 'Prime Tela';
+  const title = data.title || 'Prime Clube';
   const image = data.image || inner.image || null;
   const options = {
     body: data.body || 'Você recebeu uma nova notificação.',
-    icon: data.icon || '/img/icon-192.png',
-    badge: data.badge || '/img/icon-96.png',
+    icon: data.icon || '/img/icon-192.png?v=pt2',
+    badge: data.badge || '/img/icon-96.png?v=pt2',
     data: {
       url: data.url || inner.url || '/index.html',
       empresa_id: data.empresa_id || inner.empresa_id || null,
@@ -113,7 +113,7 @@ async function paginaOuOffline(req) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_ESTATICO).then((cache) => cache.addAll([OFFLINE, '/img/icon-192.png'])).then(() => self.skipWaiting())
+    caches.open(CACHE_ESTATICO).then((cache) => cache.addAll([OFFLINE, '/img/icon-192.png?v=pt2'])).then(() => self.skipWaiting())
   );
 });
 

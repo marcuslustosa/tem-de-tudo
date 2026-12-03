@@ -1,5 +1,5 @@
 /**
- * Stitch Integration Layer (Prime Tela)
+ * Stitch Integration Layer (Prime Clube)
  * Objetivo: manter comportamento atual, com codigo mais organizado e claro.
  * Modulos internos: api, auth, ui, render, pages (cliente/empresa/admin/shared).
  */
@@ -1429,9 +1429,9 @@
     painel.innerHTML = `
       <div class="tdt-modal-dialog tdt-atalho__folha" role="dialog" aria-modal="true" aria-labelledby="tdtAtalhoTitulo">
         <div class="tdt-install-sheet__head">
-          <img src="/img/icon-192.png" alt="" class="tdt-install-sheet__icon" />
+          <img src="/img/icon-192.png?v=pt2" alt="" class="tdt-install-sheet__icon" />
           <div>
-            <p class="tdt-install-sheet__title" id="tdtAtalhoTitulo">Coloque a Prime Tela na sua tela de início</p>
+            <p class="tdt-install-sheet__title" id="tdtAtalhoTitulo">Coloque o Prime Clube na sua tela de início</p>
             <p class="tdt-install-sheet__sub">Abre direto pelo ícone, como um aplicativo.</p>
           </div>
         </div>
@@ -1606,9 +1606,9 @@
               <span class="material-symbols-outlined">close</span>
             </button>
             <div class="tdt-install-sheet__head">
-              <img src="/img/icon-192.png" alt="" class="tdt-install-sheet__icon" onerror="this.style.display='none'" />
+              <img src="/img/icon-192.png?v=pt2" alt="" class="tdt-install-sheet__icon" onerror="this.style.display='none'" />
               <div>
-                <p class="tdt-install-sheet__title">Instalar a Prime Tela</p>
+                <p class="tdt-install-sheet__title">Instalar o Prime Clube</p>
                 <p class="tdt-install-sheet__sub">Fica igual a um app, com atalho na tela de início.</p>
               </div>
             </div>
@@ -1671,7 +1671,7 @@
       img.dataset.avatarFallbackBound = '1';
       img.addEventListener('error', () => {
         img.onerror = null;
-        img.src = '/img/logo.png';
+        img.src = '/img/logo.png?v=pt2';
       });
     });
   }
@@ -1864,7 +1864,7 @@
   }
 
   function normalizeBrandingVisuals() {
-    const logoHtml = '<span class="winvo-marca h-8" role="img" aria-label="Prime Tela"></span>';
+    const logoHtml = '<span class="winvo-marca h-8" role="img" aria-label="Prime Clube"></span>';
     const brandTexts = ['winvo admin', 'admin master', 'radiant admin', 'tudo vibrante admin'];
     const subtitleTexts = ['plataforma de fidelidade'];
 
@@ -1889,19 +1889,19 @@
       }
       if (el.dataset.brandPatched === '1') return;
       el.dataset.brandPatched = '1';
-      el.innerHTML = '<span class="winvo-marca h-6" role="img" aria-label="Prime Tela"></span>';
+      el.innerHTML = '<span class="winvo-marca h-6" role="img" aria-label="Prime Clube"></span>';
     });
 
     document.querySelectorAll('header span, aside span, header p, aside p').forEach((el) => {
       const text = safeText(el.textContent).toLowerCase();
       if (!subtitleTexts.includes(text)) return;
-      el.textContent = 'Prime Tela';
+      el.textContent = 'Prime Clube';
     });
 
     document.querySelectorAll('p, span, h1, h2, h3').forEach((el) => {
       const current = el.textContent || '';
-      if (!current.includes('Prime Tela Admin')) return;
-      el.textContent = current.replace(/Prime Tela Admin/g, 'Prime Tela');
+      if (!current.includes('Prime Clube Admin')) return;
+      el.textContent = current.replace(/Prime Clube Admin/g, 'Prime Clube');
     });
 
     document.querySelectorAll('header, aside').forEach((container) => {
@@ -2181,7 +2181,7 @@
         ],
       },
       cliente: {
-        title: 'Prime Tela',
+        title: 'Prime Clube',
         items: [
           { label: 'Início', icon: 'home', href: '/meus_pontos.html', active: ['meus_pontos'] },
           { label: 'Promoções', icon: 'local_mall', href: '/recompensas.html', active: ['recompensas'] },
@@ -2224,7 +2224,7 @@
     nav.className = 'tdt-sidebar';
     nav.innerHTML = `
       <a href="${escapeHtml(config.items[0]?.href || '#')}" class="tdt-sidebar__brand">
-        <img src="/img/logo.png" alt="" onerror="this.style.display='none'" />
+        <img src="/img/logo.png?v=pt2" alt="" onerror="this.style.display='none'" />
         <span>${escapeHtml(config.title)}</span>
       </a>
       <nav class="tdt-sidebar__nav">
@@ -3440,10 +3440,10 @@
       const foto = fotoSegura(n.payload?.imagem || n.payload?.image);
       if (foto) return foto;
       const tipo = String(n.type || n.payload?.tipo || '').toLowerCase();
-      if (tipo.includes('aniver')) return '/img/categorias/padarias.svg';
-      if (tipo.includes('pedido')) return '/img/categorias/lanchonetes-e-hamburguerias.svg';
-      if (tipo.includes('ponto') || tipo.includes('resgate')) return '/img/categorias/docerias-e-sorveterias.svg';
-      return '/img/categorias/restaurantes.svg';
+      if (tipo.includes('aniver')) return '/img/categorias/padarias.svg?v=2';
+      if (tipo.includes('pedido')) return '/img/categorias/lanchonetes-e-hamburguerias.svg?v=2';
+      if (tipo.includes('ponto') || tipo.includes('resgate')) return '/img/categorias/docerias-e-sorveterias.svg?v=2';
+      return '/img/categorias/restaurantes.svg?v=2';
     };
     const destino = (n) => {
       const url = String(n.payload?.url || '');
@@ -3685,7 +3685,7 @@
       camada.innerHTML = `
         <div class="tdt-modal-dialog" role="dialog" aria-modal="true" aria-label="Atualização dos termos">
           <h2 class="tdt-section__title">Atualizamos nossos termos</h2>
-          <p class="tdt-k__d" style="margin:10px 0 14px">Leia os <a href="/termos.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos de uso</a>, os <a href="/termos_empresa.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos para lojas</a> e a <a href="/privacidade.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Política de privacidade</a>. Para continuar usando a Prime Tela, precisamos do seu aceite.</p>
+          <p class="tdt-k__d" style="margin:10px 0 14px">Leia os <a href="/termos.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos de uso</a>, os <a href="/termos_empresa.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos para lojas</a> e a <a href="/privacidade.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Política de privacidade</a>. Para continuar usando o Prime Clube, precisamos do seu aceite.</p>
           <div class="tdt-agendar__acoes">
             <button type="button" class="tdt-btn tdt-btn--block" id="aceiteConfirmar">Li e aceito</button>
             <button type="button" class="tdt-btn tdt-btn--ghost tdt-btn--block" id="aceiteDepois">Agora não</button>
@@ -4560,7 +4560,7 @@
           </button>`).join('');
         $('explorarCategorias').innerHTML = categorias.map((c) => `
           <button type="button" class="tdt-cat" data-slug="${escapeHtml(c.slug)}" aria-pressed="false">
-            <span class="tdt-cat__im"><img src="/img/categorias/${escapeHtml(encodeURIComponent(c.slug))}.svg" alt="" loading="lazy" /></span>${escapeHtml(c.name)}
+            <span class="tdt-cat__im"><img src="/img/categorias/${escapeHtml(encodeURIComponent(c.slug))}.svg?v=2" alt="" loading="lazy" /></span>${escapeHtml(c.name)}
           </button>`).join('');
       };
 
@@ -5815,7 +5815,7 @@
         document.getElementById('partnerActionShare')?.addEventListener('click', async () => {
           const shareData = {
             title: safeText(companyInfo.nome, 'Empresa'),
-            text: `Confira ${safeText(companyInfo.nome, 'esta empresa')} na Prime Tela`,
+            text: `Confira ${safeText(companyInfo.nome, 'esta empresa')} no Prime Clube`,
             url: window.location.href,
           };
           try {
@@ -6201,7 +6201,7 @@
           const ctaLabel = p.viewer_status === 'available'
             ? 'Ver como usar'
             : (p.viewer_status === 'redeemed' ? 'Já utilizada' : 'Ver empresa');
-          const foto = fotoSegura(p.imagem_url || p.imagem) || (p?.empresa?.categoria_slug ? `/img/categorias/${encodeURIComponent(p.empresa.categoria_slug)}.svg` : '/img/categorias/restaurantes.svg');
+          const foto = fotoSegura(p.imagem_url || p.imagem) || (p?.empresa?.categoria_slug ? `/img/categorias/${encodeURIComponent(p.empresa.categoria_slug)}.svg?v=2` : '/img/categorias/restaurantes.svg?v=2');
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'tdt-pcard btn-promo-info';
@@ -6866,9 +6866,9 @@
 
             document.getElementById('shareRefLink')?.addEventListener('click', () => {
               const link = rd.link_indicacao || (window.location.origin + '/criar_conta.html?ref=' + rd.referral_code);
-              const text = `Entrou na Prime Tela? Use meu código ${rd.referral_code} e ganhe pontos extras na primeira compra! ${link}`;
+              const text = `Entrou no Prime Clube? Use meu código ${rd.referral_code} e ganhe pontos extras na primeira compra! ${link}`;
               if (navigator.share) {
-                navigator.share({ title: 'Prime Tela – Indicação', text, url: link }).catch(() => {});
+                navigator.share({ title: 'Prime Clube – Indicação', text, url: link }).catch(() => {});
               } else {
                 navigator.clipboard.writeText(text).then(() => ui.message('Link copiado para a área de transferência!', 'success'));
               }
@@ -11335,7 +11335,7 @@
       const cfg = data.data;
       const bind = (id) => document.getElementById(id);
 
-      if (bind('cfgPlatformName')) bind('cfgPlatformName').value = cfg.platform_name || 'Prime Tela';
+      if (bind('cfgPlatformName')) bind('cfgPlatformName').value = cfg.platform_name || 'Prime Clube';
       if (bind('cfgSupportEmail')) bind('cfgSupportEmail').value = cfg.support_email || '';
       if (bind('cfgSupportWhatsapp')) bind('cfgSupportWhatsapp').value = cfg.support_whatsapp || '';
       if (bind('cfgPointsBase')) bind('cfgPointsBase').value = Number(cfg.points_base_per_real ?? 1);
@@ -11349,7 +11349,7 @@
 
       bind('cfgSaveBtn')?.addEventListener('click', async () => {
         const payload = {
-          platform_name: bind('cfgPlatformName')?.value || 'Prime Tela',
+          platform_name: bind('cfgPlatformName')?.value || 'Prime Clube',
           support_email: bind('cfgSupportEmail')?.value || '',
           support_whatsapp: bind('cfgSupportWhatsapp')?.value || '',
           points_base_per_real: Number(bind('cfgPointsBase')?.value || 1),
@@ -11462,7 +11462,7 @@
         if (!link) return;
         try {
           if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-            await navigator.share({ title: 'Prime Tela', text: 'Crie a conta da sua loja na Prime Tela', url: link });
+            await navigator.share({ title: 'Prime Clube', text: 'Crie a conta da sua loja no Prime Clube', url: link });
           } else {
             await navigator.clipboard.writeText(link);
             ui.message('Link copiado.', 'success');

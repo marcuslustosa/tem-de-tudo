@@ -22,7 +22,7 @@ class IcsBuilder
 
     private function montar(?string $nome, array $eventos): string
     {
-        $linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Prime Tela//Agenda//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+        $linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Prime Clube//Agenda//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
 
         if ($nome !== null) {
             $linhas[] = 'X-WR-CALNAME:' . $this->texto($nome);

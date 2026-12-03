@@ -75,11 +75,11 @@
         <p>Se você tem dúvidas ou precisa de ajuda, nossa equipe de suporte está disponível 24/7.</p>
         
         <p>Atenciosamente,<br>
-        <strong>Equipe de Segurança Prime Tela</strong> 🔐</p>
+        <strong>Equipe de Segurança Prime Clube</strong> 🔐</p>
     </div>
     
     <div class="footer">
-        <p>© {{ date('Y') }} Prime Tela - Plataforma de Fidelidade</p>
+        <p>© {{ date('Y') }} Prime Clube - Plataforma de Fidelidade</p>
         <p>Este alerta foi enviado para {{ $user->email }}</p>
         <p><strong>Contato de Segurança:</strong> seguranca@temdetudo.com | WhatsApp: (11) 99999-9999</p>
     </div>

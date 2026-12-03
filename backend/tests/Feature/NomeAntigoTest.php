@@ -25,19 +25,19 @@ class NomeAntigoTest extends TestCase
         $this->get('/home_tem_de_tudo.html')->assertRedirect('/home.html');
     }
 
-    public function test_nome_antigo_salvo_nas_configuracoes_aparece_como_prime_tela(): void
+    public function test_nome_antigo_salvo_nas_configuracoes_aparece_como_prime_clube(): void
     {
         Storage::fake('local');
         Storage::disk('local')->put('admin-settings.json', json_encode(['platform_name' => 'Tem de Tudo']));
         Sanctum::actingAs(User::factory()->create(['perfil' => 'admin']), ['*']);
 
-        $this->getJson('/api/admin/settings')->assertOk()->assertJsonPath('data.platform_name', 'Prime Tela');
+        $this->getJson('/api/admin/settings')->assertOk()->assertJsonPath('data.platform_name', 'Prime Clube');
 
         Storage::disk('local')->put('admin-settings.json', json_encode(['platform_name' => 'Winvo']));
-        $this->getJson('/api/admin/settings')->assertOk()->assertJsonPath('data.platform_name', 'Prime Tela');
+        $this->getJson('/api/admin/settings')->assertOk()->assertJsonPath('data.platform_name', 'Prime Clube');
 
-        Storage::disk('local')->put('admin-settings.json', json_encode(['platform_name' => 'Prime Clube']));
-        $this->getJson('/api/admin/settings')->assertOk()->assertJsonPath('data.platform_name', 'Prime Tela');
+        Storage::disk('local')->put('admin-settings.json', json_encode(['platform_name' => 'Prime Tela']));
+        $this->getJson('/api/admin/settings')->assertOk()->assertJsonPath('data.platform_name', 'Prime Clube');
     }
 
     public function test_estado_do_servico_e_emails_nao_citam_o_nome_antigo(): void

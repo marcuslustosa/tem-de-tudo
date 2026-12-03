@@ -28,7 +28,7 @@
         <p>Olá <strong>{{ $user->name }}</strong>!</p>
         
         @if($tipo === 'ganho')
-            <p>Parabéns! Você acabou de ganhar pontos na <strong>{{ $empresa->nome ?? 'Prime Tela' }}</strong>! 🛍️</p>
+            <p>Parabéns! Você acabou de ganhar pontos na <strong>{{ $empresa->nome ?? 'Prime Clube' }}</strong>! 🛍️</p>
             
             <div class="highlight">
                 <div class="points">+{{ $pontos }}</div>
@@ -78,11 +78,11 @@
         </p>
         
         <p>Atenciosamente,<br>
-        <strong>Equipe Prime Tela</strong> 💜</p>
+        <strong>Equipe Prime Clube</strong> 💜</p>
     </div>
     
     <div class="footer">
-        <p>© {{ date('Y') }} Prime Tela - Plataforma de Fidelidade</p>
+        <p>© {{ date('Y') }} Prime Clube - Plataforma de Fidelidade</p>
         <p>Este email foi enviado para {{ $user->email }}</p>
         <p><a href="{{ env('APP_URL') }}/estabelecimentos.html">Descubra mais empresas parceiras</a></p>
     </div>

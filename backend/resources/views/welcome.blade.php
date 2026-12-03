@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prime Tela - Sistema de Fidelização</title>
+    <title>Prime Clube - Sistema de Fidelização</title>
     <link rel="icon" type="image/png" href="/frontend/img/logo.png">
     
     <!-- Fonts -->
@@ -231,7 +231,7 @@
             <i class="fas fa-award"></i>
         </div>
         
-        <h1>🎯 Prime Tela</h1>
+        <h1>🎯 Prime Clube</h1>
         <p class="subtitle">Sistema de Fidelização Digital</p>
         
         <div class="status-badge">

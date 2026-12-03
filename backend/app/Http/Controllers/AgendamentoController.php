@@ -108,7 +108,7 @@ class AgendamentoController extends Controller
             $agendamento->inicio,
             $agendamento->fim,
             (string) ($agendamento->empresa?->endereco ?? ''),
-            'Agendado pela Prime Tela',
+            'Agendado pelo Prime Clube',
         ), "agendamento-{$agendamento->id}.ics");
     }
 
@@ -137,7 +137,7 @@ class AgendamentoController extends Controller
                     $a->inicio,
                     $a->fim,
                     (string) $empresa->endereco,
-                    'Agendado pela Prime Tela',
+                    'Agendado pelo Prime Clube',
                 ];
             })->all();
 

@@ -68,7 +68,7 @@ class PrimeClubeDemoSeeder extends Seeder
             }
         }
 
-        $this->command?->info("Demo Prime Tela: {$indice} lojas e " . count($clientes) . ' clientes.');
+        $this->command?->info("Demo Prime Clube: {$indice} lojas e " . count($clientes) . ' clientes.');
     }
 
     /** @return list<User> */
@@ -217,7 +217,7 @@ class PrimeClubeDemoSeeder extends Seeder
         }
 
         $promoAtiva = $this->promocao($empresa, "Especial da semana em {$empresa->nome}", $dados['itens'][0][0] . ' com 15% de desconto mostrando o app.', "promocoes/demo/{$chave}-1.svg", Ilustracoes::faixa($slug), $agora->copy()->subDay(), $agora->copy()->addDays(10));
-        $this->promocao($empresa, 'Happy hour da Prime Tela', 'Ponto em dobro das 17h às 19h para quem é do clube.', "promocoes/demo/{$chave}-2.svg", Ilustracoes::faixa('oferta'), $agora->copy()->addDays(2)->setTime(17, 0), $agora->copy()->addDays(9)->setTime(19, 0));
+        $this->promocao($empresa, 'Happy hour do Prime Clube', 'Ponto em dobro das 17h às 19h para quem é do clube.', "promocoes/demo/{$chave}-2.svg", Ilustracoes::faixa('oferta'), $agora->copy()->addDays(2)->setTime(17, 0), $agora->copy()->addDays(9)->setTime(19, 0));
 
         $produtos = Produto::query()->where('empresa_id', $empresa->id)->where('tipo', 'produto')->get();
         $comentarios = CatalogoDemo::comentarios();
@@ -264,7 +264,7 @@ class PrimeClubeDemoSeeder extends Seeder
 
         foreach (array_slice($clientes, 0, 3) as $cliente) {
             if (Carbon::parse($cliente->data_nascimento)->month === $agora->month) {
-                $this->mensagem($cliente, 'aniversario', 'Feliz aniversário!', 'Suas lojas da Prime Tela prepararam presentes para você este mês.', '/recompensas.html', null, $agora->copy()->subDay());
+                $this->mensagem($cliente, 'aniversario', 'Feliz aniversário!', 'Suas lojas do Prime Clube prepararam presentes para você este mês.', '/recompensas.html', null, $agora->copy()->subDay());
             }
         }
     }

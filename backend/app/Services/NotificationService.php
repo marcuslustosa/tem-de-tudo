@@ -35,7 +35,7 @@ class NotificationService
         // Push notification
         $title = $userType === 'company' 
             ? 'Bem-vinda, Empresa Parceira!' 
-            : 'Bem-vindo à Prime Tela!';
+            : 'Bem-vindo ao Prime Clube!';
 
         $body = $userType === 'company'
             ? 'Sua empresa agora faz parte da maior rede de fidelidade do Brasil!'

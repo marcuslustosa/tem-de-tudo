@@ -1,4 +1,4 @@
-/* Prime Tela - app do cliente. Telas reproduzem o prototipo aprovado; os dados vem da API. */
+/* Prime Clube - app do cliente. Telas reproduzem o prototipo aprovado; os dados vem da API. */
 (function () {
 'use strict';
 /* ---------- utilidades (iguais às do protótipo) ---------- */
@@ -9,8 +9,8 @@ const brl = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
 const stars = (n) => `<span class="st">${'<i>★</i>'.repeat(Math.round(n || 0))}${'★'.repeat(5 - Math.round(n || 0))}</span>`;
 const scr = $('#scr');
 const slugOk = (s) => (/^[a-z-]{2,60}$/.test(String(s || '')) ? s : 'loja');
-const quadro = (slug) => `<img src="/img/categorias/${slugOk(slug)}.svg" alt="" loading="lazy">`;
-const faixa = (slug) => `<img src="/img/categorias/faixa/${slugOk(slug)}.svg" alt="" loading="lazy">`;
+const quadro = (slug) => `<img src="/img/categorias/${slugOk(slug)}.svg?v=2" alt="" loading="lazy">`;
+const faixa = (slug) => `<img src="/img/categorias/faixa/${slugOk(slug)}.svg?v=2" alt="" loading="lazy">`;
 const iniciais = (nome) => esc(String(nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase());
 const imgOk = (u) => typeof u === 'string' && (u.startsWith('/') && !u.startsWith('//') || u.startsWith('https://'));
 const imagem = (u, fallback) => (imgOk(u) ? `<img src="${esc(u)}" alt="" loading="lazy">` : fallback);
@@ -71,12 +71,12 @@ async function carregarBase() {
 function logoDe(p) {
   return imagem(p.logo, `<span class="ini">${iniciais(p.nome)}</span>`);
 }
-const hdr = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg" alt="Prime Tela"><div class="hi">Olá,<b>${esc((S.user?.name || 'Cliente').split(' ')[0])}</b></div><button class="kb" data-go="msgs" aria-label="Notificações">${ic('bell')}${naoLidas() ? `<span class="bd">${naoLidas()}</span>` : ''}</button><button class="kb" data-go="perfil" aria-label="Menu">${ic('dots')}</button></div>`;
+const hdr = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pt2" alt="Prime Clube"><div class="hi">Olá,<b>${esc((S.user?.name || 'Cliente').split(' ')[0])}</b></div><button class="kb" data-go="msgs" aria-label="Notificações">${ic('bell')}${naoLidas() ? `<span class="bd">${naoLidas()}</span>` : ''}</button><button class="kb" data-go="perfil" aria-label="Menu">${ic('dots')}</button></div>`;
 function nav() {
   const t = [['home', 'home', 'Início'], ['lojas', 'bag', 'Promoções'], ['msgs', 'mail', 'Notificações'], ['busca', 'srch', 'Buscar'], ['perfil', '', 'Meu perfil']];
   const un = naoLidas();
   const atual = S.view === 'loja' || S.view === 'promo' ? '' : S.view;
-  return `<nav class="nav"><div class="nbrand"><img src="/img/winvo-claro.svg" alt="Prime Tela"></div>${t.map(([v, i, nome]) => `<button data-go="${v}" aria-label="${nome}" ${atual === v ? 'aria-current="page"' : ''}>${i ? ic(i) : `<span class="av">${esc((S.user?.name || 'C')[0].toUpperCase())}</span>`}<span class="nlb">${nome}</span>${v === 'msgs' && un ? `<span class="kb nbd" style="position:absolute;inset:0;pointer-events:none"><span class="bd" style="top:2px;right:18px">${un}</span></span>` : ''}</button>`).join('')}<div class="nqr"><button data-act="scan">${ic('qr')}<span>Ler QR Code</span></button><button data-act="myqr">${ic('qr')}<span>Meu QR Code</span></button></div></nav>`;
+  return `<nav class="nav"><div class="nbrand"><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube"></div>${t.map(([v, i, nome]) => `<button data-go="${v}" aria-label="${nome}" ${atual === v ? 'aria-current="page"' : ''}>${i ? ic(i) : `<span class="av">${esc((S.user?.name || 'C')[0].toUpperCase())}</span>`}<span class="nlb">${nome}</span>${v === 'msgs' && un ? `<span class="kb nbd" style="position:absolute;inset:0;pointer-events:none"><span class="bd" style="top:2px;right:18px">${un}</span></span>` : ''}</button>`).join('')}<div class="nqr"><button data-act="scan">${ic('qr')}<span>Ler QR Code</span></button><button data-act="myqr">${ic('qr')}<span>Meu QR Code</span></button></div></nav>`;
 }
 function row(p, i, vinculada = true) {
   const pg = pontosDe(p.id);
@@ -95,12 +95,12 @@ function anuncio() {
 /* ---------- telas ---------- */
 const V = {};
 V.splash = () => `<div class="spl">
- <img class="lgo" src="/img/winvo-branco.svg" alt="Prime Tela"><div class="sub">Vantagens nos comércios perto de você</div>
+ <img class="lgo" src="/img/winvo-branco.svg?v=pt2" alt="Prime Clube"><div class="sub">Vantagens nos comércios perto de você</div>
  <button class="b fb" data-act="fb">${ic('fb')} Entrar com Facebook</button><div class="ou">ou</div>
  <button class="b wt" data-go="cad">Criar uma conta</button><div class="ou">ou</div>
  <button class="b wt" data-go="login">Já sou cadastrado</button>
  <a href="/criar_conta.html" style="margin-top:22px;color:#fff;opacity:.85;font-size:12.5px">Tem um comércio? Cadastre sua loja</a></div>`;
-const ptopLogo = () => `<div class="ptop"><button class="kb" data-go="splash" aria-label="Voltar">${ic('back')}</button><img src="/img/winvo-claro.svg" alt="Prime Tela" style="width:96px"><span style="width:40px"></span></div>`;
+const ptopLogo = () => `<div class="ptop"><button class="kb" data-go="splash" aria-label="Voltar">${ic('back')}</button><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube" style="width:96px"><span style="width:40px"></span></div>`;
 V.cad = () => ptopLogo() + `<div class="body"><form class="frm" id="fCad"><h2>Cadastro rápido</h2><p>Leva menos de 1 minuto.</p>
  <label class="fl">Nome<input id="cn" required autocomplete="name"></label>
  <label class="fl">Celular (WhatsApp)<input id="ct" required inputmode="tel" placeholder="(11) 9 0000-0000"></label>
@@ -134,10 +134,10 @@ V.lojas = () => hdr() + `<div class="ttl">Promoções perto de você</div><div c
 V.busca = () => {
   const l = S.resultados;
   const cats = S.cats || [];
-  return `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg" alt=""><div class="hi">Buscar<b>novo comércio</b></div></div>
+  return `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pt2" alt=""><div class="hi">Buscar<b>novo comércio</b></div></div>
  <label class="srch">${ic('srch')}<input id="q" placeholder="Digite o nome ou código do comércio" value="${esc(S.q)}" aria-label="Buscar comércio" enterkeyhint="search"></label>
  <div class="body">${l ? `<div style="padding:0 18px 4px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">${esc(S.catNome || 'Resultados')}</b><button data-cat="" style="color:var(--o);font-size:13px;font-weight:600">Limpar</button></div><div class="lst">${l.map((p, i) => row(p, i + 10, S.lojas.some((x) => Number(x.id) === Number(p.id)))).join('') || '<p class="empty">Nenhum comércio encontrado.</p>'}</div>`
-    : `<div class="cats">${cats.map((c) => `<button class="cat" data-cat="${esc(c.slug)}" data-catnome="${esc(c.name)}"><span class="im"><img src="/img/categorias/${esc(c.slug)}.svg" alt="" loading="lazy"></span>${esc(c.name)}</button>`).join('') || '<p class="carregando">Carregando categorias…</p>'}</div>`}</div>` + nav();
+    : `<div class="cats">${cats.map((c) => `<button class="cat" data-cat="${esc(c.slug)}" data-catnome="${esc(c.name)}"><span class="im"><img src="/img/categorias/${esc(c.slug)}.svg?v=2" alt="" loading="lazy"></span>${esc(c.name)}</button>`).join('') || '<p class="carregando">Carregando categorias…</p>'}</div>`}</div>` + nav();
 };
 
 V.loja = () => {
@@ -203,7 +203,7 @@ V.promo = () => {
  <div style="padding:0 18px 18px">${pg?.reward_available ? '<button class="btn" data-act="myqr">Resgatar prêmio</button>' : '<button class="btn" data-act="myqr">Usar no balcão</button>'}<p style="font-size:12px;color:#a69fb9;text-align:center;margin-top:8px">Mostre seu QR Code no caixa para validar.</p></div></div>` + nav();
 };
 
-V.msgs = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg" alt=""><div class="hi">Suas<b>Notificações</b></div></div><div class="body">${S.ntf.map((n) => {
+V.msgs = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pt2" alt=""><div class="hi">Suas<b>Notificações</b></div></div><div class="body">${S.ntf.map((n) => {
   const img = n.payload?.imagem;
   return `<button class="msg ${n.read_at ? '' : 'un'}" data-ntf="${Number(n.id)}"><span class="th">${imgOk(img) ? `<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : faixa('oferta')}</span><span><b>${esc(n.title)}</b><small>${esc(n.message || '')}</small></span></button>`;
 }).join('') || '<p class="empty">Sem notificações por enquanto.</p>'}</div>` + nav();
@@ -432,7 +432,7 @@ scr.addEventListener('click', async (e) => {
     case 'sair': sair(); break;
     case 'tel': if (L.telefone) location.href = 'tel:' + so(L.telefone); else toast('Telefone não informado.'); break;
     case 'map': if (L.endereco) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(L.endereco), '_blank', 'noopener'); break;
-    case 'share': { const url = location.origin + '/app.html#loja/' + (L.id || ''); if (navigator.share) navigator.share({ title: L.nome || 'Prime Tela', url }).catch(() => null); else { navigator.clipboard?.writeText(url); toast('Link copiado!'); } break; }
+    case 'share': { const url = location.origin + '/app.html#loja/' + (L.id || ''); if (navigator.share) navigator.share({ title: L.nome || 'Prime Clube', url }).catch(() => null); else { navigator.clipboard?.writeText(url); toast('Link copiado!'); } break; }
     case 'wa': if (L.whatsapp) window.open('https://wa.me/55' + so(L.whatsapp).replace(/^55/, ''), '_blank', 'noopener'); else toast('WhatsApp não informado.'); break;
     case 'fbk': if (L.facebook) window.open('https://facebook.com/' + encodeURIComponent(String(L.facebook).replace(/^@/, '')), '_blank', 'noopener'); else toast('Facebook não informado.'); break;
     case 'igm': if (L.instagram) window.open('https://instagram.com/' + encodeURIComponent(String(L.instagram).replace(/^@/, '')), '_blank', 'noopener'); else toast('Instagram não informado.'); break;

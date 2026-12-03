@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Relatório Administrativo - Prime Tela</title>
+    <title>Relatório Administrativo - Prime Clube</title>
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }
         .header { background: #2f55d4; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
@@ -32,7 +32,7 @@
     <div class="content">
         <p>Olá <strong>{{ $admin->name }}</strong>,</p>
         
-        <p>Aqui está o resumo {{ strtolower($periodName) }} das atividades da plataforma Prime Tela:</p>
+        <p>Aqui está o resumo {{ strtolower($periodName) }} das atividades da plataforma Prime Clube:</p>
         
         <div class="section">
             <h2>📈 Visão Geral</h2>
@@ -188,11 +188,11 @@
         <p>Para relatórios detalhados, acesse o <a href="{{ env('APP_URL') }}/admin.html">Dashboard Administrativo</a>.</p>
         
         <p>Atenciosamente,<br>
-        <strong>Sistema Automático de Relatórios - Prime Tela</strong> 🤖</p>
+        <strong>Sistema Automático de Relatórios - Prime Clube</strong> 🤖</p>
     </div>
     
     <div class="footer">
-        <p>© {{ date('Y') }} Prime Tela - Plataforma de Fidelidade</p>
+        <p>© {{ date('Y') }} Prime Clube - Plataforma de Fidelidade</p>
         <p>Relatório gerado automaticamente em {{ now()->format('d/m/Y H:i:s') }}</p>
         <p>Próximo relatório: {{ now()->addDay()->format('d/m/Y') }}</p>
     </div>
