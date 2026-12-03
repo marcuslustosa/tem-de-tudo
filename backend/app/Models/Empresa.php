@@ -5,8 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use App\Jobs\GeocodificarEmpresa;
+use App\Support\CategoriaPorTexto;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class Empresa extends Model
 {
@@ -39,7 +44,9 @@ class Empresa extends Model
         'avaliacao_media',
         'total_avaliacoes',
         'latitude',
-        'longitude'
+        'longitude',
+        'categoria_id',
+        'revenda_id',
     ];
 
     protected $casts = [
@@ -50,6 +57,81 @@ class Empresa extends Model
         'latitude' => 'float',
         'longitude' => 'float'
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Empresa $empresa) {
+            $mudouTexto = ! $empresa->exists || $empresa->isDirty('categoria') || $empresa->isDirty('ramo');
+
+            if ($empresa->categoria_id !== null || ! $mudouTexto || ! self::temColunaCategoriaId()) {
+                return;
+            }
+
+            $slug = CategoriaPorTexto::slug($empresa->categoria) ?? CategoriaPorTexto::slug($empresa->ramo);
+            $ids = Cache::remember('categorias:slug-id', 600, fn () => Categoria::query()->pluck('id', 'slug')->all());
+            $empresa->categoria_id = $slug !== null ? ($ids[$slug] ?? null) : null;
+        });
+
+        static::created(function (Empresa $empresa) {
+            self::aposCadastro($empresa);
+        });
+
+        static::updated(function (Empresa $empresa) {
+            if ($empresa->wasChanged('endereco') && ! $empresa->wasChanged('latitude')) {
+                self::geocodificarSeLigado($empresa);
+            }
+        });
+    }
+
+    /** Passos que dependem da loja ja gravada; o cadastro publico grava por query builder e chama isto direto. */
+    public static function aposCadastro(Empresa $empresa): void
+    {
+        if ($empresa->latitude === null && $empresa->longitude === null) {
+            self::geocodificarSeLigado($empresa);
+        }
+    }
+
+    private static function geocodificarSeLigado(Empresa $empresa): void
+    {
+        $endereco = trim((string) $empresa->endereco);
+
+        if (! config('services.geocoder.enabled') || preg_match('/^(?:n[aã]o\s+informado|n\/a|-+)?$/iu', $endereco) === 1) {
+            return;
+        }
+
+        try {
+            GeocodificarEmpresa::dispatch($empresa->id);
+        } catch (\Throwable $e) {
+            Log::warning('nao foi possivel enfileirar a geocodificacao: ' . $e->getMessage());
+        }
+    }
+
+    private static function temColunaCategoriaId(): bool
+    {
+        static $existe = null;
+
+        return $existe ??= Schema::hasColumn((new static())->getTable(), 'categoria_id');
+    }
+
+    public function agendamentos()
+    {
+        return $this->hasMany(Agendamento::class);
+    }
+
+    /** Token secreto da agenda assinavel; criado na primeira consulta e estavel depois. */
+    public function tokenDaAgenda(): string
+    {
+        if (blank($this->agenda_token)) {
+            $this->forceFill(['agenda_token' => Str::random(40)])->saveQuietly();
+        }
+
+        return (string) $this->agenda_token;
+    }
+
+    public function horarios()
+    {
+        return $this->hasMany(EmpresaHorario::class);
+    }
 
     public function owner()
     {

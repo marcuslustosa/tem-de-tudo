@@ -119,7 +119,22 @@ class BillingService
             'payment_id' => $invoice->payment_id,
         ], $invoice, $invoice->subscription, $invoice->company_id);
 
+        $this->registrarComissaoDoVendedor($invoice);
+
         return $invoice;
+    }
+
+    private function registrarComissaoDoVendedor(Invoice $invoice): void
+    {
+        try {
+            $empresa = Empresa::query()->find($invoice->company_id);
+
+            if ($empresa) {
+                app(ComissaoService::class)->registrarPrimeiroPagamento($empresa);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('nao foi possivel registrar a comissao: ' . $e->getMessage());
+        }
     }
 
     public function processOverdueInvoices(): array

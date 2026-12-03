@@ -1,4 +1,4 @@
-/* global self, clients */
+/* global self, clients, caches */
 
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
@@ -49,22 +49,100 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-/* Handler de fetch: o Chrome so oferece a instalacao em 1 toque
-   (beforeinstallprompt) quando o service worker responde a fetch. Sem isto o
-   usuario de Android caia no passo a passo manual sem necessidade.
-   Estrategia: rede primeiro, sem cache proprio — nao muda o comportamento do
-   app, so cumpre o criterio e da uma resposta offline decente na navegacao. */
+/* Cache offline. Regras que nao mudam:
+   - requisicao com Authorization nunca e guardada nem lida do cache;
+   - da API so entram as consultas publicas listadas abaixo;
+   - paginas sao as "cascas" estaticas; os dados da pessoa vem sempre da API. */
+const VERSAO = 'winvo-v1';
+const CACHE_ESTATICO = VERSAO + '-estatico';
+const CACHE_PAGINAS = VERSAO + '-paginas';
+const CACHE_API = VERSAO + '-api';
+const OFFLINE = '/offline.html';
+// Busca por perto fica de fora de proposito: a URL carrega coordenadas.
+const API_PUBLICA = ['/api/categorias', '/api/mapa/config'];
+const ESTATICOS = ['/dist/', '/css/', '/fonts/', '/img/', '/js/'];
+const LIMITE_POR_CACHE = 120;
+
+async function limitar(nome) {
+  const cache = await caches.open(nome);
+  const chaves = await cache.keys();
+  for (let i = 0; i < chaves.length - LIMITE_POR_CACHE; i += 1) {
+    await cache.delete(chaves[i]);
+  }
+}
+
+async function guardar(nome, req, res) {
+  const cache = await caches.open(nome);
+  await cache.put(req, res);
+  await limitar(nome);
+}
+
+async function redePrimeiro(req, nome, esperaMs) {
+  try {
+    const res = await Promise.race([
+      fetch(req),
+      new Promise((_, rejeita) => setTimeout(() => rejeita(new Error('lento')), esperaMs)),
+    ]);
+    if (res.ok) guardar(nome, req, res.clone());
+    return res;
+  } catch (erro) {
+    return (await caches.match(req)) || Response.error();
+  }
+}
+
+async function velhoEAtualiza(req) {
+  const guardado = await caches.match(req);
+  const atualiza = fetch(req).then((res) => {
+    if (res.ok && res.type === 'basic') guardar(CACHE_ESTATICO, req, res.clone());
+    return res;
+  }).catch(() => null);
+  return guardado || (await atualiza) || Response.error();
+}
+
+async function paginaOuOffline(req) {
+  try {
+    const res = await fetch(req);
+    if (res.ok && res.type === 'basic' && (res.headers.get('content-type') || '').includes('text/html')) {
+      guardar(CACHE_PAGINAS, req, res.clone());
+    }
+    return res;
+  } catch (erro) {
+    return (await caches.match(req)) || (await caches.match(OFFLINE)) || Response.error();
+  }
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_ESTATICO).then((cache) => cache.addAll([OFFLINE, '/img/icon-192.png'])).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((chaves) => Promise.all(chaves.filter((c) => !c.startsWith(VERSAO)).map((c) => caches.delete(c))))
+      .then(() => clients.claim())
+  );
+});
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.headers.has('Authorization')) return;
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/')) return;
+
+  if (url.pathname.startsWith('/api/')) {
+    if (API_PUBLICA.includes(url.pathname)) event.respondWith(redePrimeiro(req, CACHE_API, 3000));
+    return;
+  }
 
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).catch(() => caches.match('/index.html').then((r) => r || Response.error()))
-    );
+    event.respondWith(paginaOuOffline(req));
+    return;
+  }
+
+  if (ESTATICOS.some((prefixo) => url.pathname.startsWith(prefixo))) {
+    event.respondWith(velhoEAtualiza(req));
   }
 });

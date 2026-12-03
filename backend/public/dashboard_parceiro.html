@@ -4,14 +4,30 @@
   <meta charset="utf-8" />
   <meta name="theme-color" content="#0d0d11" />
   <link rel="manifest" href="/manifest.json" />
-  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
   <title>Winvo - Painel da Empresa</title>  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
   <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="apple-touch-startup-image" href="/img/splash/430x932-3x-claro.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/430x932-3x-escuro.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/393x852-3x-claro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/393x852-3x-escuro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/428x926-3x-claro.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/428x926-3x-escuro.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/390x844-3x-claro.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/390x844-3x-escuro.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x812-3x-claro.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x812-3x-escuro.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-3x-claro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-3x-escuro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-2x-claro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-2x-escuro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-claro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-escuro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
   <link rel="preload" href="/fonts/material-symbols-winvo.woff2" as="font" type="font/woff2" crossorigin />
-  <link href="/css/fonts.css?v=20261201-f1" rel="stylesheet" />
+  <link href="/css/fonts.css?v=20261202-f5" rel="stylesheet" />
   <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261201-ui66" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261202-ui70" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
   <style>
     .material-symbols-outlined {
@@ -94,6 +110,31 @@
       </div>
     </section>
 
+    <!-- VISIBILIDADE -->
+    <section>
+      <div class="tdt-section__head">
+        <h2 class="tdt-section__title">Visibilidade</h2>
+        <span class="tdt-section__count">Últimos 7 dias</span>
+      </div>
+      <div id="visibilidadeBox" class="tdt-kgrid tdt-kgrid--3">
+        <div class="tdt-k">
+          <div class="tdt-k__l"><span class="material-symbols-outlined">visibility</span> Visitas</div>
+          <div class="tdt-k__v" data-vis="visualizacoes">--</div>
+          <div class="tdt-k__d">Viram sua loja</div>
+        </div>
+        <div class="tdt-k">
+          <div class="tdt-k__l"><span class="material-symbols-outlined">chat</span> WhatsApp</div>
+          <div class="tdt-k__v" data-vis="whatsapp">--</div>
+          <div class="tdt-k__d">Chamaram você</div>
+        </div>
+        <div class="tdt-k">
+          <div class="tdt-k__l"><span class="material-symbols-outlined">directions</span> Rotas</div>
+          <div class="tdt-k__v" data-vis="rota">--</div>
+          <div class="tdt-k__d">Pediram como chegar</div>
+        </div>
+      </div>
+    </section>
+
     <!-- FERRAMENTAS -->
     <section>
       <div class="tdt-section__head">
@@ -124,6 +165,9 @@
         </a>
         <a href="/gest_o_de_ofertas_parceiro.html#empresaOffersPushSummary" class="empresa-shortcut-card">
           <span class="material-symbols-outlined">send</span><span>Push e campanhas</span>
+        </a>
+        <a href="/agenda_loja.html" class="empresa-shortcut-card">
+          <span class="material-symbols-outlined">event_available</span><span>Agenda e serviços</span>
         </a>
         <a href="/cartaz_loja.html" class="empresa-shortcut-card">
           <span class="material-symbols-outlined">print</span><span>Cartaz de balcão</span>
@@ -214,6 +258,6 @@
       </a>
     </div>
   </nav>
-  <script src="/dist/stitch-app.min.js?v=20261201-app74"></script>
+  <script src="/dist/stitch-app.min.js?v=20261202-app81"></script>
 </body>
 </html>

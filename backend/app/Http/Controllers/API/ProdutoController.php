@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 class ProdutoController extends Controller
 {
@@ -87,6 +88,8 @@ class ProdutoController extends Controller
                     'points_multiplier' => $multiplicador,
                 ],
             ]);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('Erro ao carregar produtos da empresa', [
                 'empresa_id' => $empresaId,
@@ -135,6 +138,8 @@ class ProdutoController extends Controller
                 'success' => false,
                 'message' => 'Produto nao encontrado',
             ], 404);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('Erro ao carregar produto da empresa', [
                 'empresa_id' => $empresaId,
@@ -183,6 +188,8 @@ class ProdutoController extends Controller
                 'imagem' => 'nullable|string|url',
                 'estoque' => 'nullable|integer|min:0',
                 'pontos_gerados' => 'nullable|integer|min:0',
+                'tipo' => 'nullable|in:produto,servico',
+                'duracao_min' => 'nullable|integer|min:5|max:480|required_if:tipo,servico',
             ]);
 
             $validated['empresa_id'] = $resolvedEmpresaId;
@@ -199,6 +206,8 @@ class ProdutoController extends Controller
                 'success' => false,
                 'message' => 'Empresa nao encontrada para este usuario.',
             ], 404);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('Erro ao criar produto', [
                 'empresa_id' => $empresaId,
@@ -256,6 +265,8 @@ class ProdutoController extends Controller
                 'ativo' => 'sometimes|boolean',
                 'estoque' => 'nullable|integer|min:0',
                 'pontos_gerados' => 'nullable|integer|min:0',
+                'tipo' => 'nullable|in:produto,servico',
+                'duracao_min' => 'nullable|integer|min:5|max:480|required_if:tipo,servico',
             ]);
 
             $produto->update($validated);
@@ -270,6 +281,8 @@ class ProdutoController extends Controller
                 'success' => false,
                 'message' => 'Produto ou empresa nao encontrado para este usuario.',
             ], 404);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('Erro ao atualizar produto', [
                 'empresa_id' => $empresaId,
@@ -330,6 +343,8 @@ class ProdutoController extends Controller
                 'success' => false,
                 'message' => 'Produto ou empresa nao encontrado para este usuario.',
             ], 404);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('Erro ao remover produto', [
                 'empresa_id' => $empresaId,

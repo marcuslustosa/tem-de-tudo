@@ -1037,8 +1037,8 @@
   function getScopeForCurrentPage() {
     const pageGroups = {
       admin: ['dashboard_admin_master', 'gest_o_de_estabelecimentos', 'gest_o_de_usu_rios_master', 'gest_o_de_clientes_master', 'relat_rios_gerais_master', 'tickets_admin_master', 'banners_e_categorias_master', 'configuracoes_admin', 'gestao_pontos'],
-      empresa: ['dashboard_parceiro', 'gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja', 'clientes_fidelizados_loja'],
-      cliente: ['meus_pontos', 'parceiros', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente'],
+      empresa: ['dashboard_parceiro', 'agenda_loja', 'gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja', 'clientes_fidelizados_loja'],
+      cliente: ['meus_pontos', 'explorar', 'parceiros', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente'],
     };
 
     if (page === 'meu_perfil' || page === 'validar_resgate') {
@@ -2058,7 +2058,7 @@
         title: 'Winvo',
         items: [
           { label: 'Início', icon: 'home', href: '/meus_pontos.html', active: ['meus_pontos'] },
-          { label: 'Buscar', icon: 'storefront', href: '/parceiros.html', active: ['parceiros', 'detalhe_do_parceiro'] },
+          { label: 'Explorar', icon: 'explore', href: '/explorar.html', active: ['explorar', 'parceiros', 'detalhe_do_parceiro'] },
           { label: 'QR', icon: 'qr_code_scanner', href: '/validar_resgate.html?modo=vinculo-empresa', active: pageKey === 'cliente:validar_resgate' ? ['validar_resgate'] : [], accent: true },
           { label: 'Novidades', icon: 'notifications', href: '/recompensas.html', active: ['recompensas'] },
         ],
@@ -3087,6 +3087,297 @@
   })();
 
   // ---------------------- Paginas: Cliente ---------------------- //
+  // Baixa o .ics com o token da pessoa e abre no calendario do aparelho.
+  async function baixarIcs(url) {
+    const resposta = await fetch(url, { headers: { Authorization: `Bearer ${localStorage.getItem(STORAGE.token) || ''}` } });
+    if (!resposta.ok) throw new Error('ics');
+    const arquivo = URL.createObjectURL(new Blob([await resposta.text()], { type: 'text/calendar;charset=utf-8' }));
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.location.href = arquivo;
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = arquivo;
+    link.download = 'agendamento.ics';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(arquivo), 10000);
+  }
+
+  // Reserva de horario na pagina da loja: so aparece se a loja tem servicos com duracao.
+  async function montarAgendamento(empresaId) {
+    const caixa = document.getElementById('agendarBox');
+    if (!caixa) return;
+    const { res, data } = await api.request(`/empresas/${empresaId}/produtos`, {}, { requireAuth: false, notify: false });
+    const itens = res?.ok ? (Array.isArray(data?.produtos) ? data.produtos : toArray(data?.data)) : [];
+    const servicos = itens.filter((p) => p && p.tipo === 'servico' && Number(p.duracao_min) > 0 && p.ativo !== false && p.ativo !== 0);
+    if (!servicos.length) return;
+
+    const $ = (id) => document.getElementById(id);
+    const estado = { servico: servicos[0], data: '', hora: '', marca: 0, automatico: true, tentativas: 0 };
+    const brl = (v) => `R$ ${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const hoje = new Date();
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    estado.data = iso(hoje);
+    $('agendarData').min = estado.data;
+    $('agendarData').value = estado.data;
+    caixa.hidden = false;
+
+    const aviso = (texto) => { $('agendarAviso').textContent = texto; $('agendarAviso').hidden = !texto; };
+
+    const desenharServicos = () => {
+      $('agendarServicos').innerHTML = servicos.map((s) => `
+        <button type="button" class="tdt-chip ${s.id === estado.servico.id ? 'is-active' : ''}" data-servico="${escapeHtml(s.id)}">
+          ${escapeHtml(s.nome)} · ${escapeHtml(s.duracao_min)} min · ${escapeHtml(brl(s.preco))}
+        </button>`).join('');
+    };
+
+    const carregarHorarios = async () => {
+      const marca = ++estado.marca;
+      estado.hora = '';
+      $('agendarConfirmar').disabled = true;
+      $('agendarHorarios').innerHTML = '<span class="tdt-k__d">Buscando horários…</span>';
+      const params = new URLSearchParams({ data: estado.data, servico_id: estado.servico.id });
+      const { res, data: corpo } = await api.request(`/empresas/${empresaId}/horarios-livres?${params}`, {}, { requireAuth: false, notify: false });
+      if (marca !== estado.marca) return;
+      const livres = res?.ok ? toArray(corpo?.data) : [];
+      if (!livres.length && res?.ok && estado.automatico && estado.tentativas < 14) {
+        // Hoje ja fechou ou lotou: segue para o primeiro dia com vaga.
+        estado.tentativas += 1;
+        const proximo = new Date(`${estado.data}T12:00:00`);
+        proximo.setDate(proximo.getDate() + 1);
+        estado.data = iso(proximo);
+        $('agendarData').value = estado.data;
+        return carregarHorarios();
+      }
+      $('agendarHorarios').innerHTML = livres.length
+        ? livres.map((h) => `<button type="button" class="tdt-slot" data-hora="${escapeHtml(h)}">${escapeHtml(h)}</button>`).join('')
+        : '<span class="tdt-k__d">Sem horários livres neste dia.</span>';
+    };
+
+    $('agendarServicos').addEventListener('click', (e) => {
+      const botao = e.target.closest('[data-servico]');
+      if (!botao) return;
+      estado.servico = servicos.find((s) => String(s.id) === botao.dataset.servico) || estado.servico;
+      estado.automatico = true;
+      estado.tentativas = 0;
+      desenharServicos();
+      carregarHorarios();
+    });
+    $('agendarData').addEventListener('change', (e) => { estado.automatico = false; estado.data = e.target.value || estado.data; carregarHorarios(); });
+    $('agendarHorarios').addEventListener('click', (e) => {
+      const botao = e.target.closest('[data-hora]');
+      if (!botao) return;
+      estado.hora = botao.dataset.hora;
+      $('agendarHorarios').querySelectorAll('.tdt-slot').forEach((b) => b.classList.toggle('is-active', b === botao));
+      $('agendarConfirmar').disabled = false;
+    });
+
+    $('agendarConfirmar').addEventListener('click', async () => {
+      aviso('');
+      if (!localStorage.getItem(STORAGE.token)) {
+        ui.message('Entre na sua conta para agendar.', 'info');
+        setTimeout(() => { window.location.href = '/entrar.html'; }, 900);
+        return;
+      }
+      $('agendarConfirmar').disabled = true;
+      const { res, data: corpo } = await api.request('/cliente/agendamentos', {
+        method: 'POST',
+        body: JSON.stringify({ empresa_id: Number(empresaId), servico_id: estado.servico.id, inicio: `${estado.data}T${estado.hora}:00-03:00` }),
+      }, { notify: false });
+      if (!res?.ok || corpo?.success === false) {
+        aviso(res?.status === 403 ? 'Só contas de cliente podem agendar.' : (corpo?.message || 'Não foi possível agendar agora.'));
+        carregarHorarios();
+        return;
+      }
+      const ag = corpo.data;
+      const quando = new Date(ag.inicio).toLocaleString('pt-BR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
+      $('agendarFormulario').hidden = true;
+      $('agendarResultado').hidden = false;
+      $('agendarResultado').innerHTML = `
+        <div class="tdt-empty__icon"><span class="material-symbols-outlined">event_available</span></div>
+        <p><strong>Agendado!</strong></p>
+        <p>${escapeHtml(ag.servico?.nome || '')} · ${escapeHtml(quando)}</p>
+        <div class="tdt-agendar__acoes">
+          <button type="button" class="tdt-btn tdt-btn--block" id="agendarIcs"><span class="material-symbols-outlined">event</span> Adicionar ao calendário</button>
+          <button type="button" class="tdt-btn tdt-btn--ghost tdt-btn--block" id="agendarCancelar">Cancelar agendamento</button>
+        </div>`;
+      $('agendarIcs').addEventListener('click', () => baixarIcs(ag.ics_url).catch(() => ui.message('Não foi possível gerar o arquivo agora.', 'error')));
+      $('agendarCancelar').addEventListener('click', async () => {
+        const { res: r } = await api.request(`/cliente/agendamentos/${ag.id}`, { method: 'DELETE' }, { notify: false });
+        if (r?.ok) {
+          ui.message('Agendamento cancelado.', 'success');
+          $('agendarResultado').hidden = true;
+          $('agendarFormulario').hidden = false;
+          carregarHorarios();
+        }
+      });
+    });
+
+    desenharServicos();
+    carregarHorarios();
+  }
+
+  // Pede o aceite de novo quando os termos ou a politica mudam (so para quem esta logado).
+  async function verificarNovoAceite() {
+    try {
+      if (!localStorage.getItem(STORAGE.token) || sessionStorage.getItem('winvo_aceite_adiado')) return;
+      if (['termos', 'termos_empresa', 'privacidade', 'entrar', 'criar_conta', 'acessar_conta', 'escolher-tipo', 'forgot_password', 'reset_password', 'redirect_bridge'].includes(page)) return;
+      const { res, data } = await api.request('/consentimentos', {}, { notify: false });
+      const pendentes = res?.ok && Array.isArray(data?.data?.pendentes) ? data.data.pendentes : [];
+      if (!pendentes.length) return;
+
+      const camada = document.createElement('div');
+      camada.className = 'tdt-modal-overlay';
+      camada.innerHTML = `
+        <div class="tdt-modal-dialog" role="dialog" aria-modal="true" aria-label="Atualização dos termos">
+          <h2 class="tdt-section__title">Atualizamos nossos termos</h2>
+          <p class="tdt-k__d" style="margin:10px 0 14px">Leia os <a href="/termos.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos de uso</a>, os <a href="/termos_empresa.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos para lojas</a> e a <a href="/privacidade.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Política de privacidade</a>. Para continuar usando o Winvo, precisamos do seu aceite.</p>
+          <div class="tdt-agendar__acoes">
+            <button type="button" class="tdt-btn tdt-btn--block" id="aceiteConfirmar">Li e aceito</button>
+            <button type="button" class="tdt-btn tdt-btn--ghost tdt-btn--block" id="aceiteDepois">Agora não</button>
+          </div>
+        </div>`;
+      document.body.appendChild(camada);
+      camada.querySelector('#aceiteDepois').addEventListener('click', () => {
+        try { sessionStorage.setItem('winvo_aceite_adiado', '1'); } catch { /* sem armazenamento */ }
+        camada.remove();
+      });
+      camada.querySelector('#aceiteConfirmar').addEventListener('click', async () => {
+        await Promise.all(pendentes.map((tipo) => api.request('/consentimentos', { method: 'POST', body: JSON.stringify({ tipo }) }, { notify: false })));
+        camada.remove();
+      });
+    } catch { /* o aviso e opcional: nunca atrapalha a tela */ }
+  }
+
+  // Cabecalho ganha linha e desfoque quando a tela rola, como nos apps nativos.
+  function ativarBarraNoScroll() {
+    const barra = document.querySelector('.tdt-appbar');
+    if (!barra) return;
+    const atualizar = () => barra.classList.toggle('is-stuck', window.scrollY > 4);
+    window.addEventListener('scroll', atualizar, { passive: true });
+    atualizar();
+  }
+
+  // Puxar para atualizar so no app instalado (no navegador o proprio navegador faz isso).
+  function ativarPuxarParaAtualizar() {
+    const instalado = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
+    if (!instalado) return;
+    const indicador = document.createElement('div');
+    indicador.className = 'tdt-ptr';
+    indicador.setAttribute('aria-hidden', 'true');
+    indicador.innerHTML = '<span class="material-symbols-outlined">refresh</span>';
+    document.body.appendChild(indicador);
+    const LIMITE = 80;
+    let inicioY = null;
+    let distancia = 0;
+    const zerar = () => {
+      indicador.classList.remove('is-visible', 'is-ready');
+      indicador.style.transform = '';
+      inicioY = null;
+      distancia = 0;
+    };
+    document.addEventListener('touchstart', (evento) => {
+      const bloqueado = evento.target.closest?.('.leaflet-container, .tdt-modal-overlay, input, textarea, select, [data-no-ptr]');
+      inicioY = window.scrollY <= 0 && evento.touches.length === 1 && !bloqueado ? evento.touches[0].clientY : null;
+    }, { passive: true });
+    document.addEventListener('touchmove', (evento) => {
+      if (inicioY === null) return;
+      distancia = evento.touches[0].clientY - inicioY;
+      if (distancia <= 0) { zerar(); return; }
+      const visivel = Math.min(distancia, 120);
+      indicador.classList.add('is-visible');
+      indicador.classList.toggle('is-ready', distancia >= LIMITE);
+      indicador.style.transform = `translateY(${visivel - 64}px) rotate(${visivel * 3}deg)`;
+    }, { passive: true });
+    document.addEventListener('touchend', () => {
+      if (inicioY !== null && distancia >= LIMITE) {
+        indicador.classList.add('is-loading');
+        window.location.reload();
+        return;
+      }
+      zerar();
+    }, { passive: true });
+  }
+
+  // Arrastar a alca da janela para baixo fecha (folha inferior).
+  function ativarFolhas() {
+    const preparar = (camada) => {
+      const folha = camada.querySelector?.('.tdt-modal-dialog');
+      if (!folha || folha.dataset.folha) return;
+      folha.dataset.folha = '1';
+      let y0 = null;
+      let dy = 0;
+      folha.addEventListener('touchstart', (evento) => {
+        const dentroDaAlca = evento.touches[0].clientY - folha.getBoundingClientRect().top <= 56;
+        y0 = dentroDaAlca && evento.touches.length === 1 ? evento.touches[0].clientY : null;
+        dy = 0;
+      }, { passive: true });
+      folha.addEventListener('touchmove', (evento) => {
+        if (y0 === null) return;
+        dy = Math.max(0, evento.touches[0].clientY - y0);
+        folha.style.transition = 'none';
+        folha.style.transform = `translateY(${dy}px)`;
+      }, { passive: true });
+      folha.addEventListener('touchend', () => {
+        if (y0 === null) return;
+        folha.style.transition = '';
+        if (dy > 110) {
+          const fechar = camada.querySelector('[data-sheet-close], [aria-label="Fechar"], #aceiteDepois');
+          if (fechar) fechar.click(); else camada.remove();
+        } else {
+          folha.style.transform = '';
+        }
+        y0 = null;
+      });
+    };
+    document.querySelectorAll('.tdt-modal-overlay').forEach(preparar);
+    new MutationObserver((mudancas) => mudancas.forEach((m) => m.addedNodes.forEach((no) => {
+      if (no.nodeType !== 1) return;
+      if (no.matches?.('.tdt-modal-overlay')) preparar(no);
+      no.querySelectorAll?.('.tdt-modal-overlay').forEach(preparar);
+    }))).observe(document.body, { childList: true, subtree: true });
+  }
+
+  // Toque leve no celular ao apertar botoes (so onde o aparelho permite e sem reduzir movimento).
+  function ativarVibracaoLeve() {
+    if (!navigator.vibrate || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+    document.addEventListener('pointerdown', (evento) => {
+      if (evento.pointerType === 'touch' && evento.target.closest?.('.tdt-btn, .tdt-chip, .tdt-slot, .app-mobile-dock__item, .tdt-segmented button')) navigator.vibrate(8);
+    }, { passive: true });
+  }
+
+  // Contagem anonima para o painel da loja; falha em silencio e nao guarda quem clicou.
+  function registrarEventoLoja(empresaId, tipo) {
+    if (!empresaId) return;
+    try {
+      if (tipo === 'visualizacao') {
+        const marca = `winvo_vis_${empresaId}`;
+        if (sessionStorage.getItem(marca)) return;
+        sessionStorage.setItem(marca, '1');
+      }
+      fetch(`/api/empresas/${encodeURIComponent(empresaId)}/eventos`, {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ tipo }),
+      }).catch(() => null);
+    } catch { /* sem armazenamento: ignora */ }
+  }
+
+  const EXPLORAR_CONSENT_KEY = 'winvo_localizacao_aceita';
+
+  function pedirLocalizacaoExplorar() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) return resolve({ erro: 'indisponivel' });
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        (err) => resolve({ erro: err && err.code === 1 ? 'negado' : 'falhou' }),
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+      );
+    });
+  }
+
   const cliente = {
     async dashboard() {
       {
@@ -3585,6 +3876,234 @@
     },
 
 
+    async explorar() {
+      const $ = (id) => document.getElementById(id);
+      const consent = $('explorarConsentimento');
+      const resultado = $('explorarResultado');
+      const lista = $('explorarLista');
+      const mapaEl = $('explorarMapa');
+      const aviso = $('explorarAviso');
+      const estado = {
+        coords: null, categoria: '', q: '', aberto: false, promo: false, raio: 5,
+        pagina: 1, itens: [], temMais: false, view: 'lista', carregamento: 0,
+        mapa: null, camada: null, tiles: undefined,
+      };
+
+      const lerAceite = () => { try { return localStorage.getItem(EXPLORAR_CONSENT_KEY) === '1'; } catch { return false; } };
+      const gravarAceite = () => { try { localStorage.setItem(EXPLORAR_CONSENT_KEY, '1'); } catch { /* modo privado */ } };
+      const formatarDistancia = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${String(km).replace('.', ',')} km`);
+      const mostrarAviso = (texto) => { aviso.textContent = texto; aviso.hidden = !texto; };
+
+      const mostrarEstado = (nome) => {
+        $('explorarSkeleton').hidden = nome !== 'skeleton';
+        $('explorarVazio').hidden = nome !== 'vazio';
+        $('explorarErro').hidden = nome !== 'erro';
+        lista.hidden = nome !== 'lista' || estado.view === 'mapa';
+        $('explorarMais').hidden = nome !== 'lista' || !estado.temMais || estado.view === 'mapa';
+      };
+
+      const renderItem = (item) => {
+        const tags = [
+          item.aberto_agora ? '<span class="tdt-pill tdt-pill--ok">Aberto agora</span>' : '',
+          item.tem_promocao ? '<span class="tdt-pill tdt-pill--info">Promoção</span>' : '',
+        ].join('');
+        const sub = [item.categoria, formatarDistancia(item.distancia_km)].filter(Boolean).join(' · ');
+        return `
+          <a class="tdt-cell" href="/detalhe_do_parceiro.html?id=${escapeHtml(encodeURIComponent(item.id))}">
+            <img class="tdt-cell__img" src="${escapeHtml(safeImage(item.logo))}" alt="" loading="lazy" />
+            <div class="tdt-cell__body">
+              <p class="tdt-cell__nome">${escapeHtml(item.nome)}</p>
+              <p class="tdt-cell__sub">${escapeHtml(sub)}</p>
+              ${tags ? `<div class="tdt-cell__tags">${tags}</div>` : ''}
+            </div>
+            <span class="material-symbols-outlined tdt-cell__chev" aria-hidden="true">chevron_right</span>
+          </a>`;
+      };
+
+      const garantirMapa = async () => {
+        if (estado.mapa) return true;
+        if (!window.L || !estado.coords) return false;
+        if (estado.tiles === undefined) {
+          const { res, data } = await api.request('/mapa/config', {}, { requireAuth: false, notify: false });
+          estado.tiles = res?.ok ? data : null;
+        }
+        if (!estado.tiles?.tiles_url) return false;
+        estado.mapa = window.L.map(mapaEl, { zoomControl: false }).setView([estado.coords.lat, estado.coords.lng], 14);
+        window.L.tileLayer(estado.tiles.tiles_url, { maxZoom: 19, attribution: estado.tiles.attribution || '' }).addTo(estado.mapa);
+        estado.camada = window.L.layerGroup().addTo(estado.mapa);
+        return true;
+      };
+
+      const atualizarMapa = () => {
+        if (!estado.mapa) return;
+        const L = window.L;
+        estado.camada.clearLayers();
+        const pontos = [[estado.coords.lat, estado.coords.lng]];
+        L.marker(pontos[0], {
+          icon: L.divIcon({ className: 'tdt-marker', html: '<div class="tdt-marker__eu"></div>', iconSize: [18, 18] }),
+          interactive: false, keyboard: false,
+        }).addTo(estado.camada);
+        estado.itens.forEach((item) => {
+          const ponto = [item.latitude, item.longitude];
+          pontos.push(ponto);
+          L.marker(ponto, {
+            icon: L.divIcon({
+              className: 'tdt-marker',
+              html: '<div class="tdt-marker__pino"><span class="material-symbols-outlined">storefront</span></div>',
+              iconSize: [36, 36], iconAnchor: [18, 36], popupAnchor: [0, -34],
+            }),
+            title: item.nome,
+          }).addTo(estado.camada).bindPopup(
+            `<a href="/detalhe_do_parceiro.html?id=${escapeHtml(encodeURIComponent(item.id))}">${escapeHtml(item.nome)}</a><br>${escapeHtml(formatarDistancia(item.distancia_km))}`,
+          );
+        });
+        if (pontos.length > 1) estado.mapa.fitBounds(pontos, { padding: [40, 40], maxZoom: 16 });
+        else estado.mapa.setView(pontos[0], 14);
+      };
+
+      const desenhar = () => {
+        lista.innerHTML = estado.itens.map(renderItem).join('');
+        mostrarEstado(estado.itens.length ? 'lista' : 'vazio');
+        atualizarMapa();
+      };
+
+      const carregar = async (reiniciar) => {
+        if (!estado.coords) return;
+        if (reiniciar) { estado.pagina = 1; estado.itens = []; }
+        const marca = ++estado.carregamento;
+        if (reiniciar) mostrarEstado('skeleton');
+        const params = new URLSearchParams({
+          lat: estado.coords.lat, lng: estado.coords.lng, raio_km: estado.raio, pagina: estado.pagina, por_pagina: 20,
+        });
+        if (estado.categoria) params.set('categoria', estado.categoria);
+        if (estado.q) params.set('q', estado.q);
+        if (estado.aberto) params.set('aberto_agora', '1');
+        if (estado.promo) params.set('com_promocao', '1');
+        let res = null;
+        let data = null;
+        try {
+          ({ res, data } = await api.request(`/descobrir?${params}`, {}, { requireAuth: false, notify: false }));
+        } catch { res = null; }
+        if (marca !== estado.carregamento) return;
+        if (!res || !res.ok || data?.success === false) { mostrarEstado('erro'); return; }
+        estado.itens = estado.itens.concat(Array.isArray(data?.data) ? data.data : []);
+        estado.temMais = Boolean(data?.tem_mais);
+        desenhar();
+      };
+
+      const iniciar = (coords) => {
+        estado.coords = coords;
+        consent.hidden = true;
+        resultado.hidden = false;
+        carregar(true);
+      };
+
+      const trocarVisao = async (visao) => {
+        estado.view = visao;
+        document.querySelectorAll('[data-explorar-view]').forEach((botao) => {
+          const ativo = botao.dataset.explorarView === visao;
+          botao.classList.toggle('is-active', ativo);
+          botao.setAttribute('aria-pressed', String(ativo));
+        });
+        const querMapa = visao === 'mapa';
+        if (querMapa && !(await garantirMapa())) {
+          $('explorarMapaAviso').hidden = false;
+          estado.view = 'lista';
+          return trocarVisao('lista');
+        }
+        $('explorarMapaAviso').hidden = true;
+        mapaEl.hidden = !querMapa;
+        if (querMapa) { estado.mapa.invalidateSize(); atualizarMapa(); }
+        mostrarEstado(estado.itens.length ? 'lista' : 'vazio');
+        return null;
+      };
+
+      const carregarCategorias = async () => {
+        const { res, data } = await api.request('/categorias', {}, { requireAuth: false, notify: false });
+        const categorias = res?.ok && Array.isArray(data?.data) ? data.data : [];
+        const tudo = '<button type="button" class="tdt-chip is-active" data-slug=""><span class="material-symbols-outlined">grid_view</span>Tudo</button>';
+        $('explorarChips').innerHTML = tudo + categorias.map((c) => `
+          <button type="button" class="tdt-chip" data-slug="${escapeHtml(c.slug)}">
+            ${c.icone ? `<span class="material-symbols-outlined">${escapeHtml(c.icone)}</span>` : ''}${escapeHtml(c.name)}
+          </button>`).join('');
+      };
+
+      $('explorarChips').addEventListener('click', (evento) => {
+        const chip = evento.target.closest('[data-slug]');
+        if (!chip) return;
+        estado.categoria = chip.dataset.slug;
+        $('explorarChips').querySelectorAll('.tdt-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
+        carregar(true);
+      });
+
+      document.querySelectorAll('[data-explorar-filtro]').forEach((botao) => botao.addEventListener('click', () => {
+        const chave = botao.dataset.explorarFiltro === 'aberto' ? 'aberto' : 'promo';
+        estado[chave] = !estado[chave];
+        botao.classList.toggle('is-active', estado[chave]);
+        botao.setAttribute('aria-pressed', String(estado[chave]));
+        carregar(true);
+      }));
+
+      document.querySelectorAll('[data-explorar-raio]').forEach((botao) => botao.addEventListener('click', () => {
+        estado.raio = Number(botao.dataset.explorarRaio);
+        document.querySelectorAll('[data-explorar-raio]').forEach((b) => {
+          b.classList.toggle('is-active', b === botao);
+          b.setAttribute('aria-pressed', String(b === botao));
+        });
+        carregar(true);
+      }));
+
+      document.querySelectorAll('[data-explorar-view]').forEach((botao) => botao.addEventListener('click', () => trocarVisao(botao.dataset.explorarView)));
+      $('explorarMais').addEventListener('click', () => { estado.pagina += 1; carregar(false); });
+      $('explorarTentar').addEventListener('click', () => carregar(true));
+      $('explorarMudarLocal').addEventListener('click', () => { resultado.hidden = true; consent.hidden = false; });
+
+      let espera = null;
+      $('explorarBusca').addEventListener('input', (evento) => {
+        clearTimeout(espera);
+        espera = setTimeout(() => { estado.q = evento.target.value.trim(); carregar(true); }, 350);
+      });
+      $('explorarForm').addEventListener('submit', (evento) => evento.preventDefault());
+
+      $('explorarUsarLocalizacao').addEventListener('click', async () => {
+        gravarAceite();
+        if (localStorage.getItem(STORAGE.token)) api.request('/consentimentos', { method: 'POST', body: JSON.stringify({ tipo: 'localizacao' }) }, { notify: false }).catch(() => null);
+        mostrarAviso('');
+        const resposta = await pedirLocalizacaoExplorar();
+        if (resposta.erro) {
+          mostrarAviso(resposta.erro === 'negado'
+            ? 'O aparelho não deixou usar a localização. Informe sua cidade ou endereço abaixo.'
+            : 'Não conseguimos obter a sua localização. Informe sua cidade ou endereço abaixo.');
+          return;
+        }
+        iniciar(resposta);
+      });
+
+      $('explorarEndereco').addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+        const texto = $('explorarEnderecoTexto').value.trim();
+        if (texto.length < 5) { mostrarAviso('Digite pelo menos 5 letras da cidade, bairro ou endereço.'); return; }
+        mostrarAviso('Procurando…');
+        const { res, data } = await api.request(`/geocodificar?${new URLSearchParams({ q: texto })}`, {}, { requireAuth: false, notify: false });
+        if (!res?.ok || data?.success === false) { mostrarAviso(data?.message || 'Não encontramos esse endereço. Tente incluir a cidade.'); return; }
+        mostrarAviso('');
+        iniciar({ lat: data.lat, lng: data.lng });
+      });
+
+      await carregarCategorias();
+
+      // Só pede a localização sozinho se a pessoa já aceitou e o aparelho já permitiu.
+      if (lerAceite() && navigator.permissions?.query) {
+        try {
+          const permissao = await navigator.permissions.query({ name: 'geolocation' });
+          if (permissao.state === 'granted') {
+            const resposta = await pedirLocalizacaoExplorar();
+            if (!resposta.erro) iniciar(resposta);
+          }
+        } catch { /* sem a API de permissões: mostra o aviso normal */ }
+      }
+    },
+
     async parceiros() {
       const stored = auth.getStored();
       const viewer = auth.normalizeUser(stored?.user);
@@ -3667,6 +4186,7 @@
         : `${km.toFixed(1).replace('.', ',')} km`);
 
       const requestLocation = () => new Promise((resolve) => {
+        if (localStorage.getItem('winvo_localizacao_aceita') !== '1') return resolve(null);
         if (!navigator.geolocation) return resolve(null);
         navigator.geolocation.getCurrentPosition(
           (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
@@ -3891,6 +4411,8 @@
           ui.setPageState('empty', data?.message || 'Empresa indisponivel no momento.');
           return;
         }
+        registrarEventoLoja(selectedCompanyId, 'visualizacao');
+        montarAgendamento(selectedCompanyId);
         const publicPromotionsResponse = await api.request(`/empresas/${selectedCompanyId}/promocoes`, {}, { requireAuth: false, notify: false });
         const publicReviewsResponse = await api.request(`/empresas/${selectedCompanyId}/avaliacoes`, {}, { requireAuth: false, notify: false });
         const publicPromotions = toArray(publicPromotionsResponse.data?.data || publicPromotionsResponse.data);
@@ -4563,6 +5085,7 @@
         setText('partner-rating-stars', renderStars(rating), renderStars(0));
 
         setLink('partnerWhatsappLink', companyInfo.whatsapp, (value) => `https://wa.me/${String(value).replace(/\D/g, '')}`);
+        document.getElementById('partnerWhatsappLink')?.addEventListener('click', () => registrarEventoLoja(selectedCompanyId, 'whatsapp'));
         setLink('partnerInstagramLink', companyInfo.instagram, (value) => String(value).startsWith('http') ? value : `https://instagram.com/${String(value).replace(/^@/, '')}`);
         setLink('partnerFacebookLink', companyInfo.facebook, (value) => String(value).startsWith('http') ? value : `https://facebook.com/${String(value).replace(/^@/, '')}`);
 
@@ -4688,6 +5211,7 @@
         if (mapsBtn && mapsQuery) {
           mapsBtn.hidden = false;
           mapsBtn.addEventListener('click', () => {
+            registrarEventoLoja(selectedCompanyId, 'rota');
             window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`, '_blank', 'noopener');
           });
         }
@@ -5971,9 +6495,106 @@
 
   // ---------------------- Paginas: Estabelecimento ---------------------- //
   const empresa = {
+    async agendaLoja() {
+      if (!(await auth.guard(['empresa']))) return;
+      const $ = (id) => document.getElementById(id);
+      const dias = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+      const brl = (v) => `R$ ${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      let extras = [];
+
+      const desenharExpediente = (linhas) => {
+        const principal = new Map();
+        extras = [];
+        linhas.forEach((l) => { if (principal.has(l.dia_semana)) extras.push(l); else principal.set(l.dia_semana, l); });
+        $('agendaDias').innerHTML = dias.map((nome, dia) => {
+          const l = principal.get(dia);
+          return `
+            <div class="tdt-agenda__dia" data-dia="${dia}">
+              <label class="tdt-agenda__nome"><input type="checkbox" data-aberto ${l ? 'checked' : ''} /> ${escapeHtml(nome)}</label>
+              <input type="time" data-abre value="${escapeHtml(l?.abre || '09:00')}" aria-label="Abre às" />
+              <span aria-hidden="true">às</span>
+              <input type="time" data-fecha value="${escapeHtml(l?.fecha || '18:00')}" aria-label="Fecha às" />
+            </div>`;
+        }).join('');
+      };
+
+      const carregarExpediente = async () => {
+        const { res, data } = await api.request('/empresa/horarios', {}, { notify: false });
+        desenharExpediente(res?.ok ? toArray(data?.data) : []);
+      };
+
+      $('agendaSalvar').addEventListener('click', async () => {
+        const horarios = [...document.querySelectorAll('.tdt-agenda__dia')]
+          .filter((linha) => linha.querySelector('[data-aberto]').checked)
+          .map((linha) => ({ dia_semana: Number(linha.dataset.dia), abre: linha.querySelector('[data-abre]').value, fecha: linha.querySelector('[data-fecha]').value }));
+        const { res, data } = await api.request('/empresa/horarios', { method: 'PUT', body: JSON.stringify({ horarios: horarios.concat(extras) }) }, { notify: false });
+        ui.message(res?.ok ? 'Horários salvos.' : (data?.message || 'Confira os horários informados.'), res?.ok ? 'success' : 'error');
+      });
+
+      const carregarServicos = async () => {
+        const { res, data } = await api.request('/empresa/servicos', {}, { notify: false });
+        const itens = res?.ok ? toArray(data?.data) : [];
+        $('agendaServicosVazio').hidden = itens.length > 0;
+        $('agendaServicos').innerHTML = itens.map((s) => `
+          <div class="tdt-cell">
+            <div class="tdt-cell__body">
+              <p class="tdt-cell__nome">${escapeHtml(s.nome)}</p>
+              <p class="tdt-cell__sub">${escapeHtml(s.duracao_min)} min · ${escapeHtml(brl(s.preco))}</p>
+            </div>
+            <button type="button" class="tdt-icon-btn" data-remover="${escapeHtml(s.id)}" aria-label="Remover ${escapeHtml(s.nome)}"><span class="material-symbols-outlined">delete</span></button>
+          </div>`).join('');
+      };
+
+      $('agendaServicos').addEventListener('click', async (e) => {
+        const botao = e.target.closest('[data-remover]');
+        if (!botao) return;
+        const { res } = await api.request(`/empresa/produtos/${botao.dataset.remover}`, { method: 'DELETE' }, { notify: false });
+        if (res?.ok) carregarServicos();
+      });
+
+      $('agendaNovoServico').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const corpo = { nome: $('servicoNome').value.trim(), preco: Number($('servicoPreco').value || 0), tipo: 'servico', duracao_min: Number($('servicoDuracao').value || 0) };
+        if (!corpo.nome || !corpo.duracao_min) { ui.message('Informe o nome e a duração.', 'error'); return; }
+        const { res, data } = await api.request('/empresa/produtos', { method: 'POST', body: JSON.stringify(corpo) }, { notify: false });
+        if (!res?.ok) { ui.message(data?.message || 'Não foi possível salvar o serviço.', 'error'); return; }
+        e.target.reset();
+        carregarServicos();
+      });
+
+      const carregarAgenda = async () => {
+        const { res, data } = await api.request('/empresa/agenda', {}, { notify: false });
+        if (!res?.ok) return;
+        $('agendaLink').value = data.link_assinatura || '';
+        const itens = toArray(data.data);
+        $('agendaVazia').hidden = itens.length > 0;
+        $('agendaProximos').innerHTML = itens.map((a) => `
+          <div class="tdt-cell">
+            <div class="tdt-cell__body">
+              <p class="tdt-cell__nome">${escapeHtml(a.servico)} · ${escapeHtml(a.cliente)}</p>
+              <p class="tdt-cell__sub">${escapeHtml(new Date(a.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }))}</p>
+            </div>
+          </div>`).join('');
+      };
+
+      $('agendaCopiar').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('agendaLink').value); ui.message('Link copiado.', 'success'); } catch { /* sem permissao da area de transferencia */ }
+      });
+
+      await Promise.all([carregarExpediente(), carregarServicos(), carregarAgenda()]);
+    },
+
     async dashboard() {
       if (!(await auth.guard(['empresa']))) return;
       ui.setPageState('loading', 'Carregando painel da empresa...');
+      api.request('/empresa/visibilidade', {}, { notify: false }).then(({ res, data }) => {
+        const caixa = document.getElementById('visibilidadeBox');
+        if (!caixa || !res?.ok || !data?.data) return;
+        const total = (valor) => new Intl.NumberFormat('pt-BR').format(Number(valor) || 0);
+        caixa.querySelector('[data-vis="visualizacoes"]').textContent = total(data.data.visualizacoes);
+        caixa.querySelector('[data-vis="whatsapp"]').textContent = total(data.data.whatsapp);
+        caixa.querySelector('[data-vis="rota"]').textContent = total(data.data.rota);
+      }).catch(() => null);
       const currentUser = await auth.ensure();
       const [promos, resumo, qrcodes, pushConfigResponse, perfilResponse] = await Promise.all([
         api.request('/empresa/promocoes'),
@@ -9882,6 +10503,10 @@
         if (res.ok && data?.success !== false) {
           saldoAtual = Number(data?.data?.creditos || 0);
           if (saldoEl) saldoEl.textContent = brl(saldoAtual);
+          const linkEl = document.getElementById('revLink');
+          if (linkEl) linkEl.value = data?.data?.link || '';
+          const codigoEl = document.getElementById('revCodigo');
+          if (codigoEl) codigoEl.textContent = data?.data?.codigo_indicacao || '--';
           if (vencEl) {
             vencEl.textContent = data?.data?.vencimento
               ? `Seu acesso vence em ${formatDatePtBr(data.data.vencimento)}`
@@ -9889,6 +10514,31 @@
           }
         }
       };
+
+      const loadComissoes = async () => {
+        const { res, data } = await api.request('/revenda/comissoes', {}, { notify: false });
+        if (!res.ok || data?.success === false) return;
+        const dados = data?.data || {};
+        const total = document.getElementById('revComissaoMes');
+        if (total) total.textContent = brl((dados.total_centavos || 0) / 100);
+        const pendente = document.getElementById('revComissaoPendente');
+        if (pendente) pendente.textContent = dados.pendente_centavos ? `${brl(dados.pendente_centavos / 100)} a receber` : ' ';
+        const ativadas = document.getElementById('revAtivadasMes');
+        if (ativadas) ativadas.textContent = String(dados.empresas_ativadas || 0);
+      };
+
+      document.getElementById('revCopiar')?.addEventListener('click', async () => {
+        const link = document.getElementById('revLink')?.value || '';
+        if (!link) return;
+        try {
+          if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+            await navigator.share({ title: 'Winvo', text: 'Crie a conta da sua loja no Winvo', url: link });
+          } else {
+            await navigator.clipboard.writeText(link);
+            ui.message('Link copiado.', 'success');
+          }
+        } catch { /* a pessoa cancelou o compartilhamento */ }
+      });
 
       const loadEmpresas = async () => {
         const { res, data } = await api.request('/revenda/empresas', {}, { notify: false });
@@ -9991,7 +10641,7 @@
           if (res.ok && data?.success !== false) {
             ui.message(data?.message || 'Estabelecimento criado.', 'success');
             close();
-            await Promise.all([loadSaldo(), loadEmpresas()]);
+            await Promise.all([loadSaldo(), loadEmpresas(), loadComissoes()]);
             return;
           }
           aviso(data?.message || 'Não foi possível criar o estabelecimento.', 'error');
@@ -10003,7 +10653,7 @@
       };
 
       document.getElementById('btnRevNovaEmpresa')?.addEventListener('click', openCreate);
-      await Promise.all([loadSaldo(), loadEmpresas()]);
+      await Promise.all([loadSaldo(), loadEmpresas(), loadComissoes()]);
     },
   };
 
@@ -10306,6 +10956,7 @@
     meus_pontos: cliente.dashboard,
     revenda_painel: revenda.painel,
     parceiros: cliente.parceiros,
+    explorar: cliente.explorar,
     detalhe_do_parceiro: cliente.detalheParceiro,
     recompensas: cliente.recompensas,
     hist_rico_de_uso: cliente.historico,
@@ -10394,6 +11045,8 @@
         if (perfil === 'empresa') {
           delete payload.data_nascimento;
           payload.responsavel = responsavel;
+          const vendedor = (() => { try { return sessionStorage.getItem('winvo_vendedor'); } catch { return null; } })();
+          if (vendedor) payload.codigo_vendedor = vendedor;
           payload.nome_fantasia = nomeFantasia?.value?.trim() || '';
           payload.cnpj = cnpj?.value || '';
           payload.endereco = end?.value || '';
@@ -10481,6 +11134,7 @@
 
     // Empresa
     dashboard_parceiro: empresa.dashboard,
+    agenda_loja: empresa.agendaLoja,
     clientes_fidelizados_loja: empresa.clientes,
     gest_o_de_ofertas_parceiro: empresa.promocoes,
     minhas_campanhas_loja: empresa.campanhas,
@@ -10861,7 +11515,16 @@
     });
   }
 
+  // O link do vendedor (?vendedor=CODIGO) vale ate a pessoa concluir o cadastro, mesmo trocando de tela.
+  function capturarCodigoVendedor() {
+    try {
+      const codigo = new URLSearchParams(window.location.search).get('vendedor');
+      if (codigo && /^[A-Za-z0-9]{1,20}$/.test(codigo)) sessionStorage.setItem('winvo_vendedor', codigo.toUpperCase());
+    } catch { /* sem armazenamento: o codigo nao e guardado */ }
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
+    capturarCodigoVendedor();
     normalizeBrandingVisuals();
     normalizePageEncodingArtifacts();
     mountAdminMobileLogout();
@@ -10877,6 +11540,10 @@
     wireUtilityButtons();
     wirePushButtons();
     mountInstallPrompt();
+    ativarBarraNoScroll();
+    ativarPuxarParaAtualizar();
+    ativarFolhas();
+    ativarVibracaoLeve();
     consumeAccessNotice();
     const handler = handlers[page];
     if (handler) {
@@ -10888,6 +11555,7 @@
         ui.message('Erro ao carregar pagina.', 'error');
       }
     }
+    verificarNovoAceite();
     window.__tdtAppReady = true;
     window.dispatchEvent(new CustomEvent('tdt-app-ready', { detail: { page } }));
   });

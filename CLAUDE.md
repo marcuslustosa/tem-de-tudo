@@ -73,6 +73,18 @@ O app foi desenvolvido para **SQLite/MySQL** (tolerantes) mas roda em **PostgreS
 - Variáveis relevantes: `SEED_ON_START` (roda seed em todo deploy se `true`),
   `RUN_MIGRATIONS_ON_START`. Banco via `DATABASE_URL` / `DB_SSLMODE=prefer`.
 
+## Winvo como vitrine local (fase 1)
+
+- **Servidor:** Nginx + PHP-FPM ([Dockerfile](Dockerfile), [backend/docker/](backend/docker/)); `ROLE=all|web|worker` separa web de fila/agendador (só um `worker`). Detalhes em [docs/infra/](docs/infra/).
+- **Redis** só entra se `REDIS_URL` existir (cache, sessão, fila); sem ele tudo segue em arquivo/banco. Pooler de conexões: `DB_POOLER_URL`.
+- **Busca por perto:** `GET /api/descobrir` ([DescobrirService](backend/app/Services/DescobrirService.php)): caixa no banco, distância em PHP, cache de 60 s por célula de ~1 km. Lojas ganham coordenadas por job (`GeocodificarEmpresa`, Nominatim, 1/s); lojas antigas: `php artisan empresas:geocodificar`. Mapa: Leaflet local + `MAPA_TILES_URL` (sem ela, em produção o mapa some e a lista continua).
+- **Categorias:** 30 fixas (migration `marketplace_categorias_catalogo`); texto livre vira `categoria_id` por [CategoriaPorTexto](backend/app/Support/CategoriaPorTexto.php). O cadastro público grava por `DB::table()`, então chama `Empresa::aposCadastro()` à mão.
+- **Plano** `winvo` (R$ 79); `taxa_entrega_centavos` fica reservada, sem cobrança. Vendedor: `users.codigo_indicacao`, `empresas.revenda_id`, comissão em `WINVO_COMISSAO_CENTAVOS` (0 = desligada), gerada na primeira fatura paga da loja.
+- **Agenda:** `AgendamentoService` (reserva sem conflito, índice parcial único) e `.ics` por `IcsBuilder`; feed assinável `/api/agenda/{token}.ics`.
+- **LGPD:** aceite versionado em `consentimentos` (`ConsentimentoService::VERSAO_ATUAL`; mudar os textos = subir a versão). Dados do controlador vêm de `LEGAL_CONTROLADOR_NOME`, `LEGAL_CONTROLADOR_CNPJ`, `LEGAL_ENCARREGADO_EMAIL`.
+- **App:** `public/sw-push.js` é o único service worker (push + cache offline; nunca guarda resposta com `Authorization`). Imagens de abertura do iOS em `public/img/splash/`.
+- Teste de carga e massa de dados: [docs/infra/teste-de-carga.md](docs/infra/teste-de-carga.md).
+
 ## Convenções
 
 - Mensagens de commit **nunca** levam linha de co-autoria (sem `Co-Authored-By` de IA).

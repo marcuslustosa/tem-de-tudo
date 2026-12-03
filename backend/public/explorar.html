@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="theme-color" content="#0d0d11" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+  <title>Winvo - Explorar</title>
+  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="apple-touch-startup-image" href="/img/splash/430x932-3x-claro.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/430x932-3x-escuro.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/393x852-3x-claro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/393x852-3x-escuro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/428x926-3x-claro.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/428x926-3x-escuro.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/390x844-3x-claro.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/390x844-3x-escuro.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x812-3x-claro.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x812-3x-escuro.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-3x-claro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-3x-escuro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-2x-claro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-2x-escuro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-claro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-escuro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="preload" href="/fonts/material-symbols-winvo.woff2" as="font" type="font/woff2" crossorigin />
+  <link href="/css/fonts.css?v=20261202-f5" rel="stylesheet" />
+  <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261202-ui70" rel="stylesheet" />
+  <link href="/js/lib/leaflet/leaflet.css" rel="stylesheet" />
+  <script src="/js/tdt-app.js?v=20260728-ui46"></script>
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body data-page="explorar">
+  <header class="tdt-appbar" id="explorarAppbar">
+    <div class="tdt-appbar__inner">
+      <div class="tdt-appbar__greet">
+        <span class="tdt-appbar__hello">Explorar</span>
+        <span class="tdt-appbar__sub">O que tem perto de você</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="tdt-home tdt-explorar">
+    <form class="tdt-searchbar" role="search" id="explorarForm">
+      <span class="material-symbols-outlined tdt-searchbar__icon" aria-hidden="true">search</span>
+      <input id="explorarBusca" type="search" placeholder="Loja, produto ou serviço" autocomplete="off" enterkeyhint="search" aria-label="Buscar lojas, produtos ou serviços" maxlength="80" />
+    </form>
+
+    <nav class="tdt-chips" id="explorarChips" aria-label="Categorias"></nav>
+
+    <section class="tdt-panel tdt-explorar__consent" id="explorarConsentimento">
+      <div class="tdt-explorar__icone"><span class="material-symbols-outlined">near_me</span></div>
+      <h2 class="tdt-section__title">Lojas perto de você</h2>
+      <p class="tdt-explorar__texto">Usamos a sua localização só para mostrar o que há por perto. Ela não fica guardada em nossos servidores.</p>
+      <button type="button" id="explorarUsarLocalizacao" class="tdt-btn tdt-btn--block">
+        <span class="material-symbols-outlined">my_location</span> Usar minha localização
+      </button>
+      <p class="tdt-explorar__ou">ou informe onde você está</p>
+      <form id="explorarEndereco" class="tdt-searchbar" role="search">
+        <span class="material-symbols-outlined tdt-searchbar__icon" aria-hidden="true">pin_drop</span>
+        <input id="explorarEnderecoTexto" type="text" placeholder="Cidade, bairro ou endereço" autocomplete="street-address" aria-label="Cidade, bairro ou endereço" maxlength="200" />
+        <button type="submit">Ir</button>
+      </form>
+      <p id="explorarAviso" class="tdt-explorar__aviso" hidden></p>
+    </section>
+
+    <section id="explorarResultado" hidden>
+      <div class="tdt-explorar__barra">
+        <div class="tdt-segmented" role="group" aria-label="Forma de exibição">
+          <button type="button" class="is-active" data-explorar-view="lista" aria-pressed="true"><span class="material-symbols-outlined">view_list</span>Lista</button>
+          <button type="button" data-explorar-view="mapa" aria-pressed="false"><span class="material-symbols-outlined">map</span>Mapa</button>
+        </div>
+        <button type="button" id="explorarMudarLocal" class="tdt-icon-btn" aria-label="Mudar a localização"><span class="material-symbols-outlined">pin_drop</span></button>
+      </div>
+
+      <div class="tdt-chips tdt-explorar__filtros" aria-label="Filtros">
+        <button type="button" class="tdt-chip" data-explorar-filtro="aberto" aria-pressed="false"><span class="material-symbols-outlined">schedule</span>Aberto agora</button>
+        <button type="button" class="tdt-chip" data-explorar-filtro="promo" aria-pressed="false"><span class="material-symbols-outlined">local_offer</span>Com promoção</button>
+        <button type="button" class="tdt-chip" data-explorar-raio="1" aria-pressed="false">1 km</button>
+        <button type="button" class="tdt-chip" data-explorar-raio="3" aria-pressed="false">3 km</button>
+        <button type="button" class="tdt-chip is-active" data-explorar-raio="5" aria-pressed="true">5 km</button>
+        <button type="button" class="tdt-chip" data-explorar-raio="10" aria-pressed="false">10 km</button>
+        <button type="button" class="tdt-chip" data-explorar-raio="25" aria-pressed="false">25 km</button>
+      </div>
+
+      <div id="explorarMapa" class="tdt-mapa" hidden role="region" aria-label="Mapa das lojas"></div>
+      <p id="explorarMapaAviso" class="tdt-explorar__aviso" hidden>O mapa não está disponível agora. A lista continua funcionando.</p>
+
+      <div id="explorarSkeleton" class="tdt-cells" hidden>
+        <div class="tdt-cell"><div class="tdt-skel-box" style="width:52px;height:52px"></div><div style="flex:1"><div class="tdt-skel-box" style="width:60%;height:13px"></div><div class="tdt-skel-box" style="width:40%;height:11px;margin-top:8px"></div></div></div>
+        <div class="tdt-cell"><div class="tdt-skel-box" style="width:52px;height:52px"></div><div style="flex:1"><div class="tdt-skel-box" style="width:70%;height:13px"></div><div class="tdt-skel-box" style="width:35%;height:11px;margin-top:8px"></div></div></div>
+        <div class="tdt-cell"><div class="tdt-skel-box" style="width:52px;height:52px"></div><div style="flex:1"><div class="tdt-skel-box" style="width:55%;height:13px"></div><div class="tdt-skel-box" style="width:45%;height:11px;margin-top:8px"></div></div></div>
+      </div>
+
+      <div id="explorarVazio" class="tdt-empty" hidden>
+        <div class="tdt-empty__icon"><span class="material-symbols-outlined">storefront</span></div>
+        <p>Nada por aqui com esses filtros.</p>
+        <p class="mt-1">Aumente o raio ou escolha outra categoria.</p>
+      </div>
+
+      <div id="explorarErro" class="tdt-empty" hidden>
+        <div class="tdt-empty__icon"><span class="material-symbols-outlined">wifi_off</span></div>
+        <p>Não foi possível carregar as lojas.</p>
+        <button id="explorarTentar" type="button" class="btn btn--neutral mt-3">Tentar novamente</button>
+      </div>
+
+      <div id="explorarLista" class="tdt-cells" aria-live="polite"></div>
+
+      <div class="tdt-explorar__mais">
+        <button id="explorarMais" type="button" class="btn btn--neutral" hidden>Ver mais lojas</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/lib/leaflet/leaflet.js"></script>
+  <script src="/dist/stitch-app.min.js?v=20261202-app81"></script>
+</body>
+</html>

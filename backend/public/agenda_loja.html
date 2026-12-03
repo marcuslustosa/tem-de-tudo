@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="theme-color" content="#0d0d11" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+  <title>Winvo - Agenda e serviços</title>
+  <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="apple-touch-startup-image" href="/img/splash/430x932-3x-claro.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/430x932-3x-escuro.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/393x852-3x-claro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/393x852-3x-escuro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/428x926-3x-claro.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/428x926-3x-escuro.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/390x844-3x-claro.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/390x844-3x-escuro.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x812-3x-claro.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x812-3x-escuro.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-3x-claro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-3x-escuro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-2x-claro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-2x-escuro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-claro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-escuro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="preload" href="/fonts/material-symbols-winvo.woff2" as="font" type="font/woff2" crossorigin />
+  <link href="/css/fonts.css?v=20261202-f5" rel="stylesheet" />
+  <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261202-ui70" rel="stylesheet" />
+  <script src="/js/tdt-app.js?v=20260728-ui46"></script>
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body data-page="agenda_loja">
+  <header class="tdt-appbar">
+    <div class="tdt-appbar__inner">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/dashboard_parceiro.html" class="tdt-icon-btn" aria-label="Voltar"><span class="material-symbols-outlined">arrow_back</span></a>
+        <div class="tdt-appbar__greet">
+          <span class="tdt-appbar__hello">Agenda e serviços</span>
+          <span class="tdt-appbar__sub">Horários, serviços e reservas</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="tdt-panelmain tdt-explorar">
+    <section class="tdt-panel">
+      <h2 class="tdt-section__title">Horário de funcionamento</h2>
+      <p class="tdt-k__d" style="margin:6px 0 12px">Marque os dias em que a loja abre. É a partir daqui que o cliente vê "aberto agora" e escolhe horários.</p>
+      <div id="agendaDias" class="tdt-agenda"></div>
+      <button type="button" id="agendaSalvar" class="tdt-btn tdt-btn--block" style="margin-top:14px">Salvar horários</button>
+    </section>
+
+    <section class="tdt-panel">
+      <h2 class="tdt-section__title">Serviços com agendamento</h2>
+      <div id="agendaServicos" class="tdt-cells" style="margin:12px 0"></div>
+      <p id="agendaServicosVazio" class="tdt-k__d">Nenhum serviço ainda. Cadastre abaixo para liberar a reserva de horários.</p>
+      <form id="agendaNovoServico" class="tdt-agenda__form">
+        <input id="servicoNome" class="tdt-input" type="text" placeholder="Nome (ex.: Corte de cabelo)" maxlength="120" aria-label="Nome do serviço" />
+        <input id="servicoDuracao" class="tdt-input" type="number" inputmode="numeric" min="5" max="480" step="5" placeholder="Duração (min)" aria-label="Duração em minutos" />
+        <input id="servicoPreco" class="tdt-input" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Preço (R$)" aria-label="Preço em reais" />
+        <button type="submit" class="tdt-btn tdt-btn--block">Adicionar serviço</button>
+      </form>
+    </section>
+
+    <section class="tdt-panel">
+      <h2 class="tdt-section__title">Próximos agendamentos</h2>
+      <div id="agendaProximos" class="tdt-cells" style="margin:12px 0"></div>
+      <p id="agendaVazia" class="tdt-k__d">Nenhum agendamento por enquanto.</p>
+      <p class="tdt-k__d" style="margin:14px 0 8px">Veja a agenda no calendário do seu celular: abra este link como assinatura de calendário.</p>
+      <div class="tdt-searchbar">
+        <span class="material-symbols-outlined tdt-searchbar__icon" aria-hidden="true">link</span>
+        <input id="agendaLink" type="text" readonly aria-label="Link da agenda" />
+        <button id="agendaCopiar" type="button">Copiar</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/dist/stitch-app.min.js?v=20261202-app81"></script>
+</body>
+</html>

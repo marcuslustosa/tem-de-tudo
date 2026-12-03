@@ -676,7 +676,13 @@ class EmpresaController extends Controller
             
             // Filtro por categoria
             if ($request->has('categoria') && $request->categoria !== 'todos') {
-                if ($hasCategoria) {
+                $categoriaId = $this->hasColumn('empresas', 'categoria_id')
+                    ? \App\Models\Categoria::query()->where('slug', (string) $request->categoria)->value('id')
+                    : null;
+
+                if ($categoriaId !== null) {
+                    $query->where('categoria_id', $categoriaId);
+                } elseif ($hasCategoria) {
                     $query->where('categoria', $request->categoria);
                 } elseif ($hasRamo) {
                     $query->where('ramo', $request->categoria);
@@ -1345,7 +1351,7 @@ class EmpresaController extends Controller
 
             $planId = $validated['plano_id']
                 ?? $subscription?->subscription_plan_id
-                ?? optional(SubscriptionPlan::query()->orderBy('id')->first())->id;
+                ?? optional(SubscriptionPlan::padrao())->id;
 
             $agora = now();
             // Base: se ainda tem vencimento futuro, soma em cima; senao, a partir de hoje.
@@ -1452,7 +1458,7 @@ class EmpresaController extends Controller
                 if (Schema::hasColumn('empresas', 'user_id')) $empresaData['user_id'] = $user->id;
                 $empresa = Empresa::create($empresaData);
 
-                $planId = $validated['plano_id'] ?? optional(SubscriptionPlan::query()->orderBy('id')->first())->id;
+                $planId = $validated['plano_id'] ?? optional(SubscriptionPlan::padrao())->id;
                 $dias = (int) ($validated['dias'] ?? 30);
                 $agora = now();
                 CompanySubscription::create([

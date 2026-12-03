@@ -19,6 +19,7 @@ class SubscriptionPlan extends Model
         'max_transactions_per_month',
         'trial_days',
         'is_active',
+        'taxa_entrega_centavos',
     ];
 
     protected $casts = [
@@ -28,7 +29,15 @@ class SubscriptionPlan extends Model
         'max_transactions_per_month' => 'integer',
         'trial_days' => 'integer',
         'is_active' => 'boolean',
+        'taxa_entrega_centavos' => 'integer',
     ];
+
+    /** Plano oferecido por padrao a lojas novas: o Winvo; se ele nao estiver ativo, o primeiro ativo. */
+    public static function padrao(): ?self
+    {
+        return static::query()->whereTrue('is_active')->where('name', 'winvo')->first()
+            ?? static::query()->whereTrue('is_active')->orderBy('id')->first();
+    }
 
     /**
      * Relacionamentos

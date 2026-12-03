@@ -17,6 +17,9 @@ class Categoria extends Model
         'slug',
         'active',
         'position',
+        'parent_id',
+        'icone',
+        'tipo',
     ];
 
     protected $casts = [

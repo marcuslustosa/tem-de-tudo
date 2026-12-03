@@ -20,7 +20,7 @@
     try { localStorage.setItem(KEY, theme); } catch (e) {}
 
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d0d11' : '#ffffff');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#17171c' : '#f6f6f8');
 
     document.querySelectorAll('[data-tdt-theme-icon]').forEach(function (el) {
       el.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';

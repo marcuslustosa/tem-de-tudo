@@ -112,6 +112,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
     Route::delete('/auth/delete-account', [AuthController::class, 'deletarConta']);
 
+    Route::get('/consentimentos', [\App\Http\Controllers\ConsentimentoController::class, 'index']);
+    Route::post('/consentimentos', [\App\Http\Controllers\ConsentimentoController::class, 'store'])->middleware('throttle:20,1');
+
     Route::prefix('privacy')->group(function () {
         Route::get('/status', [PrivacyController::class, 'status']);
         Route::put('/consent', [PrivacyController::class, 'updateConsent']);
@@ -148,6 +151,13 @@ Route::get('/fidelidade/programa', [PontosController::class, 'programa'])
     ->middleware('cache.response:300');
 
 // Empresas (leitura pÃºblica) - COM CACHE
+Route::post('/empresas/{id}/eventos', [\App\Http\Controllers\EventoEmpresaController::class, 'store'])->whereNumber('id')->middleware('throttle:30,1');
+Route::get('/empresas/{id}/horarios-livres', [\App\Http\Controllers\AgendamentoController::class, 'horariosLivres'])->whereNumber('id')->middleware('throttle:60,1');
+Route::get('/agenda/{token}.ics', [\App\Http\Controllers\AgendamentoController::class, 'feedDaLoja'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:30,1');
+Route::get('/legal/config', [\App\Http\Controllers\ConsentimentoController::class, 'legal']);
+Route::get('/mapa/config', [\App\Http\Controllers\MapaController::class, 'config']);
+Route::get('/geocodificar', [\App\Http\Controllers\MapaController::class, 'geocodificar'])->middleware('throttle:20,1');
+Route::get('/descobrir', [\App\Http\Controllers\DescobrirController::class, 'index'])->middleware('throttle:60,1');
 Route::get('/empresas', [EmpresaController::class, 'listEmpresas'])
     ->middleware('cache.response:300'); // 5 minutos
 Route::get('/empresas/{id}', [EmpresaController::class, 'getEmpresa'])
@@ -338,6 +348,12 @@ Route::middleware(['auth:sanctum', 'role.permission:cliente'])->prefix('cliente'
     
     // Dashboard do Cliente
     Route::get('/dashboard', [ClienteAPIController::class, 'dashboard']);
+
+    // Agendamento de servicos
+    Route::get('/agendamentos', [\App\Http\Controllers\AgendamentoController::class, 'listar']);
+    Route::post('/agendamentos', [\App\Http\Controllers\AgendamentoController::class, 'criar'])->middleware('throttle:20,1');
+    Route::get('/agendamentos/{id}.ics', [\App\Http\Controllers\AgendamentoController::class, 'icsDoCliente'])->whereNumber('id');
+    Route::delete('/agendamentos/{id}', [\App\Http\Controllers\AgendamentoController::class, 'cancelar'])->whereNumber('id');
     
     // Empresas
     Route::get('/empresas', [ClienteAPIController::class, 'listarEmpresas']);
@@ -377,6 +393,11 @@ Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.chec
     
     // Dashboard da Empresa
     Route::get('/dashboard', [EmpresaAPIController::class, 'dashboard']);
+    Route::get('/visibilidade', [\App\Http\Controllers\EventoEmpresaController::class, 'resumo']);
+    Route::get('/horarios', [\App\Http\Controllers\EmpresaAgendaController::class, 'horarios']);
+    Route::put('/horarios', [\App\Http\Controllers\EmpresaAgendaController::class, 'salvarHorarios']);
+    Route::get('/agenda', [\App\Http\Controllers\EmpresaAgendaController::class, 'agenda']);
+    Route::get('/servicos', [\App\Http\Controllers\EmpresaAgendaController::class, 'servicos']);
 
     // Perfil da empresa
     Route::get('/perfil', [EmpresaAPIController::class, 'meuPerfil']);
@@ -509,6 +530,7 @@ Route::middleware(['auth:sanctum', 'role.permission:admin'])->prefix('admin')->g
 Route::middleware(['auth:sanctum', 'role.permission:revenda'])->prefix('revenda')->group(function () {
     Route::get('/me', [\App\Http\Controllers\RevendaController::class, 'meuSaldo']);
     Route::get('/empresas', [\App\Http\Controllers\RevendaController::class, 'minhasEmpresas']);
+    Route::get('/comissoes', [\App\Http\Controllers\RevendaController::class, 'comissoes']);
     Route::post('/empresas', [\App\Http\Controllers\RevendaController::class, 'criarEmpresa'])->middleware('rate.limit:20:1');
 });
 

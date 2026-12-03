@@ -34,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // Nominatim permite 1 requisicao por segundo.
+        RateLimiter::for('geocoder', fn () => Limit::perSecond(1));
+
         $this->registerBooleanQueryMacros();
     }
 

@@ -3932,3 +3932,142 @@ body[data-page="vincular_empresa"] { background: var(--bg); }
 
 /* WhatsApp na lista de clientes da loja */
 .tdt-client-card__actions a:hover { color: var(--acc-texto); border-color: var(--accent); }
+
+/* ==========================================================================
+   EXPLORAR: controle segmentado, lista em celulas e mapa
+   ========================================================================== */
+.tdt-explorar { display: grid; gap: 14px; align-content: start; }
+.tdt-explorar [hidden] { display: none !important; }
+.tdt-explorar__consent { display: grid; gap: 12px; text-align: center; justify-items: center; padding: 24px 18px; }
+.tdt-explorar__icone { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ponto-fundo); color: var(--acc-texto); }
+.tdt-explorar__icone .material-symbols-outlined { font-size: 28px; }
+.tdt-explorar__texto { margin: 0; max-width: 34ch; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
+.tdt-explorar__ou { margin: 4px 0 0; font-size: 12.5px; color: var(--text-faint); }
+.tdt-explorar__consent .tdt-searchbar { width: 100%; box-sizing: border-box; }
+.tdt-explorar__aviso { margin: 0; font-size: 13px; color: var(--text-muted); }
+.tdt-explorar__barra { display: flex; align-items: center; gap: 10px; }
+.tdt-explorar__filtros { padding-bottom: 2px; }
+.tdt-explorar__mais { display: flex; justify-content: center; }
+
+.tdt-segmented { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 12px; background: var(--surface-2); }
+.tdt-segmented button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; min-height: 44px;
+  border: 0; border-radius: 9px; background: transparent; color: var(--text-muted); cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 600;
+}
+.tdt-segmented button .material-symbols-outlined { font-size: 18px; }
+.tdt-segmented button.is-active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
+
+.tdt-cells { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+.tdt-cells:empty { display: none; }
+.tdt-cell { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 14px; color: inherit; text-decoration: none; }
+.tdt-cell + .tdt-cell { border-top: 1px solid var(--border); }
+a.tdt-cell:active { background: var(--surface-2); }
+.tdt-cell__img { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: var(--surface-2); }
+.tdt-cell__body { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.tdt-cell__nome { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tdt-cell__sub { margin: 0; font-size: 12.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tdt-cell__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tdt-cell__chev { flex: 0 0 auto; color: var(--text-faint); }
+
+.tdt-mapa { height: 58dvh; min-height: 320px; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); }
+.tdt-marker { background: transparent; border: 0; }
+.tdt-marker__pino { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28); }
+.tdt-marker__pino .material-symbols-outlined { transform: rotate(45deg); font-size: 19px; }
+.tdt-marker__eu { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--accent); box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.tdt-mapa .leaflet-popup-content a { font-weight: 700; color: var(--acc-texto); text-decoration: none; }
+
+/* ==========================================================================
+   AGENDAMENTO: horarios livres, formulario do expediente
+   ========================================================================== */
+.tdt-agendar { display: grid; gap: 12px; }
+.tdt-agendar[hidden] { display: none; }
+.tdt-agendar__campo { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.tdt-agendar__acoes { display: grid; gap: 10px; margin-top: 14px; }
+.tdt-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.tdt-slot {
+  min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.tdt-slot.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tdt-agenda { display: grid; gap: 8px; }
+.tdt-agenda__dia { display: grid; grid-template-columns: minmax(96px, 1.2fr) 1fr auto 1fr; align-items: center; gap: 8px; }
+.tdt-agenda__nome { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.tdt-agenda__dia input[type="time"] { min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; padding: 0 8px; }
+.tdt-agenda__form { display: grid; gap: 10px; margin-top: 12px; }
+
+/* ==========================================================================
+   PAGINAS LEGAIS (termos e privacidade)
+   ========================================================================== */
+.tdt-legal { max-width: 720px; margin: 0 auto; padding: 8px 18px 120px; display: grid; gap: 18px; }
+.tdt-legal__data { margin: 0; font-size: 13px; color: var(--text-faint); }
+.tdt-legal__aviso { margin: 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--ponto-fundo); color: var(--text); font-size: 13.5px; line-height: 1.5; }
+.tdt-legal__secao h2 { margin: 0 0 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; color: var(--text); }
+.tdt-legal__secao p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.7; color: var(--text-muted); }
+.tdt-legal__secao ul { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 6px; }
+.tdt-legal__secao li { font-size: 14.5px; line-height: 1.6; color: var(--text-muted); }
+.tdt-legal__secao strong { color: var(--text); }
+.tdt-legal__links { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.tdt-legal__links a { font-size: 13.5px; font-weight: 700; color: var(--acc-texto); text-decoration: none; }
+
+/* ==========================================================================
+   COMPORTAMENTO DE APP: toque, transicao, folhas inferiores e puxar para atualizar
+   ========================================================================== */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+
+html { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; }
+a, button, [role="button"], input, select, textarea, label { touch-action: manipulation; }
+.tdt-appbar, .app-mobile-dock, .tdt-btn, .tdt-chip, .tdt-slot, .tdt-segmented, .tdt-icon-btn, .tdt-icon-action {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.tdt-appbar { padding-top: env(safe-area-inset-top, 0px); }
+.tdt-appbar.is-stuck { -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); }
+
+/* Alvos de toque de pelo menos 44 px */
+.tdt-btn { min-height: 44px; }
+.tdt-btn--sm { min-height: 44px; }
+.tdt-chip { min-height: 44px; }
+.tdt-icon-btn { min-width: 44px; min-height: 44px; }
+.tdt-searchbar button { min-height: 44px; }
+
+/* Esqueleto com brilho suave */
+.tdt-skel-box {
+  background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in srgb, var(--surface) 55%, var(--surface-2)) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%; animation: tdt-brilho 1.3s ease-in-out infinite;
+}
+@keyframes tdt-brilho { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* Puxar para atualizar (app instalado) */
+.tdt-ptr {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; z-index: 90;
+  width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--border); color: var(--acc-texto);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); opacity: 0; transform: translateY(-64px); pointer-events: none;
+}
+.tdt-ptr.is-visible { opacity: 1; }
+.tdt-ptr.is-ready { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tdt-ptr.is-loading .material-symbols-outlined { animation: tdt-giro 0.8s linear infinite; }
+@keyframes tdt-giro { to { transform: rotate(360deg); } }
+
+/* Janelas viram folha inferior no celular */
+.tdt-modal-dialog { transition: transform 0.2s ease; }
+.tdt-modal-dialog::before { content: none; }
+@keyframes tdt-folha-sobe { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (max-width: 640px) {
+  .tdt-modal-overlay { align-items: flex-end; padding: 0; }
+  .tdt-modal-dialog {
+    width: 100%; max-width: none; max-height: 88dvh; margin: 0; overflow-y: auto;
+    border-radius: 22px 22px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    animation: tdt-folha-sobe 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tdt-modal-dialog::before { content: ""; display: block; width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--border); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

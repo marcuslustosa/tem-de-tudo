@@ -138,6 +138,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 \Illuminate\Support\Facades\Log::error('Falha ao processar reservas expiradas');
             });
         
+        // Contagens de visibilidade por loja: guarda 90 dias
+        $schedule->command('empresa-eventos:podar')->dailyAt('04:00');
+
         // Remove tokens de login vencidos (validade em config/sanctum.php)
         $schedule->command('sanctum:prune-expired --hours=24')->daily();
 

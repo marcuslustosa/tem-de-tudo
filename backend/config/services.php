@@ -60,4 +60,15 @@ return [
         'client_qr_ttl' => env('CLIENT_QR_CODE_TTL', 3600),
     ],
 
+    'mapas' => [
+        'tiles_url' => env('MAPA_TILES_URL'),
+        'attribution' => env('MAPA_TILES_ATTRIBUTION', '© OpenStreetMap contributors'),
+    ],
+
+    'geocoder' => [
+        'enabled' => (bool) env('GEOCODER_ENABLED', true),
+        'url' => env('GEOCODER_URL', 'https://nominatim.openstreetmap.org/search'),
+        'user_agent' => env('GEOCODER_USER_AGENT', 'WinvoGeocoder/1.0'),
+    ],
+
 ];

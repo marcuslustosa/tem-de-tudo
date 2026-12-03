@@ -86,7 +86,7 @@ return [
         'pgsql' => [
             'driver' => 'pgsql',
             // Railway typically injects DATABASE_URL. Keep compatibility with DB_URL as well.
-            'url' => env('DB_URL', env('DATABASE_URL')),
+            'url' => env('DB_POOLER_URL', env('DB_URL', env('DATABASE_URL'))),
             'host' => env('DB_HOST', env('PGHOST', '127.0.0.1')),
             'port' => env('DB_PORT', env('PGPORT', '5432')),
             'database' => env('DB_DATABASE', env('PGDATABASE', 'laravel')),
@@ -168,7 +168,7 @@ return [
 
     'redis' => [
 
-        'client' => env('REDIS_CLIENT', 'phpredis'),
+        'client' => env('REDIS_CLIENT', 'predis'),
 
         'options' => [
             'cluster' => env('REDIS_CLUSTER', 'redis'),

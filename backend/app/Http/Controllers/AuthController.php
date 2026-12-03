@@ -159,6 +159,7 @@ class AuthController extends Controller
             // Criar usuário baseado no perfil
             $userData = $this->prepareUserDataForPerfil($perfil, $request);
             $user = User::create($userData);
+            app(\App\Services\ConsentimentoService::class)->registrarCadastro($user);
 
             // Garantir que $user->id está definido antes de criar empresa
             if (!$user || !$user->id) {
@@ -652,6 +653,7 @@ class AuthController extends Controller
                     'whatsapp' => 'nullable|string|max:20',
                     'categoria' => 'nullable|string|max:120',
                     'logo' => 'nullable|url|max:500',
+                    'codigo_vendedor' => 'nullable|string|max:20',
                 ]);
 
             default:
@@ -843,6 +845,8 @@ class AuthController extends Controller
             'ativo' => $pgBool(!$isPendingRequest),
             'status' => $isPendingRequest ? Empresa::STATUS_PENDING : Empresa::STATUS_ACTIVE,
             'points_multiplier' => 1.0,
+            'categoria_id' => $this->categoriaIdPorTexto($categoria),
+            'revenda_id' => app(\App\Services\ComissaoService::class)->vendedorPorCodigo($request->input('codigo_vendedor'))?->id,
             'created_at' => now(),
             'updated_at' => now(),
         ];
@@ -853,7 +857,25 @@ class AuthController extends Controller
         }
 
         $empresaId = DB::table('empresas')->insertGetId($safePayload);
-        return \App\Models\Empresa::query()->find($empresaId);
+        $empresa = \App\Models\Empresa::query()->find($empresaId);
+        if ($empresa) {
+            \App\Models\Empresa::aposCadastro($empresa);
+        }
+
+        return $empresa;
+    }
+
+    private function categoriaIdPorTexto(string $categoria): ?int
+    {
+        $slug = \App\Support\CategoriaPorTexto::slug($categoria);
+
+        if ($slug === null || !Schema::hasTable('categorias')) {
+            return null;
+        }
+
+        $id = \App\Models\Categoria::query()->where('slug', $slug)->value('id');
+
+        return $id !== null ? (int) $id : null;
     }
 
     /**

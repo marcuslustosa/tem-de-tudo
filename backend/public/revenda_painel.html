@@ -2,16 +2,32 @@
 <html lang="pt-BR" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Painel da Revenda - Winvo</title>
   <meta name="theme-color" content="#ffffff" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="apple-touch-startup-image" href="/img/splash/430x932-3x-claro.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/430x932-3x-escuro.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/393x852-3x-claro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/393x852-3x-escuro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/428x926-3x-claro.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/428x926-3x-escuro.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/390x844-3x-claro.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/390x844-3x-escuro.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x812-3x-claro.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x812-3x-escuro.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-3x-claro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-3x-escuro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-2x-claro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/414x896-2x-escuro.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-claro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+  <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-escuro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
   <link rel="preload" href="/fonts/material-symbols-winvo.woff2" as="font" type="font/woff2" crossorigin />
-  <link href="/css/fonts.css?v=20261201-f1" rel="stylesheet" />
+  <link href="/css/fonts.css?v=20261202-f5" rel="stylesheet" />
   <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261201-ui66" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261202-ui70" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 </head>
 <body data-page="revenda_painel">
@@ -42,6 +58,29 @@
         <button id="btnRevNovaEmpresa" type="button" class="tdt-btn tdt-btn--light">
           <span class="material-symbols-outlined">add_business</span> Cadastrar estabelecimento
         </button>
+      </div>
+    </section>
+
+    <section class="tdt-panel" id="revIndicacao">
+      <h2 class="tdt-section__title">Seu link de indicação</h2>
+      <p class="tdt-k__d" style="margin:6px 0 12px">Quem criar a conta da loja por este link fica ligado a você.</p>
+      <div class="tdt-searchbar">
+        <span class="material-symbols-outlined tdt-searchbar__icon" aria-hidden="true">link</span>
+        <input id="revLink" type="text" readonly value="Carregando…" aria-label="Seu link de indicação" />
+        <button id="revCopiar" type="button">Copiar</button>
+      </div>
+      <p class="tdt-k__d" style="margin-top:10px">Código: <strong id="revCodigo">--</strong></p>
+    </section>
+
+    <section class="tdt-kgrid">
+      <div class="tdt-k">
+        <div class="tdt-k__l"><span class="material-symbols-outlined">payments</span> Comissão do mês</div>
+        <div class="tdt-k__v" id="revComissaoMes">--</div>
+        <div class="tdt-k__d" id="revComissaoPendente">&nbsp;</div>
+      </div>
+      <div class="tdt-k">
+        <div class="tdt-k__l"><span class="material-symbols-outlined">store</span> Lojas com 1º pagamento no mês</div>
+        <div class="tdt-k__v" id="revAtivadasMes">--</div>
       </div>
     </section>
 
@@ -86,6 +125,6 @@
     </section>
   </main>
 
-  <script src="/dist/stitch-app.min.js?v=20261201-app74"></script>
+  <script src="/dist/stitch-app.min.js?v=20261202-app81"></script>
 </body>
 </html>

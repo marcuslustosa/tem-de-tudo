@@ -19,7 +19,9 @@ class Produto extends Model
         'imagem',
         'ativo',
         'estoque',
-        'pontos_gerados'
+        'pontos_gerados',
+        'tipo',
+        'duracao_min',
     ];
 
     protected $casts = [

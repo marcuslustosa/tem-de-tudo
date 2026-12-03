@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Empresa;
 use App\Models\CompanySubscription;
+use App\Models\Comissao;
 use App\Models\SubscriptionPlan;
+use App\Services\ComissaoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -159,12 +161,45 @@ class RevendaController extends Controller
     public function meuSaldo()
     {
         $user = Auth::user();
+        $codigo = app(ComissaoService::class)->codigoDoVendedor($user);
+
         return response()->json([
             'success' => true,
             'data' => [
+                'codigo_indicacao' => $codigo,
+                'link' => rtrim((string) config('app.url'), '/') . '/criar_conta.html?vendedor=' . $codigo,
                 'nome' => (string) ($user->name ?? ''),
                 'creditos' => Schema::hasColumn('users', 'creditos') ? (float) ($user->creditos ?? 0) : 0.0,
                 'vencimento' => (Schema::hasColumn('users', 'expires_at') && $user->expires_at) ? $user->expires_at->toDateString() : null,
+            ],
+        ]);
+    }
+
+    /** Comissoes do mes corrente da revenda autenticada. */
+    public function comissoes()
+    {
+        $mes = now()->format('Y-m');
+        $itens = Comissao::query()
+            ->where('revenda_id', Auth::id())
+            ->where('competencia', $mes)
+            ->with('empresa:id,nome')
+            ->orderByDesc('id')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'mes' => $mes,
+                'empresas_ativadas' => $itens->count(),
+                'total_centavos' => (int) $itens->sum('valor_centavos'),
+                'pendente_centavos' => (int) $itens->where('status', 'pendente')->sum('valor_centavos'),
+                'itens' => $itens->map(fn (Comissao $c) => [
+                    'empresa_id' => $c->empresa_id,
+                    'nome' => (string) $c->empresa?->nome,
+                    'valor_centavos' => $c->valor_centavos,
+                    'status' => $c->status,
+                    'criada_em' => $c->created_at?->toDateString(),
+                ])->all(),
             ],
         ]);
     }
@@ -174,7 +209,7 @@ class RevendaController extends Controller
     {
         try {
             $empresas = Empresa::query()
-                ->where('created_by', Auth::id())
+                ->where(fn ($q) => $q->where('created_by', Auth::id())->orWhere('revenda_id', Auth::id()))
                 ->orderByDesc('created_at')
                 ->with('subscription.plan')
                 ->get()
@@ -220,7 +255,7 @@ class RevendaController extends Controller
 
         $plano = isset($validated['plano_id'])
             ? SubscriptionPlan::find($validated['plano_id'])
-            : SubscriptionPlan::query()->orderBy('id')->first();
+            : SubscriptionPlan::padrao();
         $dias = (int) ($validated['dias'] ?? 30);
 
         // Custo = preco mensal do plano * (dias / 30).
@@ -260,6 +295,7 @@ class RevendaController extends Controller
                     'cnpj' => '',
                     'owner_id' => $owner->id,
                     'created_by' => $revenda->id,
+                    'revenda_id' => $revenda->id,
                     'status' => Empresa::STATUS_ACTIVE,
                     'ativo' => $pgBool(true),
                     'points_multiplier' => 1.0,

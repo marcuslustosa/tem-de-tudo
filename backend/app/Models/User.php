@@ -80,6 +80,17 @@ class User extends Authenticatable
                 $user->referral_code = $code;
             }
         });
+
+        // Conta anonimizada (exclusao): o historico de aceites sai junto.
+        static::updated(function ($user) {
+            if ($user->wasChanged('status') && $user->status === 'deleted') {
+                try {
+                    \App\Models\Consentimento::query()->where('user_id', $user->id)->delete();
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('nao foi possivel apagar os consentimentos: ' . $e->getMessage());
+                }
+            }
+        });
     }
 
     /**
