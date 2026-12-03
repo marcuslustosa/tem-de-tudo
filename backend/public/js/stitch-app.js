@@ -495,6 +495,43 @@
     setTimeout(quandoLivre, 1500);
   }
 
+  // Gestao de ofertas: cada ferramenta vira uma aba para a pagina nao empilhar todos os formularios.
+  function organizarAbasDeOfertas() {
+    const secoes = ['bonusAdesaoSection', 'cartaoFidelidadeSection', 'birthdayBonusSection', 'returnReminderSection'];
+    if (!document.getElementById('formOferta')) return;
+    const blocoPromocoes = () => [
+      document.querySelector('.tdt-destaque'),
+      document.getElementById('filterTodas')?.parentElement,
+      document.getElementById('ofertasLista'),
+      document.getElementById('ofertasEmpty'),
+      document.getElementById('formOferta'),
+    ].filter(Boolean);
+    const aplicar = (id, rolar) => {
+      const aba = secoes.includes(id) ? id : 'formOferta';
+      blocoPromocoes().forEach((el) => el.classList.toggle('tdt-aba-oculta', aba !== 'formOferta'));
+      secoes.forEach((s) => document.getElementById(s)?.classList.toggle('tdt-aba-oculta', s !== aba));
+      document.querySelectorAll('.offer-tool-strip a[href^="#"]').forEach((a) => {
+        const ativo = a.getAttribute('href') === `#${aba}`;
+        a.classList.toggle('is-active', ativo);
+        a.setAttribute('aria-current', ativo ? 'true' : 'false');
+      });
+      if (rolar) document.getElementById(aba)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    aplicar(window.location.hash.slice(1), secoes.includes(window.location.hash.slice(1)));
+    if (document.body.dataset.abasOfertas) return;
+    document.body.dataset.abasOfertas = '1';
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      const id = link ? link.getAttribute('href').slice(1) : '';
+      if (!link || (id !== 'formOferta' && !secoes.includes(id))) return;
+      e.preventDefault();
+      history.replaceState(null, '', `#${id}`);
+      aplicar(id, true);
+    });
+    window.addEventListener('hashchange', () => aplicar(window.location.hash.slice(1), true));
+    document.getElementById('novaOfertaBtn')?.addEventListener('click', () => aplicar('formOferta', false));
+  }
+
   function tdtShowBonusModal({ empresaId, bonusId, titulo, descricao, imagem, validade, corMarca, celebrar } = {}) {
     const overlay = document.createElement('div');
     overlay.className = 'tdt-modal-overlay';
@@ -3475,9 +3512,9 @@
     const secao = ensureAdjacentSection('pertoDeVoce', ancora, 'afterend', 'mb-6 rounded-2xl bg-surface-container-lowest p-4 shadow-sm');
     if (!secao) return;
     secao.innerHTML = `
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-3" style="flex-wrap:wrap">
         <h2 class="font-headline text-lg font-extrabold text-on-surface">Perto de você</h2>
-        <button type="button" id="pertoAtivar" class="app-secondary-button justify-center" style="min-height:44px"><span class="material-symbols-outlined text-[19px]">my_location</span> Usar minha localização</button>
+        <button type="button" id="pertoAtivar" class="app-secondary-button justify-center" style="min-height:44px;flex:1 1 220px"><span class="material-symbols-outlined text-[19px]">my_location</span> Usar minha localização</button>
       </div>
       <p id="pertoEstado" class="mt-2 text-sm text-on-surface-variant" role="status">Veja promoções e lojas num raio de 5 km.</p>
       <div id="pertoPromocoes" class="mt-3 grid gap-3"></div>
@@ -5294,8 +5331,8 @@
         const corDaLoja = /^#[0-9a-fA-F]{6}$/.test(String(companyInfo.cor_marca || '')) ? companyInfo.cor_marca : '';
         const markNoCover = () => {
           if (bannerImg) bannerImg.style.display = 'none';
-          if (corDaLoja && bannerFallback) {
-            bannerFallback.style.background = corDaLoja;
+          if (bannerFallback) {
+            bannerFallback.style.background = corDaLoja || 'var(--degrade-app)';
             bannerFallback.style.display = 'block';
             document.body.classList.add('detalhe-has-cover');
             document.body.classList.remove('detalhe-no-cover');
@@ -7378,6 +7415,7 @@
       const summaryPush = summaryPayload.push || {};
       const pushConfig = pushConfigResponse.data || {};
       ui.clearPageState();
+      organizarAbasDeOfertas();
 
       const btnNova = document.getElementById('novaOfertaBtn');
       const listaBox = document.getElementById('ofertasLista');

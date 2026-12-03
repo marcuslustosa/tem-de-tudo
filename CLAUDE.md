@@ -40,7 +40,7 @@ php -l caminho/do/arquivo.php
 
 ## Fontes e ícones (sem Google)
 
-- Inter e os ícones vêm de `backend/public/fonts/` e `css/fonts.css`; nenhuma página chama o Google.
+- Inter, Fredoka (títulos) e os ícones vêm de `backend/public/fonts/` e `css/fonts.css`; nenhuma página chama o Google.
 - Ícone novo em HTML, JS, seeders ou migrations: regerar a fonte com `python backend/scripts/gerar_fonte_de_icones.py <pasta>/node_modules/material-symbols`
   (precisa de `pip install fonttools brotli` e `npm i material-symbols`). Ícone que não entra na fonte aparece como texto.
 
@@ -91,8 +91,7 @@ O app foi desenvolvido para **SQLite/MySQL** (tolerantes) mas roda em **PostgreS
 ## Convenções
 
 - Mensagens de commit **nunca** levam linha de co-autoria (sem `Co-Authored-By` de IA).
-- Frontend: textos em pt-BR **com acentuação correta**; marca = **rosa #d317a4** (token `--accent`) com
-  ponto **amarelo** (token `--ponto`), ambos em [tdt-ui.css](backend/public/css/tdt-ui.css), a folha que todas
+- Frontend: textos em pt-BR **com acentuação correta**; marca = **azul #2f55d4** (`--accent`) com degradê azul `--degrade-app`, fonte de títulos Fredoka, tudo em variáveis no início do [tdt-ui.css](backend/public/css/tdt-ui.css), a folha que todas
   as páginas carregam. Logo: `.winvo-marca` (variantes `--escuro` e `--branco`) e os SVG em [backend/public/img/](backend/public/img/).
 - Models com mutator boolean próprio (não duplicar): `Promocao` (ativo), `NotificacaoPush`
   (enviado), `BonusAdesaoResgate` (resgatado), `InscricaoEmpresa`.

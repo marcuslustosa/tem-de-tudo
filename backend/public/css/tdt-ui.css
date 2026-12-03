@@ -15,6 +15,8 @@
 :root {
   --accent: #2f55d4;
   --accent-2: #2f55d4;
+  --azul-fundo: #1e3a9e;
+  --degrade-app: linear-gradient(135deg, #1e3a9e 0%, #2f55d4 100%);
   --accent-ink: #ffffff;
 
   --font: "Inter", system-ui, -apple-system, sans-serif;
@@ -4083,3 +4085,177 @@ a, button, [role="button"], input, select, textarea, label { touch-action: manip
 .erc-cartoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .erc-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line, rgba(0,0,0,.14)); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .erc-chip[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- REDESIGN: fundo, formas, menu e tipografia ---------- */
+:root { --r-sm: 16px; --r-md: 24px; --r-lg: 30px; --step-h1: 28px; --step-h2: 22px; --step-body: 16px; }
+[data-theme="light"] {
+  --bg: #edf1fc;
+  --surface-2: #e3e9fb;
+  --border: #d6dff5;
+  --text: #16161c;
+  --text-muted: #566079;
+  --dock-bg: #ffffff;
+  --dock-text: #566079;
+  --shadow-1: 0 1px 0 rgba(47, 85, 212, 0.06), 0 10px 26px rgba(47, 85, 212, 0.08);
+  --shadow-2: 0 2px 0 rgba(47, 85, 212, 0.08), 0 18px 38px rgba(47, 85, 212, 0.14);
+}
+[data-theme="dark"] { --dock-bg: #202027; }
+
+.ap-top__hi { letter-spacing: -0.8px; }
+.ap-top__sub { font-size: 14px; }
+.ap-iconbtn, .ap-top__back { width: 46px; height: 46px; border-radius: 50%; }
+.ap-sec__title { letter-spacing: -0.6px; }
+.ap-sec__link { padding: 6px 12px; border-radius: var(--r-pill); background: var(--ponto-fundo); }
+
+.ap-hero { padding: 28px 24px; }
+.ap-hero__label { color: var(--accent); }
+.ap-hero__value { font-size: clamp(44px, 12vw, 58px); letter-spacing: -2.5px; white-space: nowrap; }
+.ap-hero__value small, .ap-hero__value span { display: block; margin: 8px 0 0; color: var(--accent); font-weight: 800; font-size: 20px; letter-spacing: -0.3px; }
+.ap-hero__tier { background: var(--ponto-fundo); border-color: transparent; color: var(--acc-texto); }
+.ap-kpi { background: var(--surface-2); border-color: transparent; border-radius: var(--r-md); padding: 16px; }
+.ap-kpi__v { font-size: 24px; }
+
+.ap-quick { gap: 12px; }
+.ap-quick__i { padding: 18px 6px 14px; border-color: transparent; border-radius: var(--r-md); }
+.ap-quick__ic { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #fff; }
+.ap-quick__ic--2, .ap-quick__ic--3, .ap-quick__ic--4 { background: var(--accent); color: #fff; }
+.ap-quick__t { font-weight: 700; }
+
+.ap-card { padding: 16px; border-color: transparent; border-radius: var(--r-md); }
+.ap-card__av { width: 60px; height: 60px; border-radius: 50%; }
+
+.ap-btn, .tdt-btn { height: 54px; border-radius: var(--r-pill); font-size: 15.5px; box-shadow: none; }
+.tdt-btn--sm, .ap-btn--sm { height: 42px; }
+
+.tdt-panel, .tdt-k, .tdt-cell, .tdt-client-card { border-radius: var(--r-md); border-color: transparent; box-shadow: var(--shadow-1); }
+.tdt-input, .tdt-select, .tdt-textarea { border-radius: var(--r-sm); }
+
+.app-mobile-dock, .ap-dock {
+  left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-width: none; margin: 0;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 0;
+  background: var(--dock-bg); backdrop-filter: none; -webkit-backdrop-filter: none;
+  border: 0; border-top: 1px solid var(--border); box-shadow: none;
+}
+.app-mobile-dock__item, .ap-dock__i { font-weight: 700; }
+.app-mobile-dock__item-label { font-size: 10.5px; font-weight: 700; }
+.app-mobile-dock__item--active { background: transparent !important; }
+.app-mobile-dock__item--active .app-mobile-dock__item-icon { width: 58px; border-radius: var(--r-pill); background: var(--ponto-fundo); }
+.app-mobile-dock__item--active .app-mobile-dock__item-icon .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+.ap-dock__i.is-active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+.ap-dock__qr { margin-top: -30px; width: 58px; height: 58px; box-shadow: none; border-color: var(--bg); }
+body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 1100px) { body { padding-bottom: 0; } }
+
+/* ---------- REDESIGN 2: topo azul, cartao sobreposto e QR em destaque (celular) ---------- */
+@media (max-width: 1099px) {
+  .tdt-appbar, .ap-top {
+    position: relative; background: var(--degrade-app); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+    border-radius: 0 0 32px 32px; padding-bottom: 26px; z-index: 0;
+  }
+  .tdt-appbar.is-stuck { border: 0; }
+  .tdt-appbar__hello, .ap-top__hi { color: #fff; }
+  .tdt-appbar__sub, .ap-top__sub { color: rgba(255, 255, 255, 0.82); }
+  .tdt-appbar .ap-iconbtn, .tdt-appbar .tdt-icon-btn, .ap-top .ap-iconbtn, .ap-top .ap-top__back {
+    background: rgba(255, 255, 255, 0.18); border: 0; color: #fff; box-shadow: none;
+  }
+  .tdt-appbar .ap-iconbtn__dot, .ap-top .ap-iconbtn__dot { border-color: var(--azul-fundo); background: #ffd23f; }
+  .tdt-appbar + *, .ap-top + * { position: relative; z-index: 1; margin-top: -18px; }
+  .ap-hero { box-shadow: var(--shadow-2); }
+
+  .app-mobile-dock { box-shadow: 0 -8px 24px rgba(47, 85, 212, 0.10); }
+  .app-mobile-dock__item--accent .app-mobile-dock__item-icon {
+    width: 58px; height: 58px; margin-top: -30px; border-radius: 50%;
+    background: var(--degrade-app) !important; box-shadow: 0 8px 18px rgba(47, 85, 212, 0.38);
+  }
+  .app-mobile-dock__item--accent .app-mobile-dock__item-icon .material-symbols-outlined { color: #fff !important; font-size: 28px; }
+  .app-mobile-dock__item--accent { background: transparent !important; }
+  .app-mobile-dock__item--accent .app-mobile-dock__item-label { color: var(--acc-texto) !important; }
+}
+
+/* ---------- REDESIGN 3: telas de entrada em tela cheia com degrade e folha branca ---------- */
+body.ap-authbody {
+  background-color: #1e3a9e; background-image: var(--degrade-app);
+  background-attachment: fixed;
+}
+body.ap-authbody::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='20' cy='20' r='9'/%3E%3Cpath d='M64 12v18M56 12v8a8 8 0 0 0 16 0v-8'/%3E%3Cpath d='M18 62h18l-9 18z'/%3E%3Cpath d='M64 62l6 12h13l-10 8 4 12-13-8-13 8 4-12-10-8h13z' transform='translate(-6 -6) scale(.8)'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+.ap-auth__brand { background: transparent; border: 0; color: #fff; }
+.ap-auth__brand .winvo-marca { background-image: url(/img/winvo-branco.svg) !important; }
+.ap-auth__claim h1, .ap-auth__logo, .ap-auth__proof b { color: #fff; }
+.ap-auth__claim p, .ap-auth__proof span { color: rgba(255, 255, 255, 0.84); }
+.ap-auth__brand::after { opacity: 0.9; }
+.ap-auth__form { background: transparent; }
+.ap-auth__box { background: var(--surface); border-radius: var(--r-lg); padding: 28px 22px; box-shadow: 0 20px 50px rgba(10, 20, 70, 0.35); }
+@media (max-width: 999px) {
+  .ap-auth__form { align-items: flex-start; padding: 0 16px 28px; }
+  .ap-auth__theme { display: none; }
+}
+
+/* ---------- REDESIGN 4: fonte arredondada nos titulos e movimento ---------- */
+:root { --font-titulo: "Fredoka", "Inter", system-ui, sans-serif; }
+.ap-top__hi, .tdt-appbar__hello, .ap-hero__value, .ap-sec__title, .ap-auth__claim h1, .ap-auth__t,
+.tdt-section__title, .tdt-panel__t, .ap-kpi__v, .tdt-k__v, .ap-ring__num, .ap-card__n, .ap-quick__t,
+.tdt-hero__title, .ap-btn, .tdt-btn, h1, h2 { font-family: var(--font-titulo); }
+.ap-hero__value { font-weight: 600; letter-spacing: -1.5px; }
+.ap-top__hi, .tdt-appbar__hello { font-weight: 600; letter-spacing: -0.4px; }
+.ap-btn, .tdt-btn { font-weight: 600; letter-spacing: 0.1px; }
+
+@keyframes tdt-sobe { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes tdt-entra { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.ap-main > *, .ap-shell > *, .tdt-home > *, .tdt-panelmain > * { animation: tdt-sobe 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ap-main > *:nth-child(2), .tdt-panelmain > *:nth-child(2) { animation-delay: 0.06s; }
+.ap-main > *:nth-child(3), .tdt-panelmain > *:nth-child(3) { animation-delay: 0.12s; }
+.ap-main > *:nth-child(4), .tdt-panelmain > *:nth-child(4) { animation-delay: 0.18s; }
+.ap-main > *:nth-child(n+5), .tdt-panelmain > *:nth-child(n+5) { animation-delay: 0.24s; }
+.ap-quick__i, .ap-card, .tdt-k, .tdt-cell { animation: tdt-entra 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ap-quick__i:nth-child(2) { animation-delay: 0.05s; } .ap-quick__i:nth-child(3) { animation-delay: 0.1s; } .ap-quick__i:nth-child(4) { animation-delay: 0.15s; }
+.ap-auth__box { animation: tdt-sobe 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ap-btn, .tdt-btn, .ap-quick__i, .ap-card, .ap-iconbtn, .app-mobile-dock__item { transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease; }
+.ap-btn:active, .tdt-btn:active, .ap-quick__i:active, .ap-card:active, .ap-iconbtn:active, .app-mobile-dock__item:active { transform: scale(0.95); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- REDESIGN 5: pesos da fonte e topo do perfil ---------- */
+h1, h2, h3, .ap-top__hi, .tdt-appbar__hello, .ap-hero__value, .ap-sec__title, .ap-auth__claim h1, .ap-auth__t,
+.tdt-section__title, .tdt-panel__t, .ap-kpi__v, .tdt-k__v, .ap-ring__num, .ap-card__n, .ap-quick__t,
+.tdt-hero__title, .profile-appbar__title, .ap-btn, .tdt-btn { font-weight: 600 !important; }
+.tdt-section__title, .ap-sec__title { letter-spacing: -0.3px; }
+@media (max-width: 1099px) {
+  .profile-appbar {
+    position: relative; z-index: 0; background: var(--degrade-app); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+    border-radius: 0 0 32px 32px; padding-bottom: 26px;
+  }
+  .profile-appbar__title { color: #fff; }
+  .profile-appbar__btn { background: rgba(255, 255, 255, 0.18); border: 0; color: #fff; }
+  .profile-appbar + main, .profile-appbar + * { position: relative; z-index: 1; margin-top: -18px; }
+}
+
+/* ---------- REDESIGN 6: topo do admin no mesmo padrao do app (celular) ---------- */
+@media (max-width: 1099px) {
+  .admin-header, body[data-page="configuracoes_admin"] > header, body[data-page="tickets_admin_master"] > header {
+    position: relative !important; background: var(--degrade-app) !important; border: 0 !important;
+    border-radius: 0 0 28px 28px; padding-bottom: 18px !important; box-shadow: none !important;
+  }
+  .admin-header, .admin-header *, body[data-page="configuracoes_admin"] > header *, body[data-page="tickets_admin_master"] > header * { color: #fff !important; }
+  .admin-header a, .admin-header button, body[data-page="configuracoes_admin"] > header a, body[data-page="configuracoes_admin"] > header button,
+  body[data-page="tickets_admin_master"] > header a, body[data-page="tickets_admin_master"] > header button {
+    background: rgba(255, 255, 255, 0.18) !important; border-color: transparent !important; border-radius: 999px;
+  }
+  .admin-header .winvo-marca { background-image: url(/img/winvo-branco.svg) !important; }
+  .admin-header a:has(.winvo-marca) { background: transparent !important; }
+}
+
+/* ---------- Gestao de ofertas em abas ---------- */
+.tdt-aba-oculta { display: none !important; }
+.offer-tool-card.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.offer-tool-card.is-active .material-symbols-outlined { background: rgba(255, 255, 255, 0.2); color: #fff; }
+#formOferta, #bonusAdesaoSection, #cartaoFidelidadeSection, #birthdayBonusSection, #returnReminderSection { scroll-margin-top: 12px; }
+@media (max-width: 1099px) {
+  .offer-tool-strip { display: flex !important; overflow-x: auto; gap: 10px; padding: 2px 2px 8px; margin-left: -2px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .offer-tool-strip::-webkit-scrollbar { display: none; }
+  .offer-tool-card { flex: 0 0 132px; scroll-snap-align: start; }
+}
