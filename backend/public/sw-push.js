@@ -53,7 +53,7 @@ self.addEventListener('notificationclick', (event) => {
    - requisicao com Authorization nunca e guardada nem lida do cache;
    - da API so entram as consultas publicas listadas abaixo;
    - paginas sao as "cascas" estaticas; os dados da pessoa vem sempre da API. */
-const VERSAO = 'winvo-v1';
+const VERSAO = 'prime-tela-v2';
 const CACHE_ESTATICO = VERSAO + '-estatico';
 const CACHE_PAGINAS = VERSAO + '-paginas';
 const CACHE_API = VERSAO + '-api';
