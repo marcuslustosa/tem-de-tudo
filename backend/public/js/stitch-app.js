@@ -12462,6 +12462,10 @@
   function levarClienteAoApp() {
     const perfil = auth.normalizePerfil(auth.getStored()?.user?.perfil || auth.getStored()?.user?.role || '');
     const params = new URLSearchParams(window.location.search);
+    if (['index', 'home'].includes(page) && (!localStorage.getItem(STORAGE.token) || perfil === 'cliente')) {
+      window.location.replace('/app.html');
+      return true;
+    }
     if (page === 'entrar' && !params.has('fb') && !params.has('fb_erro') && !params.has('next') && (!localStorage.getItem(STORAGE.token) || perfil === 'cliente')) {
       window.location.replace('/app.html#login');
       return true;

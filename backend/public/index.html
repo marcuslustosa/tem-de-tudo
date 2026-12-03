@@ -40,17 +40,17 @@
           try { var u = JSON.parse(raw); perfil = String(u.perfil || u.role || u.tipo || '').toLowerCase(); } catch (e) {}
         }
         var map = {
-          cliente: '/meus_pontos.html',
-          empresa: '/dashboard_parceiro.html',
+          cliente: '/app.html',
+          empresa: '/painel.html',
           admin: '/dashboard_admin_master.html',
           administrador: '/dashboard_admin_master.html',
           master: '/dashboard_admin_master.html',
           revenda: '/revenda_painel.html'
         };
-        var dest = (token && map[perfil]) ? map[perfil] : '/entrar.html';
+        var dest = (token && map[perfil]) ? map[perfil] : '/app.html';
         window.location.replace(dest);
       } catch (e) {
-        window.location.replace('/entrar.html');
+        window.location.replace('/app.html');
       }
     })();
   </script>
@@ -60,7 +60,7 @@
     <div class="redirect-logo">
       <span class="winvo-marca h-12" role="img" aria-label="Prime Clube"></span>
     </div>
-    <p class="mt-4 text-sm text-white/84">Abrindo o app… se não abrir, <a href="/entrar.html">clique aqui</a>.</p>
+    <p class="mt-4 text-sm text-white/84">Abrindo o app… se não abrir, <a href="/app.html">clique aqui</a>.</p>
   </main>
 </body>
 </html>

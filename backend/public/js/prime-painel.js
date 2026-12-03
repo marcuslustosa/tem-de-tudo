@@ -159,13 +159,25 @@
     const v = SECOES[S.view] ? S.view : 'dash';
     const menu = `<aside><div class="wmk"><img src="/img/winvo-anel.svg" alt="" style="width:40px"><span>Painel do<br>lojista</span></div>${ITENS.map(([k, i, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
   <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
-    pn.innerHTML = menu + '<div class="pm"><p class="carregando">Carregando…</p></div>';
-    pn.querySelector('aside a[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const rotulo = (ITENS.find(([k]) => k === v) || ITENS[0])[2];
+    const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
+    const atalhos = [['dash', 'chart', 'Painel'], ['ped', 'cart', 'Pedidos'], ['qr', 'qr', 'QR'], ['cli', 'users', 'Clientes']];
+    const barra = `<nav class="pnav">${atalhos.map(([k, i, l]) => `<a href="#${k}" class="${k === 'qr' ? 'centro' : ''}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button type="button" data-menu ${atalhos.some(([k]) => k === v) ? '' : 'aria-current="page"'}>${ic('menu')}<span>Menu</span></button></nav>`;
+    pn.innerHTML = menu + topo + '<div class="pm"><p class="carregando">Carregando…</p></div>' + barra;
     const html = await SECOES[v]();
     if (S.view === v || (!SECOES[S.view] && v === 'dash')) pn.querySelector('.pm').innerHTML = html;
   }
 
+  function abrirMenu() {
+    const d = document.createElement('div');
+    d.className = 'pmenu';
+    d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Menu da loja"><h3>Menu da loja</h3><div class="pgrade">${ITENS.map(([k, i, l]) => `<a href="#${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<a href="#sair">${ic('out')}<span>Sair</span></a></div><button type="button" class="btn w" data-fechar>Fechar</button></div>`;
+    d.addEventListener('click', (ev) => { if (ev.target === d || ev.target.closest('[data-fechar]') || ev.target.closest('a')) d.remove(); });
+    document.body.appendChild(d);
+  }
+
   pn.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-menu]')) { abrirMenu(); return; }
     const b = e.target.closest('[data-rm],#addP,[data-enviar],[data-pausar],[data-excluir],[data-pedido]');
     if (!b) return;
     if (b.dataset.rm) {
