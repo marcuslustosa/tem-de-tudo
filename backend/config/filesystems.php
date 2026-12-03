@@ -38,7 +38,20 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        // Com UPLOADS_BUCKET (bucket do Railway) os arquivos enviados sobrevivem ao deploy; o app serve em /storage.
+        'public' => env('UPLOADS_BUCKET') ? [
+            'driver' => 's3',
+            'key' => env('UPLOADS_ACCESS_KEY_ID'),
+            'secret' => env('UPLOADS_SECRET_ACCESS_KEY'),
+            'region' => env('UPLOADS_REGION', 'auto'),
+            'bucket' => env('UPLOADS_BUCKET'),
+            'endpoint' => env('UPLOADS_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('UPLOADS_PATH_STYLE', false),
+            'url' => env('APP_URL').'/storage',
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => env('APP_URL').'/storage',

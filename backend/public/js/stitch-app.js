@@ -1160,8 +1160,8 @@
   function getScopeForCurrentPage() {
     const pageGroups = {
       admin: ['dashboard_admin_master', 'gest_o_de_estabelecimentos', 'gest_o_de_usu_rios_master', 'gest_o_de_clientes_master', 'relat_rios_gerais_master', 'tickets_admin_master', 'banners_e_categorias_master', 'configuracoes_admin', 'gestao_pontos'],
-      empresa: ['dashboard_parceiro', 'agenda_loja', 'avaliacoes_loja', 'gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja', 'clientes_fidelizados_loja'],
-      cliente: ['meus_pontos', 'explorar', 'parceiros', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente'],
+      empresa: ['dashboard_parceiro', 'agenda_loja', 'avaliacoes_loja', 'gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja', 'clientes_fidelizados_loja', 'pedidos_loja', 'cardapio_loja'],
+      cliente: ['meus_pontos', 'explorar', 'parceiros', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente', 'meus_pedidos'],
     };
 
     if (page === 'meu_perfil' || page === 'validar_resgate') {
@@ -2173,6 +2173,8 @@
         more: [
           { label: 'Operação', icon: 'insights', href: '/minhas_campanhas_loja.html' },
           { label: 'Push', icon: 'send', href: '/gest_o_de_ofertas_parceiro.html#empresaOffersPushSummary' },
+          { label: 'Pedidos', icon: 'receipt_long', href: '/pedidos_loja.html' },
+          { label: 'Cardápio', icon: 'restaurant_menu', href: '/cardapio_loja.html' },
           { label: 'Avaliações', icon: 'star', href: '/avaliacoes_loja.html' },
           { label: 'Perfil', icon: 'person', href: '/meu_perfil.html' },
           { label: 'Aniversário', icon: 'cake', href: '/gest_o_de_ofertas_parceiro.html#birthdayBonusSection' },
@@ -2188,6 +2190,7 @@
         ],
         more: [
           { label: 'Histórico', icon: 'history', href: '/hist_rico_de_uso.html' },
+          { label: 'Meus pedidos', icon: 'receipt_long', href: '/meus_pedidos.html' },
           { label: 'Perfil', icon: 'person', href: '/meu_perfil.html' },
           { label: 'Notificações', icon: 'campaign', href: '/recompensas.html' },
         ],
@@ -3230,6 +3233,266 @@
   }
 
   // Reserva de horario na pagina da loja: so aparece se a loja tem servicos com duracao.
+  // ---------------------- Cardapio, sacola e pedidos ---------------------- //
+  const STATUS_PEDIDO = { recebido: 'Recebido', preparando: 'Em preparo', pronto: 'Pronto para retirar', entregue: 'Entregue', cancelado: 'Cancelado' };
+  const ACAO_PEDIDO = { preparando: 'Começar preparo', pronto: 'Marcar como pronto', entregue: 'Entregue ao cliente', cancelado: 'Cancelar pedido' };
+  const reaisDeCentavos = (c) => `R$ ${(Number(c || 0) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const quandoPedido = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }) : '');
+  const fotoSegura = (url) => (typeof url === 'string' && (url.startsWith('/storage/') || url.startsWith('https://')) ? url : '');
+
+  function cartaoDePedido(p, { daLoja = false } = {}) {
+    const itens = toArray(p.itens).map((i) => `<li>${Number(i.quantidade)}× ${escapeHtml(i.nome)} <span>${escapeHtml(reaisDeCentavos(i.preco_centavos * i.quantidade))}</span></li>`).join('');
+    const quem = daLoja
+      ? `${escapeHtml(p.cliente?.nome || 'Cliente')}${p.cliente?.telefone ? ` · <a href="tel:${escapeHtml(String(p.cliente.telefone).replace(/[^\d+]/g, ''))}">${escapeHtml(p.cliente.telefone)}</a>` : ''}`
+      : escapeHtml(p.empresa?.nome || 'Loja');
+    const acoes = daLoja
+      ? toArray(p.proximos).map((s) => `<button type="button" class="tdt-btn ${s === 'cancelado' ? 'tdt-btn--ghost' : ''} tdt-btn--sm" data-pedido="${Number(p.id)}" data-status="${escapeHtml(s)}">${escapeHtml(ACAO_PEDIDO[s] || s)}</button>`).join('')
+      : (p.status === 'recebido' ? `<button type="button" class="tdt-btn tdt-btn--ghost tdt-btn--sm" data-cancelar="${Number(p.id)}">Cancelar pedido</button>` : '');
+    return `
+      <article class="tdt-pedido tdt-pedido--${escapeHtml(p.status)}">
+        <header class="tdt-pedido__topo">
+          <div><p class="tdt-pedido__quem">${quem}</p><p class="tdt-k__d">Pedido #${Number(p.id)} · ${escapeHtml(quandoPedido(p.criado_em))}</p></div>
+          <span class="tdt-pedido__status">${escapeHtml(STATUS_PEDIDO[p.status] || p.status)}</span>
+        </header>
+        <ul class="tdt-pedido__itens">${itens}</ul>
+        ${p.observacao ? `<p class="tdt-pedido__obs">“${escapeHtml(p.observacao)}”</p>` : ''}
+        <p class="tdt-pedido__total">Total <b>${escapeHtml(reaisDeCentavos(p.total_centavos))}</b></p>
+        ${acoes ? `<div class="tdt-pedido__acoes">${acoes}</div>` : ''}
+      </article>`;
+  }
+
+  async function montarCardapio(empresaId) {
+    const caixa = document.getElementById('cardapioBox');
+    if (!caixa || !empresaId) return;
+    const { res, data } = await api.request(`/empresas/${encodeURIComponent(empresaId)}/produtos`, {}, { requireAuth: false, notify: false });
+    const itens = toArray(data?.data || data?.produtos).filter((p) => p && p.tipo !== 'servico');
+    if (!res?.ok || !itens.length) return;
+    caixa.hidden = false;
+
+    const chave = `winvo_sacola_${empresaId}`;
+    const ler = () => { try { return JSON.parse(localStorage.getItem(chave) || '{}') || {}; } catch { return {}; } };
+    let sacola = ler();
+    const guardar = () => { try { localStorage.setItem(chave, JSON.stringify(sacola)); } catch { /* sem armazenamento */ } };
+    const porId = Object.fromEntries(itens.map((p) => [String(p.id), p]));
+    Object.keys(sacola).forEach((id) => { if (!porId[id]) delete sacola[id]; });
+    const centavos = (p) => Math.round(Number(p.preco || 0) * 100);
+    const resumo = () => Object.entries(sacola).reduce((t, [id, q]) => ({ qtd: t.qtd + q, total: t.total + q * centavos(porId[id]) }), { qtd: 0, total: 0 });
+
+    const categorias = [...new Set(itens.map((p) => (p.categoria || 'Outros').trim()))];
+    let filtro = '';
+    const chips = document.getElementById('cardapioCategorias');
+    chips.hidden = categorias.length < 2;
+    chips.innerHTML = ['', ...categorias].map((c) => `<button type="button" class="tdt-chip${c === filtro ? ' is-active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c || 'Tudo')}</button>`).join('');
+
+    const lista = document.getElementById('cardapioLista');
+    const pintarLista = () => {
+      const visiveis = itens.filter((p) => !filtro || (p.categoria || 'Outros').trim() === filtro);
+      lista.innerHTML = visiveis.map((p) => {
+        const qtd = sacola[String(p.id)] || 0;
+        const foto = fotoSegura(p.imagem);
+        return `
+          <article class="tdt-prato">
+            ${foto ? `<img class="tdt-prato__foto" src="${escapeHtml(foto)}" alt="" loading="lazy" />` : '<span class="tdt-prato__foto tdt-prato__foto--vazia material-symbols-outlined" aria-hidden="true">restaurant_menu</span>'}
+            <div class="tdt-prato__corpo">
+              <p class="tdt-prato__nome">${escapeHtml(p.nome)}</p>
+              ${p.descricao ? `<p class="tdt-prato__desc">${escapeHtml(p.descricao)}</p>` : ''}
+              <p class="tdt-prato__preco">${escapeHtml(reaisDeCentavos(centavos(p)))}</p>
+            </div>
+            ${qtd
+              ? `<div class="tdt-qtd"><button type="button" data-menos="${Number(p.id)}" aria-label="Tirar um ${escapeHtml(p.nome)}"><span class="material-symbols-outlined">remove</span></button><b>${qtd}</b><button type="button" data-mais="${Number(p.id)}" aria-label="Mais um ${escapeHtml(p.nome)}"><span class="material-symbols-outlined">add</span></button></div>`
+              : `<button type="button" class="tdt-prato__add" data-mais="${Number(p.id)}" aria-label="Adicionar ${escapeHtml(p.nome)}"><span class="material-symbols-outlined">add</span></button>`}
+          </article>`;
+      }).join('');
+    };
+
+    let barra = document.getElementById('sacolaBarra');
+    if (!barra) {
+      barra = document.createElement('button');
+      barra.type = 'button';
+      barra.id = 'sacolaBarra';
+      barra.className = 'tdt-sacola-barra';
+      document.body.appendChild(barra);
+    }
+    const pintarBarra = () => {
+      const { qtd, total } = resumo();
+      barra.hidden = qtd === 0;
+      barra.innerHTML = `<span class="material-symbols-outlined">shopping_bag</span><span>Ver sacola · ${plural(qtd, 'item', 'itens')}</span><b>${escapeHtml(reaisDeCentavos(total))}</b>`;
+    };
+    const mudar = (id, delta) => {
+      const atual = (sacola[id] || 0) + delta;
+      if (atual <= 0) delete sacola[id]; else sacola[id] = Math.min(atual, 50);
+      guardar();
+      pintarLista();
+      pintarBarra();
+    };
+
+    chips.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cat]');
+      if (!b) return;
+      filtro = b.dataset.cat;
+      chips.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('is-active', x === b));
+      pintarLista();
+    });
+    lista.addEventListener('click', (e) => {
+      const mais = e.target.closest('[data-mais]');
+      const menos = e.target.closest('[data-menos]');
+      if (mais) mudar(mais.dataset.mais, 1);
+      if (menos) mudar(menos.dataset.menos, -1);
+    });
+
+    const abrirSacola = () => {
+      const camada = document.createElement('div');
+      camada.className = 'tdt-sacola';
+      camada.innerHTML = `
+        <div class="tdt-sacola__folha" role="dialog" aria-modal="true" aria-labelledby="sacolaTitulo">
+          <span class="tdt-sacola__alca" aria-hidden="true"></span>
+          <div class="tdt-cardapio__topo"><h3 id="sacolaTitulo" class="tdt-section__title">Sua sacola</h3><button type="button" class="tdt-icon-btn" data-fechar aria-label="Fechar"><span class="material-symbols-outlined">close</span></button></div>
+          <div data-itens class="tdt-sacola__itens"></div>
+          <label class="tdt-field"><span class="tdt-field__l">Observação (opcional)</span><textarea data-obs class="tdt-textarea" rows="2" maxlength="280" placeholder="Ex.: sem cebola, retiro às 19h"></textarea></label>
+          <p class="tdt-pedido__total">Total <b data-total></b></p>
+          <p class="tdt-k__d">Pagamento e retirada combinados direto com a loja.</p>
+          <p data-msg class="tdt-k__d" role="status"></p>
+          <button type="button" class="tdt-btn tdt-btn--block" data-pedir>Fazer pedido</button>
+        </div>`;
+      document.body.appendChild(camada);
+      document.body.style.overflow = 'hidden';
+      const fechar = () => { camada.remove(); document.body.style.overflow = ''; };
+      const pintar = () => {
+        const { total } = resumo();
+        camada.querySelector('[data-itens]').innerHTML = Object.entries(sacola).map(([id, q]) => `
+          <div class="tdt-sacola__item"><span>${escapeHtml(porId[id]?.nome || '')}</span>
+            <div class="tdt-qtd"><button type="button" data-s-menos="${escapeHtml(id)}" aria-label="Tirar um"><span class="material-symbols-outlined">remove</span></button><b>${q}</b><button type="button" data-s-mais="${escapeHtml(id)}" aria-label="Mais um"><span class="material-symbols-outlined">add</span></button></div>
+            <b>${escapeHtml(reaisDeCentavos(q * centavos(porId[id])))}</b></div>`).join('') || '<p class="tdt-k__d">Sua sacola está vazia.</p>';
+        camada.querySelector('[data-total]').textContent = reaisDeCentavos(total);
+        camada.querySelector('[data-pedir]').disabled = total === 0;
+      };
+      pintar();
+      camada.addEventListener('click', async (e) => {
+        if (e.target === camada || e.target.closest('[data-fechar]')) { fechar(); return; }
+        const mais = e.target.closest('[data-s-mais]');
+        const menos = e.target.closest('[data-s-menos]');
+        if (mais || menos) { mudar((mais || menos).dataset[mais ? 'sMais' : 'sMenos'], mais ? 1 : -1); pintar(); return; }
+        if (!e.target.closest('[data-pedir]')) return;
+        const msg = camada.querySelector('[data-msg]');
+        const usuario = auth.getStored().user;
+        if (!auth.getStored().token) {
+          window.location.href = `/entrar.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+          return;
+        }
+        if (usuario && usuario.perfil && usuario.perfil !== 'cliente') { msg.textContent = 'Só contas de cliente fazem pedidos.'; return; }
+        const botao = camada.querySelector('[data-pedir]');
+        botao.disabled = true;
+        botao.textContent = 'Enviando…';
+        const { res: r, data: d } = await api.request('/cliente/pedidos', {
+          method: 'POST',
+          body: JSON.stringify({ empresa_id: Number(empresaId), itens: Object.entries(sacola).map(([id, q]) => ({ produto_id: Number(id), quantidade: q })), observacao: camada.querySelector('[data-obs]').value.trim() }),
+        }, { notify: false });
+        if (!r?.ok || d?.success === false) {
+          msg.textContent = d?.message || 'Não foi possível enviar o pedido agora.';
+          botao.disabled = false;
+          botao.textContent = 'Fazer pedido';
+          return;
+        }
+        sacola = {};
+        guardar();
+        pintarLista();
+        pintarBarra();
+        camada.querySelector('.tdt-sacola__folha').innerHTML = `
+          <div class="tdt-empty"><span class="material-symbols-outlined">check_circle</span>
+            <p><b>Pedido #${Number(d.data?.id)} enviado!</b><br>A loja já recebeu. Você acompanha o andamento em Meus pedidos.</p>
+            <a href="/meus_pedidos.html" class="tdt-btn tdt-btn--block">Acompanhar pedido</a>
+            <button type="button" class="tdt-btn tdt-btn--ghost tdt-btn--block" data-fechar>Continuar na loja</button></div>`;
+      });
+    };
+    barra.addEventListener('click', abrirSacola);
+
+    pintarLista();
+    pintarBarra();
+  }
+
+  async function meusPedidos() {
+    if (!(await auth.guard(['cliente']))) return;
+    const $ = (id) => document.getElementById(id);
+    const carregar = async () => {
+      const { res, data } = await api.request('/cliente/pedidos', {}, { notify: false });
+      if (!res?.ok || data?.success === false) {
+        $('pedidosEstado').hidden = false;
+        $('pedidosEstado').textContent = 'Não foi possível carregar seus pedidos agora.';
+        $('pedidosTentar').hidden = false;
+        return;
+      }
+      const pedidos = toArray(data?.data);
+      $('pedidosEstado').hidden = true;
+      $('pedidosTentar').hidden = true;
+      $('pedidosVazio').hidden = pedidos.length > 0;
+      $('pedidosLista').innerHTML = pedidos.map((p) => cartaoDePedido(p)).join('');
+    };
+    $('pedidosLista').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-cancelar]');
+      if (!b || !window.confirm('Cancelar este pedido?')) return;
+      b.disabled = true;
+      const { res, data } = await api.request(`/cliente/pedidos/${Number(b.dataset.cancelar)}/cancelar`, { method: 'POST' }, { notify: false });
+      if (!res?.ok) ui.message(data?.message || 'Não foi possível cancelar.', 'error');
+      carregar();
+    });
+    $('pedidosTentar').addEventListener('click', carregar);
+    await carregar();
+    setInterval(() => { if (!document.hidden) carregar(); }, 30000);
+  }
+
+  // ---------------------- Entrar com Facebook ---------------------- //
+  async function ativarEntrarComFacebook() {
+    if (!['entrar', 'criar_conta'].includes(page)) return;
+    const params = new URLSearchParams(window.location.search);
+    const erros = {
+      desativado: 'O login pelo Facebook ainda não está disponível.',
+      sessao: 'O acesso pelo Facebook expirou. Tente de novo.',
+      cancelado: 'Você cancelou o login pelo Facebook.',
+      email: 'Para entrar com o Facebook, permita o acesso ao seu e-mail.',
+      conta: 'Este e-mail é de uma conta de loja ou administrador. Entre com e-mail e senha.',
+      inativa: 'Sua conta está inativa. Fale com o suporte.',
+      existe: 'Já existe uma conta com este e-mail. Entre com e-mail e senha.',
+      falha: 'Não foi possível entrar pelo Facebook agora. Tente de novo.',
+    };
+    if (params.get('fb_erro')) ui.message(erros[params.get('fb_erro')] || erros.falha, 'error');
+
+    if (params.get('fb')) {
+      ui.setPageState('loading', 'Entrando com o Facebook…');
+      const { res, data } = await api.request('/auth/facebook/troca', { method: 'POST', body: JSON.stringify({ codigo: params.get('fb') }) }, { requireAuth: false, notify: false });
+      ui.clearPageState();
+      if (res?.ok && data?.token && data?.user) {
+        auth.save(data.token, auth.normalizeUser(data.user));
+        savePushPrompt('login');
+        let destino = '';
+        try { destino = sessionStorage.getItem('winvo_fb_next') || ''; sessionStorage.removeItem('winvo_fb_next'); } catch { /* sem armazenamento */ }
+        const pendente = (localStorage.getItem('tem_de_tudo_pending_company_qr') || '').trim();
+        if (pendente) destino = `/vincular_empresa.html?code=${encodeURIComponent(pendente)}`;
+        let seguro = data.redirect_to || '/meus_pontos.html';
+        try {
+          const alvo = new URL(destino, window.location.origin);
+          if (destino && alvo.origin === window.location.origin) seguro = alvo.pathname + alvo.search + alvo.hash;
+        } catch { /* destino invalido: usa o padrao */ }
+        window.location.replace(seguro);
+        return;
+      }
+      ui.message(data?.message || erros.falha, 'error');
+    }
+
+    const { res, data } = await api.request('/auth/facebook/status', {}, { requireAuth: false, notify: false });
+    if (!res?.ok || !data?.enabled) return;
+    const caixa = document.querySelector('.ap-auth__box');
+    const titulo = caixa?.querySelector('.ap-auth__s');
+    if (!caixa || !titulo || document.getElementById('entrarFacebook')) return;
+    const bloco = document.createElement('div');
+    bloco.className = 'tdt-facebook';
+    bloco.innerHTML = `<a id="entrarFacebook" class="tdt-btn tdt-btn--block tdt-btn--facebook" href="/api/auth/facebook/redirect"><span class="tdt-facebook__f" aria-hidden="true">f</span>${page === 'criar_conta' ? 'Criar conta com Facebook' : 'Entrar com Facebook'}</a><p class="tdt-facebook__ou"><span>ou com e-mail</span></p>`;
+    titulo.insertAdjacentElement('afterend', bloco);
+    bloco.querySelector('a').addEventListener('click', () => {
+      const next = params.get('next');
+      try { if (next) sessionStorage.setItem('winvo_fb_next', next); } catch { /* sem armazenamento */ }
+    });
+  }
+
   async function montarAgendamento(empresaId) {
     const caixa = document.getElementById('agendarBox');
     if (!caixa) return;
@@ -4611,6 +4874,7 @@
         }
         registrarEventoLoja(selectedCompanyId, 'visualizacao');
         montarAgendamento(selectedCompanyId);
+        montarCardapio(selectedCompanyId);
         const publicPromotionsResponse = await api.request(`/empresas/${selectedCompanyId}/promocoes`, {}, { requireAuth: false, notify: false });
         const publicReviewsResponse = await api.request(`/empresas/${selectedCompanyId}/avaliacoes`, {}, { requireAuth: false, notify: false });
         const publicPromotions = toArray(publicPromotionsResponse.data?.data || publicPromotionsResponse.data);
@@ -6801,6 +7065,167 @@
 
   // ---------------------- Paginas: Estabelecimento ---------------------- //
   const empresa = {
+    async pedidosLoja() {
+      if (!(await auth.guard(['empresa']))) return;
+      const $ = (id) => document.getElementById(id);
+      let filtro = 'abertos';
+      let ultimoMaior = 0;
+      const carregar = async () => {
+        const { res, data } = await api.request(`/empresa/pedidos?filtro=${filtro}`, {}, { notify: false });
+        if (!res?.ok || data?.success === false) {
+          $('pedidosEstado').hidden = false;
+          $('pedidosEstado').textContent = 'Não foi possível carregar os pedidos agora.';
+          $('pedidosTentar').hidden = false;
+          return;
+        }
+        const pedidos = toArray(data?.data);
+        const maior = Math.max(0, ...pedidos.map((p) => Number(p.id)));
+        if (filtro === 'abertos' && ultimoMaior && maior > ultimoMaior) {
+          ui.message('Novo pedido chegou!', 'success');
+          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        }
+        if (filtro === 'abertos') ultimoMaior = Math.max(ultimoMaior, maior);
+        $('pedidosEstado').hidden = true;
+        $('pedidosTentar').hidden = true;
+        $('pedidosVazio').hidden = pedidos.length > 0;
+        $('pedidosVazioTexto').textContent = filtro === 'abertos'
+          ? 'Nenhum pedido em andamento. Quando um cliente pedir pelo cardápio, ele aparece aqui.'
+          : 'Nenhum pedido concluído ainda.';
+        $('pedidosLista').innerHTML = pedidos.map((p) => cartaoDePedido(p, { daLoja: true })).join('');
+      };
+      document.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => {
+        filtro = b.dataset.filtro;
+        document.querySelectorAll('[data-filtro]').forEach((x) => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $('pedidosEstado').hidden = false;
+        $('pedidosEstado').textContent = 'Carregando pedidos…';
+        carregar();
+      }));
+      $('pedidosLista').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-pedido]');
+        if (!b) return;
+        if (b.dataset.status === 'cancelado' && !window.confirm('Cancelar este pedido? O cliente será avisado.')) return;
+        b.disabled = true;
+        const { res, data } = await api.request(`/empresa/pedidos/${Number(b.dataset.pedido)}/status`, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.status }) }, { notify: false });
+        if (!res?.ok) ui.message(data?.message || 'Não foi possível atualizar o pedido.', 'error');
+        carregar();
+      });
+      $('pedidosTentar').addEventListener('click', carregar);
+      await carregar();
+      setInterval(() => { if (!document.hidden) carregar(); }, 20000);
+    },
+
+    async cardapioLoja() {
+      if (!(await auth.guard(['empresa']))) return;
+      const $ = (id) => document.getElementById(id);
+      let itens = [];
+      const msg = (t) => { $('cardapioMsg').textContent = t || ''; };
+      const limparForm = () => {
+        $('cardapioForm').reset();
+        $('itemId').value = '';
+        $('cardapioFormTitulo').textContent = 'Novo item';
+        $('cardapioSalvar').textContent = 'Adicionar ao cardápio';
+        $('cardapioCancelar').hidden = true;
+      };
+      const carregar = async () => {
+        const { res, data } = await api.request('/empresa/produtos', {}, { notify: false });
+        if (!res?.ok || data?.success === false) {
+          $('cardapioEstado').textContent = 'Não foi possível carregar o cardápio agora.';
+          return;
+        }
+        itens = toArray(data?.data);
+        $('cardapioEstado').hidden = true;
+        $('cardapioVazio').hidden = itens.length > 0;
+        $('cardapioCategoriasLista').innerHTML = [...new Set(itens.map((p) => p.categoria).filter(Boolean))].map((c) => `<option value="${escapeHtml(c)}"></option>`).join('');
+        $('cardapioItens').innerHTML = itens.map((p) => {
+          const foto = fotoSegura(p.imagem);
+          return `
+            <article class="tdt-prato${p.ativo ? '' : ' is-pausado'}">
+              ${foto ? `<img class="tdt-prato__foto" src="${escapeHtml(foto)}" alt="" loading="lazy" />` : '<span class="tdt-prato__foto tdt-prato__foto--vazia material-symbols-outlined" aria-hidden="true">restaurant_menu</span>'}
+              <div class="tdt-prato__corpo">
+                <p class="tdt-prato__nome">${escapeHtml(p.nome)}${p.ativo ? '' : ' <span class="tdt-pedido__status">Pausado</span>'}</p>
+                <p class="tdt-k__d">${escapeHtml(p.categoria || 'Sem categoria')}</p>
+                <p class="tdt-prato__preco">${escapeHtml(reaisDeCentavos(Math.round(Number(p.preco || 0) * 100)))}</p>
+                <div class="tdt-pedido__acoes">
+                  <button type="button" class="tdt-btn tdt-btn--ghost tdt-btn--sm" data-editar="${Number(p.id)}">Editar</button>
+                  <button type="button" class="tdt-btn tdt-btn--ghost tdt-btn--sm" data-pausar="${Number(p.id)}">${p.ativo ? 'Pausar' : 'Reativar'}</button>
+                  <button type="button" class="tdt-btn tdt-btn--ghost tdt-btn--sm" data-excluir="${Number(p.id)}">Excluir</button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      };
+
+      $('cardapioForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = $('itemId').value;
+        const corpo = {
+          nome: $('itemNome').value.trim(),
+          descricao: $('itemDescricao').value.trim() || null,
+          preco: Number(String($('itemPreco').value).replace(',', '.')),
+          categoria: $('itemCategoria').value.trim() || null,
+          tipo: 'produto',
+        };
+        if (!corpo.nome || !Number.isFinite(corpo.preco) || corpo.preco < 0) { msg('Informe o nome e o preço.'); return; }
+        $('cardapioSalvar').disabled = true;
+        msg('Salvando…');
+        const { res, data } = await api.request(id ? `/empresa/produtos/${Number(id)}` : '/empresa/produtos', { method: id ? 'PUT' : 'POST', body: JSON.stringify(corpo) }, { notify: false });
+        if (!res?.ok || data?.success === false) {
+          $('cardapioSalvar').disabled = false;
+          const erros = data?.errors ? Object.values(data.errors).flat().join(' ') : '';
+          msg(data?.message || erros || 'Não foi possível salvar o item.');
+          return;
+        }
+        const produtoId = Number(id || data?.produto?.id);
+        const arquivo = $('itemFoto').files?.[0];
+        if (arquivo && produtoId) {
+          const fd = new FormData();
+          fd.append('image', arquivo);
+          const { res: rf } = await api.request(`/empresa/produtos/${produtoId}/imagem`, { method: 'POST', body: fd }, { notify: false });
+          if (!rf?.ok) ui.message('Item salvo, mas a foto não foi enviada. Use JPG, PNG ou WEBP de até 4 MB.', 'warning');
+        }
+        $('cardapioSalvar').disabled = false;
+        msg('');
+        ui.message(id ? 'Item atualizado.' : 'Item adicionado ao cardápio.', 'success');
+        limparForm();
+        carregar();
+      });
+
+      $('cardapioCancelar').addEventListener('click', limparForm);
+      $('cardapioItens').addEventListener('click', async (e) => {
+        const editar = e.target.closest('[data-editar]');
+        const pausar = e.target.closest('[data-pausar]');
+        const excluir = e.target.closest('[data-excluir]');
+        if (editar) {
+          const p = itens.find((x) => Number(x.id) === Number(editar.dataset.editar));
+          if (!p) return;
+          $('itemId').value = p.id;
+          $('itemNome').value = p.nome || '';
+          $('itemDescricao').value = p.descricao || '';
+          $('itemPreco').value = Number(p.preco || 0).toFixed(2);
+          $('itemCategoria').value = p.categoria || '';
+          $('cardapioFormTitulo').textContent = 'Editar item';
+          $('cardapioSalvar').textContent = 'Salvar alterações';
+          $('cardapioCancelar').hidden = false;
+          $('cardapioForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        if (pausar) {
+          const p = itens.find((x) => Number(x.id) === Number(pausar.dataset.pausar));
+          if (!p) return;
+          pausar.disabled = true;
+          await api.request(`/empresa/produtos/${Number(p.id)}`, { method: 'PUT', body: JSON.stringify({ ativo: !p.ativo }) }, { notify: false });
+          carregar();
+          return;
+        }
+        if (excluir && window.confirm('Excluir este item do cardápio?')) {
+          excluir.disabled = true;
+          await api.request(`/empresa/produtos/${Number(excluir.dataset.excluir)}`, { method: 'DELETE' }, { notify: false });
+          carregar();
+        }
+      });
+      await carregar();
+    },
+
     async avaliacoesLoja() {
       if (!(await auth.guard(['empresa']))) return;
       const $ = (id) => document.getElementById(id);
@@ -11550,6 +11975,9 @@
     dashboard_parceiro: empresa.dashboard,
     agenda_loja: empresa.agendaLoja,
     avaliacoes_loja: empresa.avaliacoesLoja,
+    pedidos_loja: empresa.pedidosLoja,
+    cardapio_loja: empresa.cardapioLoja,
+    meus_pedidos: meusPedidos,
     clientes_fidelizados_loja: empresa.clientes,
     gest_o_de_ofertas_parceiro: empresa.promocoes,
     minhas_campanhas_loja: empresa.campanhas,
@@ -11960,6 +12388,7 @@
     ativarFolhas();
     ativarVibracaoLeve();
     consumeAccessNotice();
+    ativarEntrarComFacebook();
     const handler = handlers[page];
     if (handler) {
       try {

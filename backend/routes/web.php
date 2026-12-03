@@ -35,6 +35,8 @@ foreach (['home', 'parceiros'] as $tela) {
     });
 }
 
+Route::get('/storage/{caminho}', \App\Http\Controllers\ArquivoPublicoController::class)->where('caminho', '[A-Za-z0-9_\-/.]+');
+
 // Dynamic route for all HTML pages. Keep this after specific routes.
 Route::get('/{page}', function ($page) {
     $page = str_replace('.html', '', $page);

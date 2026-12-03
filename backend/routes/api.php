@@ -143,6 +143,10 @@ if (app()->environment(['local', 'testing'])) {
 // AutenticaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::get('/auth/facebook/status', [\App\Http\Controllers\FacebookLoginController::class, 'status']);
+Route::get('/auth/facebook/redirect', [\App\Http\Controllers\FacebookLoginController::class, 'redirecionar'])->middleware('throttle:20,1');
+Route::get('/auth/facebook/callback', [\App\Http\Controllers\FacebookLoginController::class, 'retorno'])->middleware('throttle:20,1');
+Route::post('/auth/facebook/troca', [\App\Http\Controllers\FacebookLoginController::class, 'trocar'])->middleware('throttle:10,1');
 Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
 Route::post('/auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
 
@@ -344,6 +348,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Rotas especÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­ficas por perfil
 Route::middleware(['auth:sanctum', 'role.permission:cliente'])->prefix('cliente')->group(function () {
+    Route::post('/pedidos', [\App\Http\Controllers\PedidoController::class, 'criar'])->middleware('throttle:10,1');
+    Route::get('/pedidos', [\App\Http\Controllers\PedidoController::class, 'meus']);
+    Route::post('/pedidos/{id}/cancelar', [\App\Http\Controllers\PedidoController::class, 'cancelar'])->whereNumber('id');
     // QR Code do Cliente
     Route::get('/meu-qrcode', [ClienteAPIController::class, 'meuQRCode']);
     
@@ -396,6 +403,8 @@ Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.chec
     Route::get('/dashboard', [EmpresaAPIController::class, 'dashboard']);
     Route::get('/visibilidade', [\App\Http\Controllers\EventoEmpresaController::class, 'resumo']);
     Route::get('/visitas', [\App\Http\Controllers\VisitasEmpresaController::class, 'resumo']);
+    Route::get('/pedidos', [\App\Http\Controllers\PedidoController::class, 'daLoja']);
+    Route::patch('/pedidos/{id}/status', [\App\Http\Controllers\PedidoController::class, 'mudarStatus'])->whereNumber('id');
     Route::get('/horarios', [\App\Http\Controllers\EmpresaAgendaController::class, 'horarios']);
     Route::put('/horarios', [\App\Http\Controllers\EmpresaAgendaController::class, 'salvarHorarios']);
     Route::get('/agenda', [\App\Http\Controllers\EmpresaAgendaController::class, 'agenda']);
@@ -417,7 +426,9 @@ Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.chec
     Route::get('/clientes', [EmpresaAPIController::class, 'clientes']);
     
     // Produtos
+    Route::get('/produtos', [ProdutoController::class, 'minhaLista']);
     Route::post('/produtos', [ProdutoController::class, 'store']);
+    Route::post('/produtos/{id}/imagem', [ProdutoController::class, 'enviarImagem'])->whereNumber('id')->middleware('rate.limit:30:1');
     Route::put('/produtos/{id}', [ProdutoController::class, 'update']);
     Route::delete('/produtos/{id}', [ProdutoController::class, 'destroy']);
     

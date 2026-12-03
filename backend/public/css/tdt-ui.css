@@ -4259,3 +4259,65 @@ h1, h2, h3, .ap-top__hi, .tdt-appbar__hello, .ap-hero__value, .ap-sec__title, .a
   .offer-tool-strip::-webkit-scrollbar { display: none; }
   .offer-tool-card { flex: 0 0 132px; scroll-snap-align: start; }
 }
+
+/* ---------- Cardapio, sacola e pedidos ---------- */
+.tdt-cardapio__topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tdt-cardapio__link { font-size: 13px; font-weight: 700; color: var(--acc-texto); padding: 6px 12px; border-radius: var(--r-pill); background: var(--ponto-fundo); }
+.tdt-cardapio .tdt-chips { margin: 4px 0 12px; }
+.tdt-chip.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tdt-cardapio__lista, .tdt-pedidos { display: grid; gap: 12px; }
+.tdt-prato { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); }
+.tdt-prato.is-pausado { opacity: 0.6; }
+.tdt-prato__foto { width: 76px; height: 76px; flex: 0 0 auto; border-radius: var(--r-sm); object-fit: cover; background: var(--surface-2); }
+.tdt-prato__foto--vazia { display: grid; place-items: center; color: var(--acc-texto); font-size: 30px; }
+.tdt-prato__corpo { flex: 1; min-width: 0; }
+.tdt-prato__nome { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.tdt-prato__desc { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tdt-prato__preco { margin: 6px 0 0; font-size: 15px; font-weight: 800; color: var(--acc-texto); }
+.tdt-prato__add { width: 44px; height: 44px; flex: 0 0 auto; border: 0; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.tdt-qtd { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 4px; border-radius: var(--r-pill); background: var(--ponto-fundo); }
+.tdt-qtd button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface); color: var(--acc-texto); display: grid; place-items: center; cursor: pointer; }
+.tdt-qtd b { min-width: 18px; text-align: center; color: var(--text); }
+.tdt-sacola-barra {
+  position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 55;
+  display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px; border: 0; border-radius: var(--r-pill);
+  background: var(--degrade-app); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 12px 28px rgba(30, 58, 158, 0.35); animation: tdt-sobe 0.35s ease both;
+}
+.tdt-sacola-barra[hidden] { display: none; }
+.tdt-sacola-barra b { margin-left: auto; }
+@media (min-width: 1100px) { .tdt-sacola-barra { left: auto; right: 28px; bottom: 28px; width: 380px; } }
+.tdt-sacola { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 14, 30, 0.5); }
+.tdt-sacola__folha {
+  width: min(560px, 100%); max-height: 88dvh; overflow-y: auto; padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  border-radius: 28px 28px 0 0; background: var(--surface); color: var(--text); animation: tdt-sobe 0.3s ease both;
+}
+.tdt-sacola__alca { display: block; width: 44px; height: 5px; margin: 0 auto 12px; border-radius: 99px; background: var(--border); }
+.tdt-sacola__itens { display: grid; gap: 10px; margin: 12px 0 16px; }
+.tdt-sacola__item { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; font-size: 14px; }
+.tdt-pedido { padding: 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-1); }
+.tdt-pedido__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.tdt-pedido__quem { margin: 0; font-weight: 700; color: var(--text); }
+.tdt-pedido__quem a { color: var(--acc-texto); }
+.tdt-pedido__status { display: inline-block; padding: 4px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 700; background: var(--ponto-fundo); color: var(--acc-texto); white-space: nowrap; }
+.tdt-pedido--pronto .tdt-pedido__status { background: #dcfce7; color: #166534; }
+.tdt-pedido--cancelado .tdt-pedido__status { background: #fee2e2; color: #991b1b; }
+.tdt-pedido--entregue .tdt-pedido__status { background: var(--surface-2); color: var(--text-muted); }
+.tdt-pedido__itens { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.tdt-pedido__itens li { display: flex; justify-content: space-between; gap: 10px; }
+.tdt-pedido__itens span { color: var(--text-muted); }
+.tdt-pedido__obs { margin: 10px 0 0; font-size: 13px; color: var(--text-muted); font-style: italic; }
+.tdt-pedido__total { display: flex; justify-content: space-between; margin: 12px 0 0; font-size: 14px; color: var(--text-muted); }
+.tdt-pedido__total b { color: var(--text); font-size: 16px; }
+.tdt-pedido__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tdt-pedido__acoes .tdt-btn { width: auto; flex: 1 1 auto; }
+.tdt-cardapio-form { display: grid; gap: 4px; margin-top: 10px; }
+.tdt-facebook { margin: 0 0 18px; }
+.tdt-btn--facebook { background: #1877f2 !important; color: #fff !important; gap: 10px; text-decoration: none; }
+.tdt-facebook__f { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #1877f2; font-weight: 800; font-family: Arial, sans-serif; font-size: 17px; line-height: 1; padding-top: 2px; }
+.tdt-facebook__ou { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; font-size: 12.5px; color: var(--text-muted); }
+.tdt-facebook__ou::before, .tdt-facebook__ou::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+[data-theme="dark"] .tdt-pedido--pronto .tdt-pedido__status { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+[data-theme="dark"] .tdt-pedido--cancelado .tdt-pedido__status { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+.tdt-prato .tdt-pedido__acoes { gap: 6px; margin-top: 8px; }
+.tdt-prato .tdt-pedido__acoes .tdt-btn { flex: 1 1 0; height: 38px; min-height: 38px; padding: 0 8px; font-size: 13px; }

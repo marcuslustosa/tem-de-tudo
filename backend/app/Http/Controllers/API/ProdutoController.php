@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ProdutoController extends Controller
@@ -357,6 +358,50 @@ class ProdutoController extends Controller
                 'message' => 'Erro ao remover produto.',
             ], 500);
         }
+    }
+
+    /**
+     * Cardapio da propria loja, com itens pausados e sem os servicos da agenda.
+     */
+    public function minhaLista(Request $request)
+    {
+        $empresaId = $this->resolveOwnedEmpresaId(null, (int) $request->user()->id);
+        if (!$empresaId) {
+            return response()->json(['success' => false, 'message' => 'Empresa nao encontrada para este usuario.'], 404);
+        }
+
+        $produtos = Produto::query()
+            ->where('empresa_id', $empresaId)
+            ->where(fn ($q) => $q->whereNull('tipo')->orWhere('tipo', '!=', 'servico'))
+            ->orderBy('categoria')
+            ->orderBy('nome')
+            ->get();
+
+        return response()->json(['success' => true, 'data' => $produtos]);
+    }
+
+    /**
+     * Foto do item do cardapio enviada do aparelho.
+     */
+    public function enviarImagem(Request $request, $id)
+    {
+        $empresaId = $this->resolveOwnedEmpresaId(null, (int) $request->user()->id);
+        $produto = $empresaId ? Produto::where('empresa_id', $empresaId)->find($id) : null;
+        if (!$produto) {
+            return response()->json(['success' => false, 'message' => 'Produto nao encontrado.'], 404);
+        }
+
+        $request->validate(['image' => 'required|image|mimes:jpeg,jpg,png,webp|max:4096']);
+
+        $anterior = (string) ($produto->imagem ?? '');
+        if (str_starts_with($anterior, '/storage/produtos/')) {
+            Storage::disk('public')->delete(substr($anterior, strlen('/storage/')));
+        }
+
+        $produto->imagem = Storage::url($request->file('image')->store('produtos', 'public'));
+        $produto->save();
+
+        return response()->json(['success' => true, 'data' => ['id' => $produto->id, 'imagem' => $produto->imagem]]);
     }
 
     private function resolveOwnedEmpresaId($empresaId, int $ownerId): ?int

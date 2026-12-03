@@ -73,7 +73,7 @@ class Produto extends Model
      */
     public function getImagemUrlAttribute()
     {
-        if ($this->imagem && filter_var($this->imagem, FILTER_VALIDATE_URL)) {
+        if ($this->imagem && (filter_var($this->imagem, FILTER_VALIDATE_URL) || str_starts_with((string) $this->imagem, '/storage/'))) {
             return $this->imagem;
         }
         

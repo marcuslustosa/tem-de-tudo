@@ -65,6 +65,13 @@ return [
         'attribution' => env('MAPA_TILES_ATTRIBUTION', '© OpenStreetMap contributors'),
     ],
 
+    'facebook' => [
+        'client_id' => env('FACEBOOK_CLIENT_ID'),
+        'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
+        'redirect' => env('FACEBOOK_REDIRECT_URI', rtrim((string) env('APP_URL', ''), '/') . '/api/auth/facebook/callback'),
+        'graph_version' => env('FACEBOOK_GRAPH_VERSION', 'v21.0'),
+    ],
+
     'geocoder' => [
         'enabled' => (bool) env('GEOCODER_ENABLED', true),
         'url' => env('GEOCODER_URL', 'https://nominatim.openstreetmap.org/search'),
