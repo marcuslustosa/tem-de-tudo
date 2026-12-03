@@ -4494,3 +4494,52 @@ body[data-escopo="empresa"] .tdt-appbar, body[data-escopo="empresa"] .profile-ap
 @media (min-width: 1100px) { .tdt-saldo { max-width: var(--shell); margin: 12px auto 4px; } }
 
 .winvo-marca { aspect-ratio: 587 / 100 !important; }
+
+/* ==================== ACABAMENTO DE APP NO CELULAR ==================== */
+/* Botões: uma linha só, tamanho de dedo e ícone proporcional */
+.tdt-btn, .ap-btn, .btn, .app-primary-button, .app-secondary-button, .loyalty-redeem-btn, .offers-action, .tdt-icon-action {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; gap: 8px; line-height: 1.1;
+}
+.tdt-btn .material-symbols-outlined, .ap-btn .material-symbols-outlined, .btn .material-symbols-outlined { font-size: 20px !important; flex: 0 0 auto; }
+
+/* Abas da loja sempre com a fonte e o ícone certos, em qualquer tela */
+.tdt-abas a { font: 500 14px/1 var(--font) !important; text-transform: none !important; letter-spacing: 0 !important; }
+.tdt-abas a .material-symbols-outlined { font-family: "Material Symbols Outlined" !important; font-size: 20px !important; font-weight: normal !important; letter-spacing: normal !important; text-transform: none !important; }
+
+/* Arquivo: botão estilizado em vez do controle cru do navegador */
+input[type="file"] { font: 13px var(--font); color: var(--text-muted); max-width: 100%; }
+input[type="file"]::file-selector-button { margin-right: 10px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--lilas); color: var(--accent); font: 600 13px var(--font); cursor: pointer; }
+
+@media (max-width: 480px) {
+  /* Topo: uma linha, sem subtítulo e sem botão de tema (o tema fica no Perfil) */
+  .tdt-appbar__inner, .ap-top__in, .profile-appbar__inner { padding: 8px 12px !important; gap: 8px !important; min-height: 56px; }
+  .tdt-appbar__sub, .ap-top__sub { display: none !important; }
+  .tdt-appbar__hello, .ap-top__hi, .profile-appbar__title { font-size: 16px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .tdt-appbar__greet { min-width: 0; flex: 1; }
+  .tdt-appbar .tdt-theme-btn, .ap-top .tdt-theme-btn, .ap-top [data-tdt-theme-toggle] { display: none !important; }
+  .tdt-appbar .tdt-icon-btn, .ap-top .ap-iconbtn, .tdt-appbar .ap-iconbtn { width: 40px !important; height: 40px !important; flex: 0 0 auto; }
+  .tdt-appbar__actions, .ap-top__acts { gap: 2px !important; }
+  .tdt-abas { padding: 8px 8px 0; }
+  .tdt-abas a { padding: 9px 12px; font-size: 13.5px !important; }
+
+  /* Pares de botões com texto longo viram um por linha */
+  .tdt-hero__actions { grid-template-columns: 1fr !important; }
+  .tdt-hero__actions > * { width: 100%; }
+  body[data-page="meu_qrcode"] #btnBrilho, body[data-page="meu_qrcode"] #btnAtualizar { font-size: 14px; padding: 0 10px; }
+
+  /* Ações pequenas de listas viram alvos de toque de verdade */
+  #ofertasLista button, #ofertasLista a, [data-company-action], #copiarQrLoja, #copiarLinkQrLoja, .btn-promo-info:not(.tdt-pcard),
+  [data-action="enviar"], [data-action="send"], [data-action="editar"], [data-action="excluir"], [data-action="pausar"], [data-action="visualizar"] {
+    min-height: 40px !important; padding-left: 14px !important; padding-right: 14px !important; font-size: 13px !important; border-radius: 12px !important;
+    display: inline-flex !important; align-items: center; justify-content: center;
+  }
+
+  /* Agenda: horários cabem na tela */
+  .tdt-agenda__dia { grid-template-columns: minmax(0, 1fr) minmax(0, 84px) auto minmax(0, 84px) !important; gap: 6px !important; }
+  .tdt-agenda__dia input[type="time"] { width: 100%; min-width: 0; padding: 0 4px !important; font-size: 14px; }
+  .tdt-agenda__nome { font-size: 14px; }
+
+  /* Textos de apoio menores e sem pílulas gigantes */
+  .tdt-k__d, .ap-sec__link { font-size: 12px; }
+  .ap-hero__value { font-size: 40px !important; }
+}

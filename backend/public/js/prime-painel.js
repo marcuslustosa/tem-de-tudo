@@ -1,0 +1,299 @@
+/* Prime Clube - painel do lojista. Layout reproduz o prototipo aprovado; os dados vem da API da loja. */
+(function () {
+  'use strict';
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ic = (n) => `<svg class="i"><use href="#${n}"/></svg>`;
+  const brl = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+  const imgOk = (u) => typeof u === 'string' && ((u.startsWith('/') && !u.startsWith('//')) || u.startsWith('https://') || u.startsWith('data:image/'));
+  const pn = $('#pn');
+  const TOKEN = 'tem_de_tudo_token';
+  const token = () => localStorage.getItem(TOKEN) || '';
+  const STATUS_PEDIDO = { recebido: 'Recebido', preparando: 'Em preparo', pronto: 'Pronto', entregue: 'Entregue', cancelado: 'Cancelado' };
+  const ACAO_PEDIDO = { preparando: 'Começar preparo', pronto: 'Marcar pronto', entregue: 'Entregue', cancelado: 'Cancelar' };
+  const S = { view: (location.hash || '#dash').slice(1), empresa: null, cache: {} };
+
+  async function api(caminho, opcoes = {}) {
+    const formulario = opcoes.body instanceof FormData;
+    const corpo = opcoes.body && !formulario && typeof opcoes.body !== 'string' ? JSON.stringify(opcoes.body) : opcoes.body;
+    const r = await fetch('/api' + caminho, {
+      method: opcoes.method || 'GET',
+      body: corpo,
+      headers: { Accept: 'application/json', ...(corpo && !formulario ? { 'Content-Type': 'application/json' } : {}), Authorization: 'Bearer ' + token() },
+    }).catch(() => null);
+    if (!r) return { ok: false, status: 0, d: {} };
+    let d = {};
+    try { d = await r.json(); } catch { d = {}; }
+    if (r.status === 401) { location.replace('/app.html#login'); }
+    return { ok: r.ok && d.success !== false, status: r.status, d };
+  }
+  const erroDe = (d, padrao) => (d?.errors ? Object.values(d.errors).flat().join(' ') : (d?.message || padrao));
+  function ptoast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
+
+  const ITENS = [
+    ['dash', 'chart', 'Painel'], ['camp', 'send', 'Campanhas'], ['fid', 'card', 'Fidelidade'], ['menu', 'menu', 'Cardápio'], ['ped', 'cart', 'Pedidos'],
+    ['cli', 'users', 'Clientes'], ['aniv', 'cake', 'Aniversariantes'], ['aval', 'star', 'Avaliações'], ['agenda', 'bell', 'Agenda'], ['loja', 'store', 'Minha loja'], ['qr', 'qr', 'QR do balcão'],
+  ];
+
+  const carregar = async (chave, caminho) => {
+    if (!S.cache[chave]) { const { d } = await api(caminho); S.cache[chave] = d?.data ?? null; }
+    return S.cache[chave];
+  };
+  const limpar = (...chaves) => chaves.forEach((c) => delete S.cache[c]);
+
+  const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '—');
+  const diaMes = (iso) => (iso ? String(iso).slice(5, 10).split('-').reverse().join('/') : '—');
+  function relativo(iso) {
+    if (!iso) return '—';
+    const dias = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+    if (dias <= 0) return 'hoje';
+    if (dias === 1) return 'ontem';
+    if (dias < 7) return `${dias} dias`;
+    if (dias < 14) return '1 semana';
+    return `${Math.floor(dias / 7)} semanas`;
+  }
+
+  const SECOES = {
+    async dash() {
+      const [vis, cli, aval, ped] = await Promise.all([carregar('vis', '/empresa/visitas'), carregar('cli', '/empresa/clientes?per_page=200'), carregar('aval', '/empresa/avaliacoes'), carregar('ped', '/empresa/pedidos?filtro=abertos')]);
+      const dias = vis?.dias || [];
+      const nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const mx = Math.max(1, ...dias.map((d) => d.visitas));
+      const clientes = cli?.data || [];
+      const resgatados = clientes.reduce((a, c) => a + Number(c.total_recompensas_resgatadas || 0) + Number(c.total_promocoes_resgatadas || 0), 0);
+      const avg = Number(aval?.summary?.average || 0).toFixed(1);
+      const itens = aval?.items || [];
+      const abertos = (ped || []).length;
+      return `<h2>Olá, ${esc(S.empresa.nome)}</h2><p class="lead">Resumo da semana do seu programa de fidelidade.</p>
+  <div class="kp"><div><small>Visitas na semana</small><b>${vis?.visitas_semana ?? 0}</b></div><div><small>Clientes no clube</small><b>${cli?.total ?? clientes.length}</b></div><div><small>Prêmios resgatados</small><b>${resgatados}</b></div><div><small>Nota média</small><b>${avg} ★</b></div></div>
+  <div class="g2"><div class="box"><h3>Visitas por dia</h3><div class="vb">${dias.map((d) => `<div><small>${d.visitas}</small><i style="height:${(d.visitas / mx) * 110}px"></i>${nomes[new Date(d.data + 'T12:00:00').getDay()]}</div>`).join('')}</div></div>
+  <div class="box"><h3>Últimas avaliações</h3>${itens.slice(0, 4).map((x) => `<div style="padding:6px 0;border-bottom:1px solid light-dark(#f4f1f9,#251f2e);font-size:13.5px"><b>${esc(x.cliente?.nome || 'Cliente')}</b> <span style="color:var(--o)">${'★'.repeat(x.estrelas || 0)}</span><br><span style="color:var(--mut)">${esc(x.comentario || '')}</span></div>`).join('') || '<p class="vazio">Nenhuma avaliação ainda.</p>'}</div></div>
+  <a class="box" href="#ped" style="display:block;background:var(--g);color:#fff;border:0;text-decoration:none"><h3>${abertos ? `${abertos} pedido(s) em andamento` : 'Pedidos pelo cardápio'}</h3><p style="margin:0;font-size:14px;opacity:.9">${abertos ? 'Toque para preparar e avisar o cliente quando estiver pronto.' : 'Quando um cliente pedir pelo app, o pedido aparece aqui.'}</p></a>`;
+    },
+
+    async camp() {
+      const promos = (await carregar('promos', '/empresa/promocoes')) || [];
+      return `<h2>Nova campanha</h2><p class="lead">Dispare uma promoção com foto para todos os seus clientes em segundos.</p>
+  <div class="g2"><form id="fC" class="box"><label class="fl">Título<input id="c1" required maxlength="40" placeholder="Somente hoje: 10% de desconto!"></label>
+  <div class="g2" style="gap:10px"><label class="fl">Texto pequeno<input id="c2" maxlength="20" placeholder="VOCÊ GANHOU"></label><label class="fl">Destaque grande<input id="c3" required maxlength="12" placeholder="10%"></label></div>
+  <label class="fl">Linha de baixo<input id="c4" maxlength="22" placeholder="DE DESCONTO"></label>
+  <label class="fl">Mensagem<textarea id="c5" required maxlength="140" rows="2" placeholder="Use este voucher e ganhe 10% de desconto."></textarea></label>
+  <label class="fl">Válida até<input id="c6" type="date" required></label>
+  <label class="fl">Foto (opcional)<input id="c9" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <label class="fl">Público<select id="c7"><option>Todos os clientes do clube</option></select></label>
+  <button class="btn">Disparar notificação</button></form>
+  <div class="box"><h3>Enviadas</h3><table class="tb"><thead><tr><th>Campanha</th><th>Status</th><th></th></tr></thead><tbody>${promos.map((p) => `<tr><td>${esc(p.titulo)}</td><td><span class="chip ${p.status === 'active' ? '' : 'o'}">${p.enviada_em || p.data_envio ? 'Enviada' : (p.status === 'scheduled' ? 'Agendada' : (p.ativo ? 'Ativa' : 'Pausada'))}</span></td><td class="n">${p.enviada_em || p.data_envio ? '' : `<button class="mini-btn" data-enviar="${Number(p.id)}">Enviar</button>`}</td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--mut)">Nenhuma ainda.</td></tr>'}</tbody></table><p style="font-size:12.5px;color:var(--mut)">A notificação chega no celular de quem ativou os avisos.</p></div></div>`;
+    },
+
+    async fid() {
+      const cartoes = (await carregar('cartoes', '/empresa/cartao-fidelidade')) || [];
+      return `<h2>Programa de fidelidade</h2><p class="lead">Regras de pontos e prêmios da sua loja. Cada visita registrada = 1 ponto.</p>
+  ${cartoes.map((c) => `<form class="box fP" data-id="${Number(c.id)}"><div class="g2" style="gap:10px"><label class="fl">Nome do prêmio<input name="r" value="${esc(c.recompensa_descricao)}" maxlength="80" required></label><label class="fl">Destaque<input name="t" value="${esc(c.titulo)}" maxlength="80" required></label></div>
+  <div class="g2" style="gap:10px"><label class="fl">Pontos necessários<input name="m" type="number" min="1" max="500" value="${Number(c.pontos_necessarios || 10)}"></label><label class="fl">Descrição<input name="d" value="${esc(c.descricao)}" maxlength="280"></label></div><button class="btn">Salvar</button> <span class="chip ${c.ativo ? '' : 'o'}" style="margin-left:8px">${c.ativo ? 'Ativo' : 'Pausado'}</span></form>`).join('') || '<p class="vazio">Nenhum prêmio ainda.</p>'}
+  <button class="btn w" id="addP" style="margin-top:14px">+ Novo prêmio</button>`;
+    },
+
+    async menu() {
+      const produtos = ((await carregar('produtos', '/empresa/produtos')) || []);
+      const grupos = {};
+      produtos.forEach((x) => { (grupos[x.categoria || 'Cardápio'] = grupos[x.categoria || 'Cardápio'] || []).push(x); });
+      return `<h2>Cardápio e produtos</h2><p class="lead">Produtos aparecem na aba da loja e podem ser pedidos pelo app.</p>
+  ${Object.entries(grupos).map(([t, l]) => `<div class="box"><h3>${esc(t)}</h3><table class="tb"><thead><tr><th>Produto</th><th>Descrição</th><th style="text-align:right">Preço</th><th></th></tr></thead><tbody>${l.map((x) => `<tr style="${x.ativo ? '' : 'opacity:.55'}"><td>${esc(x.nome)}</td><td style="color:var(--mut)">${esc(x.descricao || '')}</td><td class="n">${brl(x.preco)}</td><td><div class="acoes"><button class="mini-btn" data-pausar="${Number(x.id)}" data-ativo="${x.ativo ? 1 : 0}">${x.ativo ? 'Pausar' : 'Reativar'}</button><button class="mini-btn o" data-excluir="${Number(x.id)}">Excluir</button></div></td></tr>`).join('')}</tbody></table></div>`).join('') || '<p class="vazio">Nenhum produto ainda.</p>'}
+  <form id="fM" class="box"><h3>Adicionar produto</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="m1" required maxlength="60"></label><label class="fl">Preço (R$)<input id="m2" required inputmode="decimal" placeholder="19,90"></label></div><div class="g2" style="gap:10px"><label class="fl">Descrição<input id="m3" maxlength="120"></label><label class="fl">Categoria<input id="m4" list="cats" maxlength="60" placeholder="Lanches"><datalist id="cats">${Object.keys(grupos).map((t) => `<option value="${esc(t)}">`).join('')}</datalist></label></div><label class="fl">Foto (opcional)<input id="m5" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="btn">Adicionar</button></form>`;
+    },
+
+    async ped() {
+      const lista = (await carregar('ped', '/empresa/pedidos?filtro=abertos')) || [];
+      const feitos = (await carregar('pedFeitos', '/empresa/pedidos?filtro=concluidos')) || [];
+      const linha = (p) => `<tr><td><b>${esc(p.cliente?.nome || 'Cliente')}</b><br><small style="color:var(--mut)">#${Number(p.id)} · ${relativo(p.criado_em)}${p.cliente?.telefone ? ' · ' + esc(p.cliente.telefone) : ''}</small></td><td>${(p.itens || []).map((i) => `${Number(i.quantidade)}× ${esc(i.nome)}`).join('<br>')}${p.observacao ? `<br><small style="color:var(--mut)">“${esc(p.observacao)}”</small>` : ''}</td><td class="n">${brl(p.total_centavos / 100)}</td><td><span class="chip ${p.status === 'cancelado' ? 'o' : ''}">${STATUS_PEDIDO[p.status] || esc(p.status)}</span></td><td><div class="acoes">${(p.proximos || []).map((s) => `<button class="mini-btn ${s === 'cancelado' ? 'o' : ''}" data-pedido="${Number(p.id)}" data-status="${esc(s)}">${ACAO_PEDIDO[s] || esc(s)}</button>`).join('')}</div></td></tr>`;
+      return `<h2>Pedidos</h2><p class="lead">Pedidos feitos pelo cardápio no app. A lista atualiza sozinha.</p>
+  <div class="box"><h3>Em andamento</h3><table class="tb"><thead><tr><th>Cliente</th><th>Itens</th><th style="text-align:right">Total</th><th>Status</th><th></th></tr></thead><tbody>${lista.map(linha).join('') || '<tr><td colspan="5" style="color:var(--mut)">Nenhum pedido em andamento.</td></tr>'}</tbody></table></div>
+  <div class="box"><h3>Concluídos</h3><table class="tb"><tbody>${feitos.slice(0, 20).map(linha).join('') || '<tr><td style="color:var(--mut)">Nenhum ainda.</td></tr>'}</tbody></table></div>`;
+    },
+
+    async cli() {
+      const cli = await carregar('cli', '/empresa/clientes?per_page=200');
+      const lista = cli?.data || [];
+      const wa = (t) => String(t || '').replace(/\D/g, '');
+      return `<h2>Clientes</h2><p class="lead">${cli?.total ?? lista.length} clientes no clube.</p><div class="box"><table class="tb"><thead><tr><th>Cliente</th><th style="text-align:right">Pontos</th><th>Aniversário</th><th>Última visita</th><th></th></tr></thead><tbody>${lista.map((c) => `<tr><td><b>${esc(c.nome)}</b></td><td class="n" data-l="Pontos:">${Number(c.pontos_atuais || 0)}</td><td data-l="Aniversário:">${diaMes(c.data_nascimento)}</td><td data-l="Última visita:">${relativo(c.ultima_visita)}</td><td>${wa(c.telefone) ? `<a class="mini-btn" href="https://wa.me/55${wa(c.telefone).replace(/^55/, '')}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">WhatsApp</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--mut)">Nenhum cliente ainda. Imprima o QR do balcão para começar.</td></tr>'}</tbody></table></div>`;
+    },
+
+    async aniv() {
+      const [cli, bonus] = await Promise.all([carregar('cli', '/empresa/clientes?per_page=200'), carregar('bonusAniv', '/empresa/bonus-aniversario')]);
+      const mes = new Date().getMonth() + 1;
+      const nomeMes = new Date().toLocaleDateString('pt-BR', { month: 'long' });
+      const lista = (cli?.data || []).filter((c) => c.data_nascimento && Number(String(c.data_nascimento).slice(5, 7)) === mes).sort((a, b) => String(a.data_nascimento).slice(8, 10) - String(b.data_nascimento).slice(8, 10));
+      const b = (bonus || [])[0];
+      return `<h2>Aniversariantes de ${esc(nomeMes)}</h2><p class="lead">O bônus de aniversário é avisado automaticamente no dia, às 10h.</p><div class="box"><table class="tb"><thead><tr><th>Cliente</th><th>Dia</th><th>Status</th></tr></thead><tbody>${lista.map((c) => `<tr><td>${esc(c.nome)}</td><td>${diaMes(c.data_nascimento)}</td><td><span class="chip o">${Number(String(c.data_nascimento).slice(8, 10)) < new Date().getDate() ? 'Avisado' : 'Bônus agendado'}</span></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--mut)">Nenhum aniversariante este mês.</td></tr>'}</tbody></table></div>
+  <form id="fA" class="box" data-id="${b ? Number(b.id) : ''}"><h3>Presente de aniversário</h3><label class="fl">O que o aniversariante ganha<input id="a1" value="${esc(b?.descricao || 'Uma sobremesa grátis')}" maxlength="280" required></label><button class="btn">Salvar presente</button></form>`;
+    },
+
+    async aval() {
+      const aval = await carregar('aval', '/empresa/avaliacoes');
+      const itens = aval?.items || [];
+      return `<h2>Avaliações</h2><p class="lead">Nota média ${Number(aval?.summary?.average || 0).toFixed(1)} de ${aval?.summary?.total ?? itens.length} avaliações.</p><div class="box">${itens.map((x) => `<div style="padding:10px 0;border-bottom:1px solid light-dark(#f4f1f9,#251f2e)"><b>${esc(x.cliente?.nome || 'Cliente')}</b> <span style="color:var(--o)">${'★'.repeat(x.estrelas || 0)}${'☆'.repeat(5 - (x.estrelas || 0))}</span><br><span style="color:var(--mut);font-size:14px">${esc(x.comentario || '')}</span><br><small style="color:var(--mut)">${dataBr(x.updated_at || x.created_at)}</small></div>`).join('') || '<p class="vazio">Nenhuma avaliação ainda.</p>'}</div>`;
+    },
+
+    async agenda() {
+      return `<h2>Agenda</h2><p class="lead">Horários de funcionamento, serviços com hora marcada e próximos agendamentos.</p><div class="box"><p style="margin-top:0;color:var(--mut)">Configure os dias em que a loja abre e os serviços que o cliente agenda pelo app.</p><a class="btn" href="/agenda_loja.html" style="display:inline-grid;place-items:center;text-decoration:none;max-width:280px">Abrir agenda</a></div>`;
+    },
+
+    async loja() {
+      const e = S.empresa;
+      return `<h2>Minha loja</h2><p class="lead">Logo e capa aparecem na lista, na página da loja e nos pop-ups. Use fotos reais do seu estabelecimento.</p>
+  <div class="box"><h3>Logo</h3><div class="upl"><span class="pv">${imgOk(e.logo) ? `<img src="${esc(e.logo)}" alt="">` : ''}</span><label class="btn">Enviar logo<input type="file" accept="image/jpeg,image/png,image/webp" data-up="logo"></label>${e.logo ? '<button class="btn w" data-rm="logo" style="width:auto">Remover</button>' : ''}</div></div>
+  <div class="box"><h3>Imagem de capa</h3><div class="upl"><span class="pv wide">${imgOk(e.banner) ? `<img src="${esc(e.banner)}" alt="">` : ''}</span><label class="btn">Enviar capa<input type="file" accept="image/jpeg,image/png,image/webp" data-up="banner"></label>${e.banner ? '<button class="btn w" data-rm="banner" style="width:auto">Remover</button>' : ''}</div></div>
+  <form id="fL" class="box"><h3>Dados</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="l1" value="${esc(e.nome)}" maxlength="255" required></label><label class="fl">Endereço<input id="l2" value="${esc(e.endereco)}" maxlength="500"></label></div><div class="g2" style="gap:10px"><label class="fl">WhatsApp<input id="l4" value="${esc(e.whatsapp)}" maxlength="30"></label><label class="fl">Instagram<input id="l3" value="${esc(e.instagram)}" maxlength="120"></label></div><label class="fl">Descrição<textarea id="l6" maxlength="1200" rows="3">${esc(e.descricao)}</textarea></label><label class="fl">Cor da marca<input id="l5" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(e.cor_marca || '') ? e.cor_marca : '#7022E8')}" style="height:46px;padding:4px"></label><button class="btn">Salvar dados</button></form>`;
+    },
+
+    async qr() {
+      const qrs = (await carregar('qrs', '/empresa/qrcodes')) || [];
+      const q = qrs[0];
+      return `<h2>QR Code do balcão</h2><p class="lead">Imprima e deixe no caixa. O cliente lê com o app e entra no clube.</p><div class="g2"><div class="stand"><img src="/img/winvo-anel.svg" alt="" style="width:56px;border-radius:14px"><b>Ganhe pontos aqui!</b><span style="font-size:13px">Baixe o Prime Clube e leia o QR Code</span><div class="q">${q?.qr_image ? `<img class="qr" src="${esc(q.qr_image)}" alt="QR Code da loja">` : 'QR indisponível'}</div><span style="font-size:12px;opacity:.85">${esc(S.empresa.nome)} · QR exclusivo deste local</span></div>
+  <div class="box"><h3>Registrar visita</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Leia o QR do cliente com a câmera ou cole o código que aparece no "Meu QR Code" dele.</p><a class="btn" href="/validar_resgate.html?modo=beneficios" style="display:grid;place-items:center;text-decoration:none;margin-bottom:12px">Abrir leitor com câmera</a><form id="fR"><label class="fl">Código do cliente<input id="r1" required autocomplete="off"></label><button class="btn w">Dar 1 ponto</button></form><a href="/cartaz_loja.html" style="display:block;margin-top:14px;color:var(--r);font-weight:600">Imprimir cartaz do balcão</a></div></div>`;
+    },
+  };
+
+  async function renderPanel() {
+    const v = SECOES[S.view] ? S.view : 'dash';
+    const menu = `<aside><div class="wmk"><img src="/img/winvo-anel.svg" alt="" style="width:40px"><span>Painel do<br>lojista</span></div>${ITENS.map(([k, i, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
+  <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
+    pn.innerHTML = menu + '<div class="pm"><p class="carregando">Carregando…</p></div>';
+    pn.querySelector('aside a[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const html = await SECOES[v]();
+    if (S.view === v || (!SECOES[S.view] && v === 'dash')) pn.querySelector('.pm').innerHTML = html;
+  }
+
+  pn.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-rm],#addP,[data-enviar],[data-pausar],[data-excluir],[data-pedido]');
+    if (!b) return;
+    if (b.dataset.rm) {
+      const { ok } = await api(`/empresa/perfil/${b.dataset.rm}`, { method: 'DELETE' });
+      if (ok) { S.empresa[b.dataset.rm] = null; ptoast('Imagem removida.'); renderPanel(); }
+    }
+    if (b.id === 'addP') {
+      const { ok, d } = await api('/empresa/cartao-fidelidade', { method: 'POST', body: { titulo: 'Cartão fidelidade', descricao: 'Ganhe 1 ponto a cada visita.', regra_ganho: 'Ganhe 1 ponto a cada visita', pontos_por_visita: 1, pontos_necessarios: 10, recompensa_descricao: 'Novo prêmio', ativo: true } });
+      ptoast(ok ? 'Prêmio criado. Ajuste o nome e os pontos.' : erroDe(d, 'Não foi possível criar.'));
+      limpar('cartoes'); renderPanel();
+    }
+    if (b.dataset.enviar) {
+      b.disabled = true;
+      const { ok, d } = await api(`/empresa/promocoes/${b.dataset.enviar}/enviar`, { method: 'POST' });
+      ptoast(ok ? 'Campanha enviada aos clientes.' : erroDe(d, 'Não foi possível enviar agora.'));
+      limpar('promos'); renderPanel();
+    }
+    if (b.dataset.pausar) {
+      await api(`/empresa/produtos/${b.dataset.pausar}`, { method: 'PUT', body: { ativo: b.dataset.ativo !== '1' } });
+      limpar('produtos'); renderPanel();
+    }
+    if (b.dataset.excluir && confirm('Excluir este produto do cardápio?')) {
+      await api(`/empresa/produtos/${b.dataset.excluir}`, { method: 'DELETE' });
+      limpar('produtos'); renderPanel();
+    }
+    if (b.dataset.pedido) {
+      if (b.dataset.status === 'cancelado' && !confirm('Cancelar este pedido? O cliente será avisado.')) return;
+      const { ok, d } = await api(`/empresa/pedidos/${b.dataset.pedido}/status`, { method: 'PATCH', body: { status: b.dataset.status } });
+      if (!ok) ptoast(erroDe(d, 'Não foi possível atualizar.'));
+      limpar('ped', 'pedFeitos'); renderPanel();
+    }
+  });
+
+  pn.addEventListener('change', async (e) => {
+    const kind = e.target.dataset?.up;
+    if (!kind) return;
+    const f = e.target.files[0];
+    if (!f) return;
+    const fd = new FormData();
+    fd.append('image', f);
+    const { ok, d } = await api(`/empresa/perfil/${kind}`, { method: 'POST', body: fd });
+    if (!ok) { ptoast(erroDe(d, 'Envie JPG, PNG ou WEBP de até 4 MB.')); return; }
+    const perfil = await api('/empresa/perfil');
+    S.empresa = perfil.d?.data?.empresa || S.empresa;
+    ptoast(kind === 'logo' ? 'Logo atualizada.' : 'Capa atualizada.');
+    renderPanel();
+  });
+
+  pn.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const q = (s) => f.querySelector(s)?.value.trim() || '';
+    const botao = f.querySelector('button.btn, button:not([type])');
+    if (botao) botao.disabled = true;
+    const fim = () => { if (botao) botao.disabled = false; };
+
+    if (f.id === 'fC') {
+      const fd = new FormData();
+      fd.append('titulo', q('#c1')); fd.append('texto_curto', q('#c2')); fd.append('destaque', q('#c3')); fd.append('linha_inferior', q('#c4'));
+      fd.append('descricao', q('#c5')); fd.append('notification_title', q('#c1')); fd.append('notification_body', q('#c5').slice(0, 120));
+      fd.append('fim_em', q('#c6') + 'T23:59'); fd.append('ativo', '1');
+      const foto = f.querySelector('#c9').files[0];
+      if (foto) fd.append('imagem', foto); else fd.append('imagem_url', `/img/categorias/${S.empresa.ramo || 'restaurantes'}.svg`);
+      const { ok, d } = await api('/empresa/promocoes', { method: 'POST', body: fd });
+      if (!ok) { fim(); ptoast(erroDe(d, 'Não foi possível criar a campanha.')); return; }
+      const id = d?.data?.id || d?.promocao?.id;
+      const envio = id ? await api(`/empresa/promocoes/${id}/enviar`, { method: 'POST' }) : { ok: false, d: {} };
+      ptoast(envio.ok ? 'Campanha criada e enviada aos clientes.' : `Campanha criada. ${erroDe(envio.d, 'O envio não saiu agora.')}`);
+      limpar('promos'); renderPanel();
+      return;
+    }
+    if (f.classList.contains('fP')) {
+      const { ok, d } = await api(`/empresa/cartao-fidelidade/${f.dataset.id}`, { method: 'PUT', body: { recompensa_descricao: f.r.value.trim(), titulo: f.t.value.trim(), pontos_necessarios: Math.max(1, Number(f.m.value) || 10), descricao: f.d.value.trim() } });
+      fim(); ptoast(ok ? 'Prêmio salvo.' : erroDe(d, 'Não foi possível salvar.'));
+      limpar('cartoes');
+      return;
+    }
+    if (f.id === 'fM') {
+      const preco = parseFloat(q('#m2').replace(',', '.'));
+      const { ok, d } = await api('/empresa/produtos', { method: 'POST', body: { nome: q('#m1'), preco: Number.isFinite(preco) ? preco : 0, descricao: q('#m3') || null, categoria: q('#m4') || null, tipo: 'produto' } });
+      if (!ok) { fim(); ptoast(erroDe(d, 'Não foi possível adicionar.')); return; }
+      const foto = f.querySelector('#m5').files[0];
+      if (foto && d?.produto?.id) { const fd = new FormData(); fd.append('image', foto); await api(`/empresa/produtos/${d.produto.id}/imagem`, { method: 'POST', body: fd }); }
+      ptoast('Produto adicionado ao cardápio.'); limpar('produtos'); renderPanel();
+      return;
+    }
+    if (f.id === 'fL') {
+      const { ok, d } = await api('/empresa/perfil', { method: 'PUT', body: { empresa_nome: q('#l1'), empresa_endereco: q('#l2'), empresa_instagram: q('#l3') || null, empresa_whatsapp: q('#l4') || null, empresa_descricao: q('#l6') || null, empresa_cor: f.querySelector('#l5').value } });
+      fim();
+      if (!ok) { ptoast(erroDe(d, 'Não foi possível salvar.')); return; }
+      const perfil = await api('/empresa/perfil'); S.empresa = perfil.d?.data?.empresa || S.empresa;
+      ptoast('Dados salvos.'); renderPanel();
+      return;
+    }
+    if (f.id === 'fA') {
+      const corpo = { titulo: 'Feliz aniversário!', descricao: q('#a1') };
+      const { ok, d } = f.dataset.id ? await api(`/empresa/bonus-aniversario/${f.dataset.id}`, { method: 'PUT', body: corpo }) : await api('/empresa/bonus-aniversario', { method: 'POST', body: { ...corpo, ativo: true } });
+      fim(); ptoast(ok ? 'Presente de aniversário salvo.' : erroDe(d, 'Não foi possível salvar.'));
+      limpar('bonusAniv');
+      return;
+    }
+    if (f.id === 'fR') {
+      const consulta = await api('/empresa/clientes/qrcode/consultar', { method: 'POST', body: { qrcode: q('#r1') } });
+      const dados = consulta.d?.data;
+      const cartao = dados?.cartao_fidelidade?.card;
+      if (!consulta.ok || !dados?.cliente?.id) { fim(); ptoast(erroDe(consulta.d, 'Código inválido ou expirado.')); return; }
+      if (!cartao?.id) { fim(); ptoast('Crie um prêmio em Fidelidade para registrar pontos.'); return; }
+      const { ok, d } = await api(`/empresa/cartao-fidelidade/${cartao.id}/clientes/${dados.cliente.id}/adicionar-ponto`, { method: 'POST' });
+      fim(); ptoast(ok ? `Ponto registrado para ${dados.cliente.nome}.` : erroDe(d, 'Não foi possível registrar.'));
+      if (ok) { f.reset(); limpar('vis', 'cli'); }
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    const v = location.hash.slice(1);
+    if (v === 'sair') { api('/logout', { method: 'POST' }).finally(() => { localStorage.removeItem(TOKEN); localStorage.removeItem('tem_de_tudo_user'); location.replace('/app.html#splash'); }); return; }
+    S.view = v || 'dash';
+    renderPanel();
+    window.scrollTo(0, 0);
+  });
+
+  setInterval(() => { if (!document.hidden && (S.view === 'ped' || S.view === 'dash')) { limpar('ped', 'pedFeitos'); renderPanel(); } }, 30000);
+
+  (async function iniciar() {
+    if (!token()) { location.replace('/app.html#login'); return; }
+    const perfil = await api('/empresa/perfil');
+    if (!perfil.ok || !perfil.d?.data?.empresa) { location.replace('/dashboard_parceiro.html'); return; }
+    S.empresa = perfil.d.data.empresa;
+    renderPanel();
+  })();
+})();

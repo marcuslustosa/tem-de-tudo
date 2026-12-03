@@ -12458,7 +12458,31 @@
     } catch { /* sem armazenamento: o codigo nao e guardado */ }
   }
 
+  // Cliente usa o app no layout do protótipo; as páginas antigas abrem a tela equivalente.
+  function levarClienteAoApp() {
+    const perfil = auth.normalizePerfil(auth.getStored()?.user?.perfil || auth.getStored()?.user?.role || '');
+    const params = new URLSearchParams(window.location.search);
+    if (page === 'entrar' && !params.has('fb') && !params.has('fb_erro') && !params.has('next') && (!localStorage.getItem(STORAGE.token) || perfil === 'cliente')) {
+      window.location.replace('/app.html#login');
+      return true;
+    }
+    if (localStorage.getItem(STORAGE.token) && perfil === 'empresa') {
+      const secoes = { dashboard_parceiro: 'dash', gest_o_de_ofertas_parceiro: 'camp', minhas_campanhas_loja: 'camp', clientes_fidelizados_loja: 'cli', avaliacoes_loja: 'aval', pedidos_loja: 'ped', cardapio_loja: 'menu', meu_perfil: 'loja' };
+      if (!secoes[page]) return false;
+      window.location.replace(`/painel.html#${secoes[page]}`);
+      return true;
+    }
+    if (!localStorage.getItem(STORAGE.token) || perfil !== 'cliente') return false;
+    const mapa = { meus_pontos: 'home', recompensas: 'lojas', explorar: 'busca', parceiros: 'busca', mensagens: 'msgs', meu_perfil: 'perfil', meus_pedidos: 'pedidos', hist_rico_de_uso: 'hist' };
+    let destino = mapa[page] || '';
+    if (page === 'detalhe_do_parceiro' && params.get('id') && !params.has('agendar')) destino = `loja/${encodeURIComponent(params.get('id'))}`;
+    if (!destino) return false;
+    window.location.replace(`/app.html#${destino}`);
+    return true;
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
+    if (levarClienteAoApp()) return;
     document.body.dataset.escopo = getScopeForCurrentPage();
     capturarCodigoVendedor();
     normalizeBrandingVisuals();
