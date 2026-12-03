@@ -97,7 +97,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🔐 Prime Clube</h1>
+            <h1>🔐 Prime Tela</h1>
             <p>Sistema de Fidelidade</p>
         </div>
 
@@ -142,7 +142,7 @@
 
         <div class="footer">
             <p>
-                <strong>Prime Clube</strong><br>
+                <strong>Prime Tela</strong><br>
                 Sistema de Fidelidade e Promoções<br>
                 © {{ date('Y') }} Todos os direitos reservados
             </p>

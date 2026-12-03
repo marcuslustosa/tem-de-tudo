@@ -68,7 +68,7 @@ class PrimeClubeDemoSeeder extends Seeder
             }
         }
 
-        $this->command?->info("Demo Prime Clube: {$indice} lojas e " . count($clientes) . ' clientes.');
+        $this->command?->info("Demo Prime Tela: {$indice} lojas e " . count($clientes) . ' clientes.');
     }
 
     /** @return list<User> */
@@ -112,7 +112,6 @@ class PrimeClubeDemoSeeder extends Seeder
 
     private function loja(string $slug, int $n, string $nome, array $dados, ?int $categoriaId, int $indice, ?User $vendedor): Empresa
     {
-        [$objeto, $paleta] = Ilustracoes::daCategoria($slug);
         $chave = "{$slug}-{$n}";
         $cor = CatalogoDemo::cores()[$indice % count(CatalogoDemo::cores())];
         $dono = $this->usuario("loja.{$chave}" . self::DOMINIO, [
@@ -124,8 +123,8 @@ class PrimeClubeDemoSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        $logo = $this->arquivo("empresas/logos/demo/{$chave}.svg", Ilustracoes::logo($nome, $cor, $objeto, explode(' ', $nome)[0]));
-        $capa = $this->arquivo("empresas/banners/demo/{$chave}.svg", Ilustracoes::arte($objeto, $paleta, 1280, 480, 0.5));
+        $logo = $this->arquivo("empresas/logos/demo/{$chave}.svg", Ilustracoes::logo($nome, $cor));
+        $capa = $this->arquivo("empresas/banners/demo/{$chave}.svg", Ilustracoes::faixa($slug, 1280, 480));
         $ruas = CatalogoDemo::ruas();
         $bairros = CatalogoDemo::bairros();
         $instagram = '@' . preg_replace('/[^a-z0-9]/', '', mb_strtolower($this->semAcento($nome)));
@@ -157,7 +156,7 @@ class PrimeClubeDemoSeeder extends Seeder
         $empresa->saveQuietly();
 
         $this->horarios($empresa, in_array($slug, ['bares-e-conveniencias', 'postos-de-combustivel'], true) ? ['10:00', '23:00'] : ['09:00', '19:00']);
-        $this->cardapio($empresa, $chave, $objeto, $paleta, $dados);
+        $this->cardapio($empresa, $chave, $slug, $dados);
 
         return $empresa;
     }
@@ -173,11 +172,10 @@ class PrimeClubeDemoSeeder extends Seeder
         }
     }
 
-    private function cardapio(Empresa $empresa, string $chave, string $objeto, string $paleta, array $dados): void
+    private function cardapio(Empresa $empresa, string $chave, string $slug, array $dados): void
     {
-        $paletas = array_keys(Ilustracoes::PALETAS);
         foreach ($dados['itens'] as $i => [$nome, $descricao, $preco]) {
-            $foto = $this->arquivo("produtos/demo/{$chave}-{$i}.svg", Ilustracoes::arte($objeto, $paletas[($i + 1) % count($paletas)], 400, 400, 0.6));
+            $foto = $this->arquivo("produtos/demo/{$chave}-{$i}.svg", Ilustracoes::bloco($slug, 400, 400));
             $this->produto($empresa, ['nome' => $nome, 'descricao' => $descricao, 'preco' => $preco, 'categoria' => $i < 2 ? 'Destaques' : 'Mais pedidos', 'imagem' => $foto, 'tipo' => 'produto', 'ativo' => true]);
         }
         foreach ($dados['servicos'] as [$nome, $minutos, $preco]) {
@@ -197,7 +195,6 @@ class PrimeClubeDemoSeeder extends Seeder
     /** @param list<User> $clientes */
     private function movimentoDaLoja(Empresa $empresa, string $slug, array $dados, array $clientes, int $indice, Carbon $agora): void
     {
-        [$objeto, $paleta] = Ilustracoes::daCategoria($slug);
         $chave = "{$slug}-{$indice}";
         $dono = User::query()->find($empresa->owner_id);
 
@@ -206,11 +203,11 @@ class PrimeClubeDemoSeeder extends Seeder
         $cartao->save();
 
         $bonus = BonusAdesao::query()->firstOrNew(['empresa_id' => $empresa->id]);
-        $this->preencher($bonus, ['empresa_id' => $empresa->id, 'titulo' => 'Ganhe 10% na primeira compra', 'descricao' => 'Leia o QR da loja, vincule-se e mostre seu QR no caixa.', 'tipo_desconto' => 'porcentagem', 'valor_desconto' => 10, 'imagem' => $this->arquivo("bonus_adesao/demo/{$chave}.svg", Ilustracoes::arte($objeto, 'm', 800, 450, 0.5)), 'ativo' => true, 'data_expiracao' => $agora->copy()->addMonths(6), 'limite_por_cliente' => 1, 'tipo' => BonusAdesao::TYPE_ADHESION_BONUS, 'ordem' => 1, 'termos' => 'Válido uma vez, com validação no balcão.']);
+        $this->preencher($bonus, ['empresa_id' => $empresa->id, 'titulo' => 'Ganhe 10% na primeira compra', 'descricao' => 'Leia o QR da loja, vincule-se e mostre seu QR no caixa.', 'tipo_desconto' => 'porcentagem', 'valor_desconto' => 10, 'imagem' => $this->arquivo("bonus_adesao/demo/{$chave}.svg", Ilustracoes::faixa($slug)), 'ativo' => true, 'data_expiracao' => $agora->copy()->addMonths(6), 'limite_por_cliente' => 1, 'tipo' => BonusAdesao::TYPE_ADHESION_BONUS, 'ordem' => 1, 'termos' => 'Válido uma vez, com validação no balcão.']);
         $bonus->save();
 
         $aniversario = BonusAniversario::query()->firstOrNew(['empresa_id' => $empresa->id, 'titulo' => 'Feliz aniversário!']);
-        $this->preencher($aniversario, ['empresa_id' => $empresa->id, 'titulo' => 'Feliz aniversário!', 'descricao' => 'No mês do seu aniversário tem presente esperando por você.', 'presente' => $dados['recompensa'], 'imagem' => $this->arquivo("bonus_aniversario/demo/{$chave}.svg", Ilustracoes::arte('cake', 'p', 800, 450, 0.5)), 'dias_validade' => 30, 'notification_title' => 'Feliz aniversário!', 'notification_body' => 'Passe na loja e valide seu presente com o QR Code.', 'ativo' => true]);
+        $this->preencher($aniversario, ['empresa_id' => $empresa->id, 'titulo' => 'Feliz aniversário!', 'descricao' => 'No mês do seu aniversário tem presente esperando por você.', 'presente' => $dados['recompensa'], 'imagem' => $this->arquivo("bonus_aniversario/demo/{$chave}.svg", Ilustracoes::faixa('aniversario')), 'dias_validade' => 30, 'notification_title' => 'Feliz aniversário!', 'notification_body' => 'Passe na loja e valide seu presente com o QR Code.', 'ativo' => true]);
         $aniversario->save();
 
         if (Schema::hasTable((new LembreteAusencia())->getTable())) {
@@ -219,8 +216,8 @@ class PrimeClubeDemoSeeder extends Seeder
             $lembrete->save();
         }
 
-        $promoAtiva = $this->promocao($empresa, "Especial da semana em {$empresa->nome}", $dados['itens'][0][0] . ' com 15% de desconto mostrando o app.', "promocoes/demo/{$chave}-1.svg", Ilustracoes::arte($objeto, $paleta, 800, 450, 0.55), $agora->copy()->subDay(), $agora->copy()->addDays(10));
-        $this->promocao($empresa, 'Happy hour do Prime Clube', 'Ponto em dobro das 17h às 19h para quem é do clube.', "promocoes/demo/{$chave}-2.svg", Ilustracoes::arte($objeto, 'r', 800, 450, 0.55), $agora->copy()->addDays(2)->setTime(17, 0), $agora->copy()->addDays(9)->setTime(19, 0));
+        $promoAtiva = $this->promocao($empresa, "Especial da semana em {$empresa->nome}", $dados['itens'][0][0] . ' com 15% de desconto mostrando o app.', "promocoes/demo/{$chave}-1.svg", Ilustracoes::faixa($slug), $agora->copy()->subDay(), $agora->copy()->addDays(10));
+        $this->promocao($empresa, 'Happy hour da Prime Tela', 'Ponto em dobro das 17h às 19h para quem é do clube.', "promocoes/demo/{$chave}-2.svg", Ilustracoes::faixa('oferta'), $agora->copy()->addDays(2)->setTime(17, 0), $agora->copy()->addDays(9)->setTime(19, 0));
 
         $produtos = Produto::query()->where('empresa_id', $empresa->id)->where('tipo', 'produto')->get();
         $comentarios = CatalogoDemo::comentarios();
@@ -267,7 +264,7 @@ class PrimeClubeDemoSeeder extends Seeder
 
         foreach (array_slice($clientes, 0, 3) as $cliente) {
             if (Carbon::parse($cliente->data_nascimento)->month === $agora->month) {
-                $this->mensagem($cliente, 'aniversario', 'Feliz aniversário!', 'Suas lojas do Prime Clube prepararam presentes para você este mês.', '/recompensas.html', null, $agora->copy()->subDay());
+                $this->mensagem($cliente, 'aniversario', 'Feliz aniversário!', 'Suas lojas da Prime Tela prepararam presentes para você este mês.', '/recompensas.html', null, $agora->copy()->subDay());
             }
         }
     }

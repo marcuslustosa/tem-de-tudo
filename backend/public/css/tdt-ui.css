@@ -3885,7 +3885,7 @@ body[data-page="vincular_empresa"] { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .tdt-modal-dialog.tdt-atalho__folha { animation: none; } }
 
 /* Logo Winvo: troca a versao conforme o tema ou o fundo */
-.winvo-marca { display: inline-block; flex: 0 0 auto; aspect-ratio: 456 / 148; max-width: 100%; background: url(/img/winvo-claro.svg) center / contain no-repeat; }
+.winvo-marca { display: inline-block; flex: 0 0 auto; aspect-ratio: 540 / 235; max-width: 100%; background: url(/img/winvo-claro.svg) center / contain no-repeat; }
 [data-theme="dark"] .winvo-marca { background-image: url(/img/winvo-escuro.svg); }
 
 /* Identidade Winvo: uma cor so, cartoes e menu acompanham o tema claro ou escuro */
@@ -4493,7 +4493,7 @@ body[data-escopo="empresa"] .tdt-appbar, body[data-escopo="empresa"] .profile-ap
 .tdt-saldo__nv { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--surface); color: var(--acc-texto); }
 @media (min-width: 1100px) { .tdt-saldo { max-width: var(--shell); margin: 12px auto 4px; } }
 
-.winvo-marca { aspect-ratio: 587 / 100 !important; }
+.winvo-marca { aspect-ratio: 540 / 235 !important; }
 
 /* ==================== ACABAMENTO DE APP NO CELULAR ==================== */
 /* Botões: uma linha só, tamanho de dedo e ícone proporcional */

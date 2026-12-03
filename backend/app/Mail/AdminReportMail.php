@@ -32,7 +32,7 @@ class AdminReportMail extends Mailable implements ShouldQueue
 
         $periodName = $periods[$this->period] ?? 'Personalizado';
         
-        return $this->subject("📊 Relatório {$periodName} - Prime Clube")
+        return $this->subject("📊 Relatório {$periodName} - Prime Tela")
                     ->view('emails.admin-report')
                     ->with([
                         'report' => $this->report,

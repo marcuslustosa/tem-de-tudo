@@ -1,4 +1,4 @@
-/* Prime Clube - painel do lojista. Layout reproduz o prototipo aprovado; os dados vem da API da loja. */
+/* Prime Tela - painel do lojista. Layout reproduz o prototipo aprovado; os dados vem da API da loja. */
 (function () {
   'use strict';
 
@@ -150,14 +150,14 @@
     async qr() {
       const qrs = (await carregar('qrs', '/empresa/qrcodes')) || [];
       const q = qrs[0];
-      return `<h2>QR Code do balcão</h2><p class="lead">Imprima e deixe no caixa. O cliente lê com o app e entra no clube.</p><div class="g2"><div class="stand"><img src="/img/winvo-anel.svg" alt="" style="width:56px;border-radius:14px"><b>Ganhe pontos aqui!</b><span style="font-size:13px">Baixe o Prime Clube e leia o QR Code</span><div class="q">${q?.qr_image ? `<img class="qr" src="${esc(q.qr_image)}" alt="QR Code da loja">` : 'QR indisponível'}</div><span style="font-size:12px;opacity:.85">${esc(S.empresa.nome)} · QR exclusivo deste local</span></div>
+      return `<h2>QR Code do balcão</h2><p class="lead">Imprima e deixe no caixa. O cliente lê com o app e entra no clube.</p><div class="g2"><div class="stand"><img src="/img/winvo-anel.svg" alt="" style="width:56px;border-radius:14px"><b>Ganhe pontos aqui!</b><span style="font-size:13px">Baixe a Prime Tela e leia o QR Code</span><div class="q">${q?.qr_image ? `<img class="qr" src="${esc(q.qr_image)}" alt="QR Code da loja">` : 'QR indisponível'}</div><span style="font-size:12px;opacity:.85">${esc(S.empresa.nome)} · QR exclusivo deste local</span></div>
   <div class="box"><h3>Registrar visita</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Leia o QR do cliente com a câmera ou cole o código que aparece no "Meu QR Code" dele.</p><a class="btn" href="/validar_resgate.html?modo=beneficios" style="display:grid;place-items:center;text-decoration:none;margin-bottom:12px">Abrir leitor com câmera</a><form id="fR"><label class="fl">Código do cliente<input id="r1" required autocomplete="off"></label><button class="btn w">Dar 1 ponto</button></form><a href="/cartaz_loja.html" style="display:block;margin-top:14px;color:var(--r);font-weight:600">Imprimir cartaz do balcão</a></div></div>`;
     },
   };
 
   async function renderPanel() {
     const v = SECOES[S.view] ? S.view : 'dash';
-    const menu = `<aside><div class="wmk"><img src="/img/winvo-anel.svg" alt="" style="width:40px"><span>Painel do<br>lojista</span></div>${ITENS.map(([k, i, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
+    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg" alt="Prime Tela" style="width:150px"><span>Painel do lojista</span></div>${ITENS.map(([k, i, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
   <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
     const rotulo = (ITENS.find(([k]) => k === v) || ITENS[0])[2];
     const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
@@ -240,7 +240,7 @@
       fd.append('descricao', q('#c5')); fd.append('notification_title', q('#c1')); fd.append('notification_body', q('#c5').slice(0, 120));
       fd.append('fim_em', q('#c6') + 'T23:59'); fd.append('ativo', '1');
       const foto = f.querySelector('#c9').files[0];
-      if (foto) fd.append('imagem', foto); else fd.append('imagem_url', `/img/categorias/${S.empresa.ramo || 'restaurantes'}.svg`);
+      if (foto) fd.append('imagem', foto); else fd.append('imagem_url', `/img/categorias/faixa/${/^[a-z-]+$/.test(S.empresa.ramo || '') ? S.empresa.ramo : 'oferta'}.svg`);
       const { ok, d } = await api('/empresa/promocoes', { method: 'POST', body: fd });
       if (!ok) { fim(); ptoast(erroDe(d, 'Não foi possível criar a campanha.')); return; }
       const id = d?.data?.id || d?.promocao?.id;

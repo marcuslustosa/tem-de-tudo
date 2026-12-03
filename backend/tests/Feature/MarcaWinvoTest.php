@@ -19,6 +19,11 @@ class MarcaWinvoTest extends TestCase
         $this->assertSame([], $this->ocorrencias('/Tem [Dd]e [Tt]udo|TEM DE TUDO|TemDeTudo|tem de tudo/'));
     }
 
+    public function test_nenhuma_tela_ou_mensagem_mostra_prime_clube(): void
+    {
+        $this->assertSame([], $this->ocorrencias('/[Pp]rime [Cc]lube|PRIME CLUBE/'));
+    }
+
     public function test_nenhuma_cor_da_marca_antiga_sobrou(): void
     {
         $hex = implode('|', array_map(fn (string $cor) => preg_quote($cor, '/'), self::CORES_ANTIGAS));
@@ -27,11 +32,11 @@ class MarcaWinvoTest extends TestCase
         $this->assertSame([], $this->ocorrencias("/({$hex})(?![0-9a-f])|rgba?\\(\\s*({$rgb})(?![0-9])/i"));
     }
 
-    public function test_icones_do_app_sao_da_winvo_no_tamanho_declarado(): void
+    public function test_icones_do_app_sao_da_prime_tela_no_tamanho_declarado(): void
     {
         $manifest = json_decode((string) file_get_contents(public_path('manifest.json')), true, 512, JSON_THROW_ON_ERROR);
 
-        $this->assertSame('Prime Clube', $manifest['short_name']);
+        $this->assertSame('Prime Tela', $manifest['short_name']);
         $this->assertSame(self::AZUL, $manifest['theme_color']);
 
         $icones = [
@@ -46,7 +51,7 @@ class MarcaWinvoTest extends TestCase
             $this->assertSame([$lado, $lado], [imagesx($imagem), imagesy($imagem)], $arquivo);
             $cor = imagecolorat($imagem, 2, 2);
             [$r, $g, $b] = [($cor >> 16) & 0xFF, ($cor >> 8) & 0xFF, $cor & 0xFF];
-            $this->assertTrue($b > $r && $b > $g && $b > 100, "{$arquivo} nao comeca no roxo da marca");
+            $this->assertTrue($r > 220 && $b < 60, "{$arquivo} nao comeca no laranja da marca");
         }
     }
 

@@ -32,7 +32,7 @@ class SubscriptionPlan extends Model
         'taxa_entrega_centavos' => 'integer',
     ];
 
-    /** Plano oferecido por padrao a lojas novas: o Prime Clube; se ele nao estiver ativo, o primeiro ativo. */
+    /** Plano oferecido por padrao a lojas novas: a Prime Tela; se ele nao estiver ativo, o primeiro ativo. */
     public static function padrao(): ?self
     {
         return static::query()->whereTrue('is_active')->where('name', 'winvo')->first()

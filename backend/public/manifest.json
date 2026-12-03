@@ -1,6 +1,6 @@
 {
-  "name": "Prime Clube - Programa de Fidelidade",
-  "short_name": "Prime Clube",
+  "name": "Prime Tela - Programa de Fidelidade",
+  "short_name": "Prime Tela",
   "description": "Escaneie o QR Code do estabelecimento, acompanhe beneficios e valide promocoes presencialmente.",
   "start_url": "/app.html",
   "scope": "/",

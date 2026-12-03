@@ -53,11 +53,11 @@ class ProcessarLembretesAusencia extends Command
                     // Enviar e-mail de lembrete (se Mail estiver configurado)
                     if (config('mail.default') && config('mail.mailers.' . config('mail.default') . '.host')) {
                         Mail::raw(
-                            "Ola, {$cliente->name}! Sentimos sua falta no Prime Clube. " .
+                            "Ola, {$cliente->name}! Sentimos sua falta na Prime Tela. " .
                             "Acesse agora e acumule mais pontos nos nossos parceiros!",
                             function ($msg) use ($cliente) {
                                 $msg->to($cliente->email)
-                                    ->subject('Sentimos sua falta! Volte ao Prime Clube');
+                                    ->subject('Sentimos sua falta! Volte à Prime Tela');
                             }
                         );
                     }

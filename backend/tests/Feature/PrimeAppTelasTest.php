@@ -40,4 +40,19 @@ class PrimeAppTelasTest extends TestCase
         $this->assertStringContainsString("window.location.replace(`/painel.html#\${secoes[page]}`)", $bundle);
         $this->assertSame('/app.html', $manifest['start_url']);
     }
+
+    public function test_app_usa_icones_e_tem_layout_proprio_no_desktop(): void
+    {
+        $html = (string) file_get_contents(public_path('app.html'));
+        $js = (string) file_get_contents(public_path('js/prime-app.js'));
+
+        $this->assertStringNotContainsString('function art(', $js);
+        $this->assertStringNotContainsString('function pattern(', $js);
+        $this->assertStringContainsString('/img/categorias/faixa/', $js);
+        $this->assertStringContainsString('@media (min-width:960px)', $html);
+        $this->assertStringContainsString('class="nlb"', $js);
+        foreach (array_merge(\App\Support\Ilustracoes::categorias(), ['loja', 'oferta']) as $slug) {
+            $this->assertFileExists(public_path("img/categorias/faixa/{$slug}.svg"));
+        }
+    }
 }

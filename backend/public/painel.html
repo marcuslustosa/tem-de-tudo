@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Painel do lojista - Prime Clube</title>
+<title>Painel do lojista - Prime Tela</title>
 <meta name="theme-color" content="#16101f" />
 <link rel="icon" type="image/png" href="/img/winvo-favicon.png" />
 <link rel="manifest" href="/manifest.json" />
@@ -217,8 +217,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* ===== painel do lojista ===== */
 .pn{background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 20px 50px #3a0e8c20;display:grid;grid-template-columns:210px minmax(0,1fr);min-height:790px;overflow:hidden}
 .pn aside{background:#16101f;color:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:4px}
-.pn aside .wmk{background:#fff;border-radius:14px;padding:8px;margin:0 6px 16px;display:flex;align-items:center;gap:10px}
-.pn aside .wmk img{width:64px;border-radius:6px}
+.pn aside .wmk{background:#fff;border-radius:14px;padding:12px;margin:0 6px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pn aside .wmk img{width:100%;max-width:170px}
 .pn aside .wmk span{color:#1b1630;font:600 13px/1.15 Fredoka}
 .pn aside button{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;color:#cfc6e4;font-size:14px;text-align:left;min-height:44px}
 .pn aside button[aria-current=page]{background:var(--g);color:#fff;font-weight:600}
@@ -342,6 +342,6 @@ input[type=file]::file-selector-button{margin-right:10px;min-height:40px;padding
 <symbol id="store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></symbol>
 </svg>
 <div class="pn" id="pn"><p class="carregando" style="padding:30px">Carregando…</p></div>
-<script src="/js/prime-painel.js?v=4"></script>
+<script src="/js/prime-painel.js?v=6"></script>
 </body>
 </html>

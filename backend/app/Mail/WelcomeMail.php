@@ -23,8 +23,8 @@ class WelcomeMail extends Mailable implements ShouldQueue
     public function build()
     {
         $subject = $this->userType === 'company' 
-            ? 'Bem-vindo ao Prime Clube - Empresa Parceira!' 
-            : 'Bem-vindo ao Prime Clube!';
+            ? 'Bem-vindo à Prime Tela - Empresa Parceira!' 
+            : 'Bem-vindo à Prime Tela!';
 
         return $this->subject($subject)
                     ->view('emails.welcome')

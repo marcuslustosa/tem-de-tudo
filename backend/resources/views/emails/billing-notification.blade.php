@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Cobranca Prime Clube</title>
+    <title>Cobranca Prime Tela</title>
 </head>
 <body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
     <h2 style="margin-bottom: 12px;">{{ $subjectLabel }}</h2>
@@ -32,7 +32,7 @@
     <hr style="margin: 24px 0; border: 0; border-top: 1px solid #e5e7eb;">
 
     <p style="font-size: 12px; color: #6b7280;">
-        Prime Clube - Plataforma de Fidelidade
+        Prime Tela - Plataforma de Fidelidade
     </p>
 </body>
 </html>

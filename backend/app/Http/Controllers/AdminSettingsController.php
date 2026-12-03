@@ -16,7 +16,7 @@ class AdminSettingsController extends Controller
     private function defaultSettings(): array
     {
         return [
-            'platform_name' => 'Prime Clube',
+            'platform_name' => 'Prime Tela',
             'support_email' => 'contato@temdetudo.com',
             'support_whatsapp' => '(11) 99999-0000',
             'points_base_per_real' => 1.0,
@@ -70,7 +70,7 @@ class AdminSettingsController extends Controller
 
         $settings = array_merge($defaults, $decoded);
 
-        if (preg_match('/^(tem\s*de\s*tudo|winvo)$/i', trim((string) $settings['platform_name']))) {
+        if (preg_match('/^(tem\s*de\s*tudo|winvo|prime\s*clube)$/i', trim((string) $settings['platform_name']))) {
             $settings['platform_name'] = $defaults['platform_name'];
         }
 

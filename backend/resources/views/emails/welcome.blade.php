@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bem-vindo ao Prime Clube</title>
+    <title>Bem-vindo à Prime Tela</title>
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
         .header { background: #2f55d4; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
@@ -16,14 +16,14 @@
 </head>
 <body>
     <div class="header">
-        <h1><span class="emoji">🎉</span> Bem-vindo ao Prime Clube!</h1>
+        <h1><span class="emoji">🎉</span> Bem-vindo à Prime Tela!</h1>
     </div>
     
     <div class="content">
         <p>Olá <strong>{{ $user->name }}</strong>!</p>
         
         @if($userType === 'company')
-            <p>É com grande alegria que recebemos sua empresa como parceira do <strong>Prime Clube</strong>! 🏢</p>
+            <p>É com grande alegria que recebemos sua empresa como parceira da <strong>Prime Tela</strong>! 🏢</p>
             
             <div class="highlight">
                 <h3>🚀 Próximos passos para sua empresa:</h3>
@@ -58,11 +58,11 @@
         <p>Se tiver dúvidas, nossa equipe está sempre disponível para ajudar!</p>
         
         <p>Atenciosamente,<br>
-        <strong>Equipe Prime Clube</strong> 💜</p>
+        <strong>Equipe Prime Tela</strong> 💜</p>
     </div>
     
     <div class="footer">
-        <p>© {{ date('Y') }} Prime Clube - Plataforma de Fidelidade</p>
+        <p>© {{ date('Y') }} Prime Tela - Plataforma de Fidelidade</p>
         <p>Este email foi enviado para {{ $user->email }}</p>
         <p>Dúvidas? Entre em contato: suporte@temdetudo.com</p>
     </div>

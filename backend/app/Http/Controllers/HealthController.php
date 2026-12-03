@@ -11,7 +11,7 @@ class HealthController extends Controller
         try {
             return response()->json([
                 'status' => 'OK',
-                'message' => 'Sistema Prime Clube funcionando!',
+                'message' => 'Sistema Prime Tela funcionando!',
                 'timestamp' => now()->toISOString(),
                 'environment' => app()->environment(),
                 'database' => $this->checkDatabase(),

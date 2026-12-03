@@ -3,7 +3,7 @@
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
   const inner = data.data || {};
-  const title = data.title || 'Prime Clube';
+  const title = data.title || 'Prime Tela';
   const image = data.image || inner.image || null;
   const options = {
     body: data.body || 'Você recebeu uma nova notificação.',
