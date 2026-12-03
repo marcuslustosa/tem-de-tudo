@@ -232,4 +232,29 @@ class DescobrirTest extends TestCase
         $this->assertFalse($resultado['tem_mais']);
         $this->assertCount(1, $resultado['data']);
     }
+
+    public function test_busca_por_texto_nao_poe_barra_invertida_no_sql(): void
+    {
+        $this->loja('Makoto Sushi', 1);
+        $this->loja('Padaria Central', 2);
+        $sql = [];
+        DB::listen(function ($q) use (&$sql) { $sql[] = $q->sql; });
+
+        $this->assertSame(['Makoto Sushi'], $this->nomes($this->buscar(['q' => 'sushi'])->assertOk()));
+
+        $busca = array_values(array_filter($sql, fn ($s) => str_contains(strtolower($s), 'like')));
+        $this->assertNotEmpty($busca);
+        foreach ($busca as $s) {
+            $this->assertStringNotContainsString(chr(92), $s);
+        }
+    }
+
+    public function test_coringas_digitados_nao_viram_busca_por_tudo(): void
+    {
+        $this->loja('Makoto Sushi', 1);
+        $this->loja('Padaria Central', 2);
+
+        $this->assertSame([], $this->nomes($this->buscar(['q' => '%%'])->assertOk()));
+    }
+
 }

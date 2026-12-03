@@ -210,12 +210,13 @@ class DescobrirService
 
     private function aplicarBusca($consulta, string $termo): void
     {
-        $curinga = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($termo)) . '%';
+        // Escape com "!": barra invertida entre aspas quebra a troca dos "?" no PDO do PostgreSQL.
+        $curinga = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($termo)) . '%';
         $colunas = array_filter(['nome', 'descricao', 'ramo', 'categoria'], fn (string $c) => Schema::hasColumn('empresas', $c));
 
         $consulta->where(function ($grupo) use ($colunas, $curinga) {
             foreach ($colunas as $coluna) {
-                $grupo->orWhereRaw("LOWER({$coluna}) LIKE ? ESCAPE '\\'", [$curinga]);
+                $grupo->orWhereRaw("LOWER({$coluna}) LIKE ? ESCAPE '!'", [$curinga]);
             }
         });
     }
