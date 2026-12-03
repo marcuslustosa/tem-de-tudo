@@ -32,6 +32,7 @@ class Empresa extends Model
         'descricao',
         'categoria',
         'banner',
+        'cor_marca',
         'points_multiplier',
         'ativo',
         'status',

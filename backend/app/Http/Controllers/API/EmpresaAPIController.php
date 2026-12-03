@@ -55,6 +55,9 @@ class EmpresaAPIController extends Controller
                     'facebook'  => $empresa->facebook ?? '',
                     'logo'      => $empresa->logo ?? '',
                     'banner'    => $empresa->banner ?? '',
+                    'cor_marca' => $empresa->cor_marca ?? null,
+                    'latitude'  => isset($empresa->latitude) ? (float) $empresa->latitude : null,
+                    'longitude' => isset($empresa->longitude) ? (float) $empresa->longitude : null,
                     'descricao' => $empresa->descricao ?? '',
                     'points_multiplier' => $empresa->points_multiplier ?? 1.0,
                     'ativo'     => $empresa->ativo ?? true,
@@ -93,6 +96,9 @@ class EmpresaAPIController extends Controller
             // logo/banner agora chegam por upload de arquivo (endpoints dedicados);
             // mantido tolerante a caminho local ou URL para compatibilidade.
             'empresa_logo'      => 'sometimes|nullable|string|max:500',
+            'empresa_cor'       => ['sometimes', 'nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'empresa_latitude'  => 'required_with:empresa_longitude|numeric|between:-90,90',
+            'empresa_longitude' => 'required_with:empresa_latitude|numeric|between:-180,180',
         ]);
 
         // Atualizar users: persiste TODO campo enviado (inclusive limpeza),
@@ -122,6 +128,9 @@ class EmpresaAPIController extends Controller
             'empresa_instagram' => 'instagram',
             'empresa_facebook'  => 'facebook',
             'empresa_logo'      => 'logo',
+            'empresa_cor'       => 'cor_marca',
+            'empresa_latitude'  => 'latitude',
+            'empresa_longitude' => 'longitude',
         ];
         $empresaFields = [];
         foreach ($empresaMap as $in => $col) {
@@ -134,9 +143,21 @@ class EmpresaAPIController extends Controller
         if (array_key_exists('empresa_ramo', $validated) && Schema::hasColumn('empresas', 'categoria')) {
             $empresaFields['categoria'] = $validated['empresa_ramo'];
         }
+        $enderecoMudou = array_key_exists('empresa_endereco', $validated)
+            && ! array_key_exists('empresa_latitude', $validated)
+            && (string) $validated['empresa_endereco'] !== (string) $empresa->endereco;
+        if ($enderecoMudou) {
+            $empresaFields['latitude'] = null;
+            $empresaFields['longitude'] = null;
+        }
+
         if ($empresaFields) {
             $empresaFields['updated_at'] = now();
             DB::table('empresas')->where('id', $empresa->id)->update($empresaFields);
+        }
+
+        if ($enderecoMudou) {
+            Empresa::aposCadastro(Empresa::query()->findOrFail($empresa->id));
         }
 
         return response()->json([

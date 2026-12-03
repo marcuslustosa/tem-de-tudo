@@ -4071,3 +4071,15 @@ a, button, [role="button"], input, select, textarea, label { touch-action: manip
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Visitas da semana (painel da loja) */
+.tdt-visitas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 140px; padding: 12px; border-radius: 16px; background: var(--surface, #fff); border: 1px solid var(--line, rgba(0,0,0,.08)); }
+.tdt-visitas__col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0; }
+.tdt-visitas__bar { width: 100%; max-width: 28px; border-radius: 8px 8px 4px 4px; background: var(--accent); min-height: 4px; }
+.tdt-visitas__n { font-size: 12px; font-weight: 700; }
+.tdt-visitas__d { font-size: 11px; opacity: .7; text-transform: uppercase; }
+
+/* Escolha do cartao no leitor da loja */
+.erc-cartoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.erc-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line, rgba(0,0,0,.14)); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.erc-chip[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }

@@ -158,6 +158,7 @@ Route::get('/legal/config', [\App\Http\Controllers\ConsentimentoController::clas
 Route::get('/mapa/config', [\App\Http\Controllers\MapaController::class, 'config']);
 Route::get('/geocodificar', [\App\Http\Controllers\MapaController::class, 'geocodificar'])->middleware('throttle:20,1');
 Route::get('/descobrir', [\App\Http\Controllers\DescobrirController::class, 'index'])->middleware('throttle:60,1');
+Route::get('/descobrir/promocoes', [\App\Http\Controllers\DescobrirController::class, 'promocoes'])->middleware('throttle:60,1');
 Route::get('/empresas', [EmpresaController::class, 'listEmpresas'])
     ->middleware('cache.response:300'); // 5 minutos
 Route::get('/empresas/{id}', [EmpresaController::class, 'getEmpresa'])
@@ -394,6 +395,7 @@ Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.chec
     // Dashboard da Empresa
     Route::get('/dashboard', [EmpresaAPIController::class, 'dashboard']);
     Route::get('/visibilidade', [\App\Http\Controllers\EventoEmpresaController::class, 'resumo']);
+    Route::get('/visitas', [\App\Http\Controllers\VisitasEmpresaController::class, 'resumo']);
     Route::get('/horarios', [\App\Http\Controllers\EmpresaAgendaController::class, 'horarios']);
     Route::put('/horarios', [\App\Http\Controllers\EmpresaAgendaController::class, 'salvarHorarios']);
     Route::get('/agenda', [\App\Http\Controllers\EmpresaAgendaController::class, 'agenda']);
@@ -540,7 +542,7 @@ Route::middleware('auth:sanctum')->prefix('pontos')->group(function () {
     Route::post('/checkin', [PontosController::class, 'checkin']);
     
     // Resgatar pontos por recompensas
-    Route::post('/resgatar', [PontosController::class, 'resgatarPontos']);
+    Route::post('/resgatar', fn () => response()->json(['success' => false, 'message' => 'Rota desativada. Use /api/fidelidade/resgatar.'], 410));
     
     // Dados do usuÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡rio (pontos, nÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­vel, etc.)
     Route::get('/meus-dados', [PontosController::class, 'meusDados']);

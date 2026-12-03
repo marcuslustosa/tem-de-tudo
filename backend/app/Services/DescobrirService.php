@@ -15,6 +15,8 @@ class DescobrirService
     private const RAIO_PADRAO_KM = 5.0;
     private const RAIO_MIN_KM = 0.1;
     private const RAIO_MAX_KM = 50.0;
+    private const RAIO_PROMOCOES_KM = 5.0;
+    private const RAIO_PROMOCOES_MAX_KM = 10.0;
     private const POR_PAGINA_MAX = 50;
     private const CANDIDATOS_MAX = 500;
     private const MARGEM_CELULA_KM = 1.5;
@@ -30,9 +32,69 @@ class DescobrirService
      */
     public function buscar(float $lat, float $lng, array $filtros, int $pagina = 1, int $porPagina = 20): array
     {
-        $raio = min(max((float) ($filtros['raio_km'] ?? self::RAIO_PADRAO_KM), self::RAIO_MIN_KM), self::RAIO_MAX_KM);
+        $itens = $this->itensOrdenados($lat, $lng, $filtros);
         $pagina = max($pagina, 1);
         $porPagina = min(max($porPagina, 1), self::POR_PAGINA_MAX);
+
+        $inicio = ($pagina - 1) * $porPagina;
+        $pagina_itens = array_slice($itens, $inicio, $porPagina);
+
+        return [
+            'data' => array_map(fn (array $i) => array_diff_key($i, ['_distancia' => 1]), $pagina_itens),
+            'pagina' => $pagina,
+            'tem_mais' => count($itens) > $inicio + $porPagina,
+        ];
+    }
+
+    /**
+     * Promocoes ativas de lojas ate o raio pedido (padrao 5 km, maximo 10), vinculadas ou nao, da mais perto para a mais longe.
+     *
+     * @return array{data: list<array<string, mixed>>, pagina: int, tem_mais: bool}
+     */
+    public function promocoesPerto(float $lat, float $lng, float $raioKm = self::RAIO_PROMOCOES_KM, int $pagina = 1, int $porPagina = 20): array
+    {
+        $raio = min(max($raioKm, self::RAIO_MIN_KM), self::RAIO_PROMOCOES_MAX_KM);
+        $pagina = max($pagina, 1);
+        $porPagina = min(max($porPagina, 1), self::POR_PAGINA_MAX);
+
+        $lojas = collect($this->itensOrdenados($lat, $lng, ['raio_km' => $raio, 'com_promocao' => true]))->keyBy('id');
+
+        if ($lojas->isEmpty()) {
+            return ['data' => [], 'pagina' => $pagina, 'tem_mais' => false];
+        }
+
+        $promocoes = Promocao::query()
+            ->whereIn('empresa_id', $lojas->keys()->all())
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (Promocao $p) => $p->isOperationallyAvailable())
+            ->sortBy(fn (Promocao $p) => [$lojas[$p->empresa_id]['_distancia'], $p->id])
+            ->values();
+
+        $servico = app(PromocaoInstantaneaService::class);
+        $inicio = ($pagina - 1) * $porPagina;
+
+        $data = $promocoes->slice($inicio, $porPagina)->map(function (Promocao $p) use ($lojas, $servico) {
+            $loja = $lojas[$p->empresa_id];
+
+            return $servico->serializePromotion($p, ['empresa' => [
+                'id' => $loja['id'],
+                'nome' => $loja['nome'],
+                'logo' => $loja['logo'],
+                'categoria' => $loja['categoria'],
+                'distancia_km' => $loja['distancia_km'],
+                'aberto_agora' => $loja['aberto_agora'],
+                'public_page_url' => '/detalhe_do_parceiro.html?id=' . $loja['id'],
+            ]]);
+        })->values()->all();
+
+        return ['data' => $data, 'pagina' => $pagina, 'tem_mais' => $promocoes->count() > $inicio + $porPagina];
+    }
+
+    /** @return list<array<string, mixed>> lojas dentro do raio, mais perto primeiro, com '_distancia' exata. */
+    private function itensOrdenados(float $lat, float $lng, array $filtros): array
+    {
+        $raio = min(max((float) ($filtros['raio_km'] ?? self::RAIO_PADRAO_KM), self::RAIO_MIN_KM), self::RAIO_MAX_KM);
         $categoria = trim((string) ($filtros['categoria'] ?? ''));
         $termo = trim((string) ($filtros['q'] ?? ''));
         $soAbertas = filter_var($filtros['aberto_agora'] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -75,14 +137,7 @@ class DescobrirService
 
         usort($itens, fn (array $a, array $b) => [$a['_distancia'], $a['id']] <=> [$b['_distancia'], $b['id']]);
 
-        $inicio = ($pagina - 1) * $porPagina;
-        $pagina_itens = array_slice($itens, $inicio, $porPagina);
-
-        return [
-            'data' => array_map(fn (array $i) => array_diff_key($i, ['_distancia' => 1]), $pagina_itens),
-            'pagina' => $pagina,
-            'tem_mais' => count($itens) > $inicio + $porPagina,
-        ];
+        return $itens;
     }
 
     /** @return list<array<string, mixed>> */
@@ -168,13 +223,15 @@ class DescobrirService
     /** @return array<int, true> */
     private function idsComPromocaoAtiva(array $empresaIds): array
     {
-        $hoje = today()->toDateString();
+        $hoje = now()->setTimezone(Promocao::FUSO)->toDateString();
+        $agora = now();
 
         $ids = Promocao::query()
             ->whereIn('empresa_id', $empresaIds)
             ->whereTrue('ativo')
             ->where('status', Promocao::STATUS_ACTIVE)
-            ->where(fn ($q) => $q->whereNull('validade')->orWhere('validade', '>=', $hoje))
+            ->where(fn ($q) => $q->where(fn ($sem) => $sem->whereNull('fim_em')->where(fn ($d) => $d->whereNull('validade')->orWhere('validade', '>=', $hoje)))->orWhere('fim_em', '>=', $agora))
+            ->where(fn ($q) => $q->whereNull('inicio_em')->orWhere('inicio_em', '<=', $agora))
             ->where(fn ($q) => $q->whereNull('data_inicio')->orWhere('data_inicio', '<=', $hoje))
             ->pluck('empresa_id');
 

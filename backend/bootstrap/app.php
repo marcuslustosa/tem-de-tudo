@@ -51,9 +51,9 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withSchedule(function (Schedule $schedule): void {
-        // Processar bônus de aniversário diariamente às 8h da manhã
+        // Push do bônus de aniversário diariamente às 10h (Brasília)
         $schedule->command('bonus:aniversario')
-            ->dailyAt('08:00')
+            ->dailyAt('10:00')
             ->timezone('America/Sao_Paulo')
             ->onSuccess(function () {
                 \Illuminate\Support\Facades\Log::info('Bônus de aniversário processado com sucesso');
@@ -138,6 +138,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 \Illuminate\Support\Facades\Log::error('Falha ao processar reservas expiradas');
             });
         
+        // Push das campanhas agendadas: uma vez, no minuto do inicio
+        $schedule->command('promocoes:enviar-agendadas')->everyMinute()->withoutOverlapping();
+
         // Contagens de visibilidade por loja: guarda 90 dias
         $schedule->command('empresa-eventos:podar')->dailyAt('04:00');
 

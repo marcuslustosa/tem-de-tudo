@@ -9,6 +9,7 @@ use App\Models\Empresa;
 use App\Models\InscricaoEmpresa;
 use App\Models\User;
 use DomainException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -34,6 +35,16 @@ class CartaoFidelidadeService
         return $this->companyCards($empresa)
             ->get()
             ->first(fn (CartaoFidelidade $card) => $card->isOperationallyAvailable());
+    }
+
+    /** @return Collection<int, CartaoFidelidade> todos os cartoes disponiveis da loja, do mais antigo ao mais novo. */
+    public function activeCompanyCards(Empresa $empresa): Collection
+    {
+        return $this->companyCards($empresa)
+            ->get()
+            ->filter(fn (CartaoFidelidade $card) => $card->isOperationallyAvailable())
+            ->sortBy('id')
+            ->values();
     }
 
     public function saveCard(Empresa $empresa, array $payload, ?CartaoFidelidade $card = null): CartaoFidelidade
@@ -84,13 +95,6 @@ class CartaoFidelidadeService
         }
 
         return DB::transaction(function () use ($empresa, $card, $data) {
-            if ($data['ativo']) {
-                CartaoFidelidade::query()
-                    ->where('empresa_id', $empresa->id)
-                    ->when($card?->id, fn ($query) => $query->where('id', '!=', $card->id))
-                    ->update(['ativo' => \Illuminate\Support\Facades\DB::raw('false')]);
-            }
-
             if ($card) {
                 $card->update($data);
 
@@ -101,16 +105,19 @@ class CartaoFidelidadeService
         });
     }
 
-    public function customerCardSnapshot(Empresa $empresa, User $customer): array
+    /** `$foco` escolhe qual cartao ativo preenche os campos de cartao unico (compatibilidade); `cartoes` traz todos. */
+    public function customerCardSnapshot(Empresa $empresa, User $customer, ?CartaoFidelidade $foco = null): array
     {
         $inscricao = $this->findInscricao($empresa, $customer);
         $latestCard = $this->latestCompanyCard($empresa);
-        $activeCard = $this->activeCompanyCard($empresa);
+        $activeCards = $this->activeCompanyCards($empresa);
+        $activeCard = ($foco && $activeCards->contains('id', $foco->id)) ? $foco : $this->activeCompanyCard($empresa);
 
         if (!$latestCard) {
             return [
                 'status' => 'unavailable',
                 'message' => 'Nenhum cartao fidelidade ativo no momento.',
+                'cartoes' => [],
                 'card' => null,
                 'progress' => null,
                 'history_summary' => [],
@@ -124,6 +131,14 @@ class CartaoFidelidadeService
             return [
                 'status' => 'not_linked',
                 'message' => 'Cliente nao esta vinculado a esta empresa.',
+                'cartoes' => $activeCards->map(fn (CartaoFidelidade $c) => [
+                    'status' => 'not_linked',
+                    'card' => $this->serializeCard($c),
+                    'progress' => null,
+                    'history_summary' => [],
+                    'can_add_point' => false,
+                    'can_redeem' => false,
+                ])->all(),
                 'card' => $this->serializeCard($card),
                 'progress' => null,
                 'history_summary' => [],
@@ -138,6 +153,7 @@ class CartaoFidelidadeService
                 'message' => $card->isExpired()
                     ? 'Cartao fidelidade expirado.'
                     : 'Cartao fidelidade inativo no momento.',
+                'cartoes' => [],
                 'card' => $this->serializeCard($card),
                 'progress' => $this->serializeProgress($card, $customer, false),
                 'history_summary' => $this->historySummary($card, $customer),
@@ -146,16 +162,23 @@ class CartaoFidelidadeService
             ];
         }
 
-        $progress = $this->serializeProgress($activeCard, $customer, true);
+        return $this->activeCardEntry($activeCard, $customer) + [
+            'cartoes' => $activeCards->map(fn (CartaoFidelidade $c) => $this->activeCardEntry($c, $customer))->all(),
+        ];
+    }
+
+    private function activeCardEntry(CartaoFidelidade $card, User $customer): array
+    {
+        $progress = $this->serializeProgress($card, $customer, true);
 
         return [
             'status' => $progress['reward_available'] ? 'reward_available' : 'available',
             'message' => $progress['reward_available']
                 ? 'Cliente ja pode resgatar a recompensa do cartao fidelidade.'
                 : 'Cartao fidelidade disponivel para pontuacao por visita.',
-            'card' => $this->serializeCard($activeCard),
+            'card' => $this->serializeCard($card),
             'progress' => $progress,
-            'history_summary' => $this->historySummary($activeCard, $customer),
+            'history_summary' => $this->historySummary($card, $customer),
             'can_add_point' => true,
             'can_redeem' => (bool) $progress['reward_available'],
         ];
@@ -226,7 +249,7 @@ class CartaoFidelidadeService
 
         app(IndicacaoService::class)->liberarNaPrimeiraCompra((int) $customer->id);
 
-        return $this->customerCardSnapshot($empresa, $customer);
+        return $this->customerCardSnapshot($empresa, $customer, $card);
     }
 
     public function redeemReward(Empresa $empresa, CartaoFidelidade $card, User $customer, User $actor): array
@@ -273,7 +296,7 @@ class CartaoFidelidadeService
             ]);
         });
 
-        return $this->customerCardSnapshot($empresa, $customer);
+        return $this->customerCardSnapshot($empresa, $customer, $card);
     }
 
     public function serializeCard(CartaoFidelidade $card, array $extra = []): array

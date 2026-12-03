@@ -9,7 +9,6 @@ use Illuminate\Support\Str;
 class ClienteQrCodeService
 {
     private const PREFIX_V2 = 'CLIENT_V2_';
-    private const PREFIX_LEGACY = 'CLIENT_';
 
     public const DEFAULT_TTL_SECONDS = 3600;
 
@@ -45,10 +44,6 @@ class ClienteQrCodeService
 
         if (str_starts_with($code, self::PREFIX_V2)) {
             return $this->decodificarV2($code);
-        }
-
-        if (str_starts_with($code, self::PREFIX_LEGACY)) {
-            return $this->decodificarLegado($code);
         }
 
         return null;
@@ -100,33 +95,6 @@ class ClienteQrCodeService
             'issued_at' => CarbonImmutable::createFromTimestamp((int) $issuedAt)->toIso8601String(),
             'expires_at' => CarbonImmutable::createFromTimestamp((int) $expiresAt)->toIso8601String(),
             'version' => 'v2',
-        ];
-    }
-
-    private function decodificarLegado(string $code): ?array
-    {
-        if (!preg_match('/^CLIENT_(\d+)_([a-f0-9]{32})$/i', $code, $matches)) {
-            return null;
-        }
-
-        $userId = (int) $matches[1];
-        $signature = strtolower($matches[2]);
-        $user = User::find($userId);
-
-        if (!$user) {
-            return null;
-        }
-
-        $legacyHash = md5((string) $user->email);
-        if (!hash_equals($legacyHash, $signature)) {
-            return null;
-        }
-
-        return [
-            'user_id' => $userId,
-            'issued_at' => null,
-            'expires_at' => null,
-            'version' => 'legacy',
         ];
     }
 

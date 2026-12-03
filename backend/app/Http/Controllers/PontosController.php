@@ -315,69 +315,6 @@ class PontosController extends Controller
     }
 
     /**
-     * Resgatar pontos por uma recompensa
-     */
-    public function resgatarPontos(Request $request): JsonResponse
-    {
-        try {
-            $request->validate([
-                'recompensa_tipo' => 'required|string',
-                'custo_pontos' => 'required|integer|min:1',
-                'descricao' => 'required|string|max:255'
-            ]);
-
-            $user = Auth::user();
-
-            if ($user->pontos < $request->custo_pontos) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Pontos insuficientes para este resgate.'
-                ], 400);
-            }
-
-            // Deduzir pontos
-            $user->decrement('pontos', $request->custo_pontos);
-
-            // Gerar cupom
-            $cupom = Coupon::create([
-                'user_id' => $user->id,
-                'codigo' => 'TDT' . strtoupper(Str::random(6)),
-                'tipo' => $request->recompensa_tipo,
-                'descricao' => $request->descricao,
-                'custo_pontos' => $request->custo_pontos,
-                'status' => 'active', // active, used, expired
-                'expira_em' => Carbon::now()->addDays(30), // Válido por 30 dias
-                'dados_extra' => json_encode($request->only(['valor_desconto', 'porcentagem_desconto', 'empresa_id']))
-            ]);
-
-            // Registrar no histórico
-            Ponto::create([
-                'user_id' => $user->id,
-                'empresa_id' => null,
-                'coupon_id' => $cupom->id,
-                'pontos' => -$request->custo_pontos,
-                'descricao' => "Resgatado: {$request->descricao}",
-                'tipo' => 'resgate'
-            ]);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Recompensa resgatada com sucesso!',
-                'data' => [
-                    'cupom' => $cupom,
-                    'pontos_restantes' => $user->fresh()->pontos
-                ]
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Erro interno do servidor: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
-    /**
      * Usar um cupom
      */
     public function usarCupom(Request $request, $cupomId): JsonResponse

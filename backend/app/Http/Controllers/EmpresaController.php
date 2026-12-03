@@ -295,6 +295,7 @@ class EmpresaController extends Controller
                 'facebook' => $this->cleanUtf8($empresa->facebook ?? ''),
                 'logo' => $this->cleanUtf8($empresa->logo ?? '/assets/images/company1.jpg'),
                 'banner' => $this->cleanUtf8($empresa->banner ?? ''),
+                'cor_marca' => $empresa->cor_marca ?? null,
                 'points_multiplier' => $empresa->points_multiplier ?? 1,
                 'avaliacao_media' => (float) ($empresa->avaliacao_media ?? 0),
                 'total_avaliacoes' => (int) ($empresa->total_avaliacoes ?? 0),

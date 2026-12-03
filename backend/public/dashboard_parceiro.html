@@ -25,9 +25,9 @@
   <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-claro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
   <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-escuro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
   <link rel="preload" href="/fonts/material-symbols-winvo.woff2" as="font" type="font/woff2" crossorigin />
-  <link href="/css/fonts.css?v=20261202-f5" rel="stylesheet" />
+  <link href="/css/fonts.css?v=20261204-f6" rel="stylesheet" />
   <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261202-ui70" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261204-ui72" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
   <style>
     .material-symbols-outlined {
@@ -133,6 +133,26 @@
           <div class="tdt-k__d">Pediram como chegar</div>
         </div>
       </div>
+    </section>
+
+    <!-- VISITAS DA SEMANA -->
+    <section>
+      <div class="tdt-section__head">
+        <h2 class="tdt-section__title">Visitas na semana</h2>
+        <span class="tdt-section__count" id="visitasTotal">--</span>
+      </div>
+      <div id="visitasDias" class="tdt-visitas" role="img" aria-label="Visitas por dia nos últimos 7 dias"></div>
+      <p id="visitasVazio" class="tdt-k__d" hidden>Nenhum ponto lançado nos últimos 7 dias.</p>
+    </section>
+
+    <!-- ULTIMAS AVALIACOES -->
+    <section>
+      <div class="tdt-section__head">
+        <h2 class="tdt-section__title">Últimas avaliações</h2>
+        <a href="/avaliacoes_loja.html" class="tdt-section__link">Ver todas</a>
+      </div>
+      <div id="avaliacoesRecentes" class="tdt-cells"></div>
+      <p id="avaliacoesRecentesVazio" class="tdt-k__d" hidden>Nenhuma avaliação ainda.</p>
     </section>
 
     <!-- FERRAMENTAS -->
@@ -258,6 +278,6 @@
       </a>
     </div>
   </nav>
-  <script src="/dist/stitch-app.min.js?v=20261202-app81"></script>
+  <script src="/dist/stitch-app.min.js?v=20261204-app88"></script>
 </body>
 </html>

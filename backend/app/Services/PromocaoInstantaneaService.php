@@ -191,7 +191,18 @@ class PromocaoInstantaneaService
             throw new DomainException('A promocao instantanea exige imagem.');
         }
 
-        $status = $this->determineLegacyStatus($ativo, $validade);
+        $inicioEm = array_key_exists('inicio_em', $payload) ? $this->parseHorarioLocal($payload['inicio_em']) : $promocao?->inicio_em;
+        $fimEm = array_key_exists('fim_em', $payload) ? $this->parseHorarioLocal($payload['fim_em']) : $promocao?->fim_em;
+
+        if ($inicioEm && $fimEm && $fimEm->lte($inicioEm)) {
+            throw new DomainException('O fim da campanha precisa ser depois do inicio.');
+        }
+
+        if ($fimEm) {
+            $validade = $fimEm->copy()->setTimezone(Promocao::FUSO)->toDateString();
+        }
+
+        $status = $this->determineLegacyStatus($ativo, $validade, $fimEm);
         $data = [
             'empresa_id' => $empresa->id,
             'titulo' => $titulo,
@@ -216,8 +227,17 @@ class PromocaoInstantaneaService
         if (Schema::hasColumn('promocoes', 'data_fim')) {
             $data['data_fim'] = $validade;
         }
-        if (Schema::hasColumn('promocoes', 'data_inicio') && !$promocao?->data_inicio) {
-            $data['data_inicio'] = now()->toDateString();
+        if (Schema::hasColumn('promocoes', 'data_inicio') && (!$promocao?->data_inicio || $inicioEm)) {
+            $data['data_inicio'] = ($inicioEm ?? now())->copy()->setTimezone(Promocao::FUSO)->toDateString();
+        }
+        if (Schema::hasColumn('promocoes', 'inicio_em')) {
+            $data['inicio_em'] = $inicioEm;
+            $data['fim_em'] = $fimEm;
+        }
+        foreach (['texto_curto', 'destaque', 'linha_inferior'] as $campo) {
+            if (Schema::hasColumn('promocoes', $campo) && array_key_exists($campo, $payload)) {
+                $data[$campo] = $this->normalizeNullableString($payload[$campo]);
+            }
         }
         if (Schema::hasColumn('promocoes', 'desconto')) {
             $data['desconto'] = $desconto;
@@ -583,7 +603,9 @@ class PromocaoInstantaneaService
     {
         $status = $promocao->isExpired()
             ? 'expired'
-            : ($promocao->isOperationallyAvailable() ? 'available' : 'inactive');
+            : ($promocao->isOperationallyAvailable()
+                ? 'available'
+                : ($promocao->ativo && ! $promocao->jaComecou() ? 'scheduled' : 'inactive'));
 
         return array_merge([
             'id' => $promocao->id,
@@ -600,11 +622,16 @@ class PromocaoInstantaneaService
             'data_inicio' => optional($promocao->data_inicio)->toDateString(),
             'validade' => optional($promocao->expirationDate())->toDateString(),
             'data_expiracao' => optional($promocao->expirationDate())->toDateString(),
+            'inicio_em' => $promocao->inicio_em?->utc()->toIso8601String(),
+            'fim_em' => $promocao->fim_em?->utc()->toIso8601String(),
+            'texto_curto' => $promocao->texto_curto,
+            'destaque' => $promocao->destaque,
+            'linha_inferior' => $promocao->linha_inferior,
             'notification_title' => $promocao->notificationTitle(),
             'notification_body' => $promocao->notificationBody(),
             'ativo' => (bool) $promocao->ativo,
             'status' => $status,
-            'legacy_status' => $promocao->status ?: $this->determineLegacyStatus((bool) $promocao->ativo, optional($promocao->expirationDate())->toDateString()),
+            'legacy_status' => $promocao->status ?: $this->determineLegacyStatus((bool) $promocao->ativo, optional($promocao->expirationDate())->toDateString(), $promocao->fim_em),
             'enviada_em' => optional($promocao->data_envio)->toIso8601String(),
             'data_envio' => optional($promocao->data_envio)->toIso8601String(),
             'total_envios' => (int) ($promocao->total_envios ?? 0),
@@ -713,9 +740,18 @@ class PromocaoInstantaneaService
         return in_array($perfil, ['cliente', 'customer'], true);
     }
 
-    private function determineLegacyStatus(bool $ativo, ?string $validade): string
+    private function parseHorarioLocal(mixed $valor): ?Carbon
     {
-        if ($validade && now()->startOfDay()->gt(Carbon::parse($validade)->endOfDay())) {
+        $texto = trim((string) $valor);
+
+        return $texto === '' ? null : Carbon::parse($texto, Promocao::FUSO)->utc();
+    }
+
+    private function determineLegacyStatus(bool $ativo, ?string $validade, ?Carbon $fimEm = null): string
+    {
+        $fim = $fimEm ?? ($validade ? Carbon::parse($validade, Promocao::FUSO)->endOfDay() : null);
+
+        if ($fim && now()->gt($fim)) {
             return Promocao::STATUS_EXPIRED;
         }
 

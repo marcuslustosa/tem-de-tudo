@@ -411,6 +411,90 @@
   // Modal automático do bônus de adesão (aparece ao entrar na empresa quando disponível).
   // Suporta "não mostrar novamente" (localStorage) e resgate presencial via QR.
   // `celebrar`: cadastro/vínculo recém-concluído — tom de "você acabou de ganhar".
+  // Depois de ler o QR da loja: nota de 1 a 5 e comentario opcional; atualiza a avaliacao existente.
+  function tdtPerguntarAtendimento({ empresaId, nomeEmpresa, avaliacaoAtual } = {}) {
+    if (!empresaId) return;
+    const chavePulo = `tdt_atendimento_pulou_${empresaId}`;
+    try {
+      const pulou = Number(localStorage.getItem(chavePulo) || 0);
+      if (pulou && Date.now() - pulou < 6 * 3600 * 1000) return;
+    } catch (_) { /* sem armazenamento: pergunta mesmo assim */ }
+
+    let nota = Number(avaliacaoAtual?.nota || avaliacaoAtual?.estrelas || 0);
+    const abrir = () => {
+      const overlay = document.createElement('div');
+      overlay.className = 'tdt-modal-overlay';
+      overlay.innerHTML = `
+        <div class="tdt-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="atendimentoTitulo">
+          <h3 id="atendimentoTitulo" class="font-headline text-lg font-extrabold text-on-surface">Como foi seu atendimento?</h3>
+          <p class="mt-1 text-sm text-on-surface-variant">${escapeHtml(nomeEmpresa || 'Esta loja')}</p>
+          <div class="mt-4 flex justify-center gap-1" role="radiogroup" aria-label="Nota de 1 a 5">
+            ${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="false" aria-label="${n} de 5" data-nota="${n}" style="min-width:48px;min-height:48px;font-size:32px;line-height:1;background:none;border:0;cursor:pointer">☆</button>`).join('')}
+          </div>
+          <textarea data-comentario maxlength="500" rows="3" class="mt-3 w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm" style="font:inherit" placeholder="Quer contar mais? (opcional)">${escapeHtml(avaliacaoAtual?.comentario || '')}</textarea>
+          <p class="mt-2 text-xs text-on-surface-variant" data-msg role="status"></p>
+          <div class="mt-4 flex flex-col gap-2">
+            <button type="button" class="loyalty-redeem-btn" data-enviar disabled>Enviar avaliação</button>
+            <button type="button" class="app-secondary-button justify-center" data-pular>Agora não</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const fechar = () => { overlay.remove(); document.body.style.overflow = prevOverflow; };
+      const botoes = [...overlay.querySelectorAll('[data-nota]')];
+      const enviar = overlay.querySelector('[data-enviar]');
+      const msg = overlay.querySelector('[data-msg]');
+      const pintar = () => {
+        botoes.forEach((b) => {
+          const marcado = Number(b.dataset.nota) <= nota;
+          b.textContent = marcado ? '★' : '☆';
+          b.setAttribute('aria-checked', Number(b.dataset.nota) === nota ? 'true' : 'false');
+          b.style.color = marcado ? '#f5a623' : 'inherit';
+        });
+        enviar.disabled = nota < 1;
+      };
+      botoes.forEach((b) => b.addEventListener('click', () => { nota = Number(b.dataset.nota); pintar(); }));
+      pintar();
+
+      overlay.querySelector('[data-pular]').addEventListener('click', () => {
+        try { localStorage.setItem(chavePulo, String(Date.now())); } catch (_) { /* ignora */ }
+        fechar();
+      });
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.querySelector('[data-pular]').click(); });
+      document.addEventListener('keydown', function aoTeclar(e) {
+        if (!overlay.isConnected) { document.removeEventListener('keydown', aoTeclar); return; }
+        if (e.key === 'Escape') overlay.querySelector('[data-pular]').click();
+      });
+
+      enviar.addEventListener('click', async () => {
+        enviar.disabled = true;
+        msg.textContent = 'Enviando…';
+        const corpo = JSON.stringify({ estrelas: nota, comentario: overlay.querySelector('[data-comentario]').value.trim() });
+        const base = `/empresas/${encodeURIComponent(empresaId)}/avaliacoes`;
+        let resposta = await api.request(avaliacaoAtual ? `${base}/minha` : base, { method: avaliacaoAtual ? 'PUT' : 'POST', body: corpo }, { notify: false });
+        if (!avaliacaoAtual && resposta.res.status === 422) {
+          resposta = await api.request(`${base}/minha`, { method: 'PUT', body: corpo }, { notify: false });
+        }
+        if (resposta.res.ok && resposta.data?.success !== false) {
+          fechar();
+          ui.message('Obrigado pela sua avaliação!', 'success');
+          return;
+        }
+        msg.textContent = resposta.data?.message || 'Não foi possível enviar agora. Tente de novo.';
+        enviar.disabled = false;
+      });
+      enviar.focus?.();
+    };
+
+    let tentativas = 0;
+    const quandoLivre = () => {
+      if (document.querySelector('.tdt-modal-overlay') && tentativas++ < 80) { setTimeout(quandoLivre, 700); return; }
+      abrir();
+    };
+    setTimeout(quandoLivre, 1500);
+  }
+
   function tdtShowBonusModal({ empresaId, bonusId, titulo, descricao, imagem, validade, corMarca, celebrar } = {}) {
     const overlay = document.createElement('div');
     overlay.className = 'tdt-modal-overlay';
@@ -644,6 +728,8 @@
 
   function formatDatePtBr(value, fallback = 'Não informada') {
     if (!value) return fallback;
+    const soData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value).trim());
+    if (soData) return `${soData[3]}/${soData[2]}/${soData[1]}`;
     const parsed = new Date(value);
     if (Number.isNaN(parsed.getTime())) return fallback;
     return parsed.toLocaleDateString('pt-BR');
@@ -1037,7 +1123,7 @@
   function getScopeForCurrentPage() {
     const pageGroups = {
       admin: ['dashboard_admin_master', 'gest_o_de_estabelecimentos', 'gest_o_de_usu_rios_master', 'gest_o_de_clientes_master', 'relat_rios_gerais_master', 'tickets_admin_master', 'banners_e_categorias_master', 'configuracoes_admin', 'gestao_pontos'],
-      empresa: ['dashboard_parceiro', 'agenda_loja', 'gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja', 'clientes_fidelizados_loja'],
+      empresa: ['dashboard_parceiro', 'agenda_loja', 'avaliacoes_loja', 'gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja', 'clientes_fidelizados_loja'],
       cliente: ['meus_pontos', 'explorar', 'parceiros', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente'],
     };
 
@@ -2050,6 +2136,7 @@
         more: [
           { label: 'Operação', icon: 'insights', href: '/minhas_campanhas_loja.html' },
           { label: 'Push', icon: 'send', href: '/gest_o_de_ofertas_parceiro.html#empresaOffersPushSummary' },
+          { label: 'Avaliações', icon: 'star', href: '/avaliacoes_loja.html' },
           { label: 'Perfil', icon: 'person', href: '/meu_perfil.html' },
           { label: 'Aniversário', icon: 'cake', href: '/gest_o_de_ofertas_parceiro.html#birthdayBonusSection' },
         ],
@@ -3370,12 +3457,85 @@
   function pedirLocalizacaoExplorar() {
     return new Promise((resolve) => {
       if (!navigator.geolocation) return resolve({ erro: 'indisponivel' });
+      // Se a pessoa ignorar o pedido de permissao, a tela nao fica esperando para sempre.
+      const limite = setTimeout(() => resolve({ erro: 'falhou' }), 20000);
+      const fim = (resultado) => { clearTimeout(limite); resolve(resultado); };
       navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        (err) => resolve({ erro: err && err.code === 1 ? 'negado' : 'falhou' }),
+        (pos) => fim({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        (err) => fim({ erro: err && err.code === 1 ? 'negado' : 'falhou' }),
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
       );
     });
+  }
+
+  // "Perto de voce" na home: promocoes em 5 km (lojas vinculadas ou nao) e lojas recomendadas por proximidade.
+  // A posicao fica so na memoria da tela; o servidor nao a grava.
+  function montarPertoDeVoce() {
+    const ancora = document.getElementById('linkedCompaniesList')?.closest('section');
+    const secao = ensureAdjacentSection('pertoDeVoce', ancora, 'afterend', 'mb-6 rounded-2xl bg-surface-container-lowest p-4 shadow-sm');
+    if (!secao) return;
+    secao.innerHTML = `
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="font-headline text-lg font-extrabold text-on-surface">Perto de você</h2>
+        <button type="button" id="pertoAtivar" class="app-secondary-button justify-center" style="min-height:44px"><span class="material-symbols-outlined text-[19px]">my_location</span> Usar minha localização</button>
+      </div>
+      <p id="pertoEstado" class="mt-2 text-sm text-on-surface-variant" role="status">Veja promoções e lojas num raio de 5 km.</p>
+      <div id="pertoPromocoes" class="mt-3 grid gap-3"></div>
+      <div id="pertoLojas" class="mt-3 grid gap-2"></div>`;
+
+    const estado = secao.querySelector('#pertoEstado');
+    const botao = secao.querySelector('#pertoAtivar');
+    const km = (v) => `${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
+
+    const carregar = async () => {
+      botao.disabled = true;
+      estado.textContent = 'Buscando sua localização…';
+      const pos = await pedirLocalizacaoExplorar();
+      botao.disabled = false;
+      if (pos.erro) {
+        estado.textContent = pos.erro === 'negado'
+          ? 'Localização bloqueada. Libere no navegador para ver o que há perto, ou use o Explorar para buscar por cidade.'
+          : (pos.erro === 'indisponivel' ? 'Este aparelho não informa a localização.' : 'Não foi possível obter sua localização agora. Tente de novo.');
+        botao.textContent = 'Tentar de novo';
+        return;
+      }
+      estado.textContent = 'Procurando perto de você…';
+      const consulta = `lat=${encodeURIComponent(pos.lat)}&lng=${encodeURIComponent(pos.lng)}`;
+      const [promos, lojas] = await Promise.all([
+        api.request(`/descobrir/promocoes?${consulta}&raio_km=5&por_pagina=6`, {}, { requireAuth: false, notify: false }),
+        api.request(`/descobrir?${consulta}&raio_km=5&por_pagina=5`, {}, { requireAuth: false, notify: false }),
+      ]);
+      if (!promos.res.ok && !lojas.res.ok) {
+        estado.textContent = 'Não foi possível carregar agora. Tente de novo.';
+        botao.textContent = 'Tentar de novo';
+        return;
+      }
+      const listaPromos = toArray(promos.data?.data);
+      const listaLojas = toArray(lojas.data?.data);
+      estado.textContent = listaPromos.length || listaLojas.length ? 'Num raio de 5 km.' : 'Nada por perto num raio de 5 km ainda.';
+      botao.textContent = 'Atualizar';
+      secao.querySelector('#pertoPromocoes').innerHTML = listaPromos.map((p) => `
+        <a class="tdt-cell" href="${escapeHtml(p.empresa?.public_page_url || '#')}">
+          <div class="tdt-cell__body">
+            <p class="tdt-cell__title">${escapeHtml(p.titulo || 'Promoção')}${p.destaque ? ` · ${escapeHtml(p.destaque)}` : ''}</p>
+            <p class="tdt-cell__sub">${escapeHtml(p.empresa?.nome || '')} · ${km(p.empresa?.distancia_km)}</p>
+          </div>
+        </a>`).join('');
+      secao.querySelector('#pertoLojas').innerHTML = listaLojas.length
+        ? `<p class="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">Lojas recomendadas</p>${listaLojas.map((l) => `
+          <a class="tdt-cell" href="/detalhe_do_parceiro.html?id=${encodeURIComponent(l.id)}">
+            <div class="tdt-cell__body">
+              <p class="tdt-cell__title">${escapeHtml(l.nome || 'Loja')}</p>
+              <p class="tdt-cell__sub">${escapeHtml(l.categoria || '')} · ${km(l.distancia_km)}${l.aberto_agora ? ' · aberto agora' : ''}</p>
+            </div>
+          </a>`).join('')}`
+        : '';
+    };
+
+    botao.addEventListener('click', carregar);
+    if (navigator.permissions?.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') carregar(); }).catch(() => null);
+    }
   }
 
   const cliente = {
@@ -3399,6 +3559,7 @@
         const quickActions = payload.acoes_rapidas || {};
         const params = new URLSearchParams(window.location.search);
 
+        montarPertoDeVoce();
         mountClientHomeSummary({
           linkedCompanies,
           featuredCompanies,
@@ -4612,7 +4773,35 @@
           actionEl.disabled = true;
           actionEl.classList.add('opacity-60', 'cursor-not-allowed');
         };
+        // Loja com varios cartoes ativos: o principal fica no bloco fixo; os demais entram logo abaixo.
+        const renderExtraLoyaltyCards = (payload) => {
+          const principal = document.getElementById('partnerLoyaltyCard');
+          if (!principal) return;
+          let host = document.getElementById('partnerLoyaltyExtras');
+          if (!host) {
+            host = document.createElement('div');
+            host.id = 'partnerLoyaltyExtras';
+            principal.insertAdjacentElement('afterend', host);
+          }
+          const extras = toArray(payload?.cartoes).filter((c) => c?.card && c.card.id !== payload?.card?.id);
+          host.innerHTML = extras.map((c) => {
+            const prog = c.progress || {};
+            const total = Math.max(0, Number(c.card.pontos_necessarios || prog.required_points || 0));
+            const atual = Math.max(0, Number(prog.current_points || 0));
+            const pct = Math.max(0, Math.min(100, Number(prog.percentage || 0)));
+            return `
+              <article class="tdt-benefit tdt-benefit--pad" style="margin-top:12px">
+                <div class="tdt-benefit__head"><h3 class="tdt-benefit__title">${safeHtml(c.card.titulo, 'Cartão fidelidade')}</h3>
+                  <span class="tdt-chip-status">${prog.reward_available ? 'Recompensa pronta' : 'Em andamento'}</span></div>
+                <p class="tdt-benefit__desc">${safeHtml(c.card.recompensa_descricao, '')}</p>
+                <div class="tdt-progress"><div class="tdt-progress__row"><div><span class="k">Você já acumulou</span><p>${atual} / ${total} pontos</p></div></div>
+                  <div class="tdt-progress__track"><div class="tdt-progress__bar" style="width:${pct}%"></div></div></div>
+              </article>`;
+          }).join('');
+        };
+
         const renderLoyaltyCard = (payload) => {
+          renderExtraLoyaltyCards(payload);
           const loyalty = payload?.card || companyInfo.cartao_fidelidade || null;
           const progress = payload?.progress || null;
           const meta = loyaltyStatusMeta(payload?.status || loyalty?.status);
@@ -4831,8 +5020,11 @@
                   <h3 class="tdt-benefit__title">${safeHtml(promo.titulo, 'Promoção')}</h3>
                   <span class="tdt-chip-status">${meta.label}</span>
                 </div>
+                ${promo.destaque ? `<span class="tdt-chip-status">${safeHtml(promo.destaque, '')}</span>` : ''}
                 <p class="tdt-benefit__desc">${safeHtml(promo.descricao, '')}</p>
+                ${promo.texto_curto ? `<p class="tdt-benefit__hint">${safeHtml(promo.texto_curto, '')}</p>` : ''}
                 ${validade ? `<p class="tdt-benefit__hint">Válido até ${escapeHtml(validade)}</p>` : ''}
+                ${promo.linha_inferior ? `<p class="tdt-benefit__hint">${safeHtml(promo.linha_inferior, '')}</p>` : ''}
                 <div class="mt-3"><button type="button" class="partner-promo-action btn btn--primary">Resgatar</button></div>
               </div>
             `;
@@ -5099,8 +5291,16 @@
         const bannerUrl = safeText(companyInfo.banner, '');
         // Sem imagem de capa: esconde a faixa (o título fica no branco, sem overlap).
         // Com imagem: mostra a capa; título continua no branco, abaixo dela.
+        const corDaLoja = /^#[0-9a-fA-F]{6}$/.test(String(companyInfo.cor_marca || '')) ? companyInfo.cor_marca : '';
         const markNoCover = () => {
           if (bannerImg) bannerImg.style.display = 'none';
+          if (corDaLoja && bannerFallback) {
+            bannerFallback.style.background = corDaLoja;
+            bannerFallback.style.display = 'block';
+            document.body.classList.add('detalhe-has-cover');
+            document.body.classList.remove('detalhe-no-cover');
+            return;
+          }
           if (bannerFallback) bannerFallback.style.display = 'none';
           document.body.classList.add('detalhe-no-cover');
           document.body.classList.remove('detalhe-has-cover');
@@ -5322,6 +5522,10 @@
 
           if (myReviewResponse.res.ok && myReviewResponse.data?.success !== false) {
             myReview = toArray(myReviewResponse.data?.data?.items || myReviewResponse.data?.data)[0] || null;
+          }
+
+          if (params.get('linked') === '1' && clienteVinculado) {
+            tdtPerguntarAtendimento({ empresaId: selectedCompanyId, nomeEmpresa: companyInfo?.nome, avaliacaoAtual: myReview });
           }
         } else if (params.get('linked') === '1') {
           ui.message('Empresa vinculada com sucesso.', 'success');
@@ -5596,7 +5800,7 @@
         host.appendChild(promosWrap);
 
         const grid = promosWrap.querySelector('#promosGrid');
-        promos.forEach((p) => {
+        const criarCardPromo = (p, destino) => {
           const meta = promotionStatusMeta(p.viewer_status || p.status);
           const empresaUrl = p?.empresa?.public_page_url || (p?.empresa?.id ? `/detalhe_do_parceiro.html?id=${p.empresa.id}` : '#');
           const ctaLabel = p.viewer_status === 'available'
@@ -5621,11 +5825,26 @@
                 ${escapeHtml(ctaLabel)}
               </button>
             </div>`;
-          grid.appendChild(card);
-        });
+          destino.appendChild(card);
+        };
+
+        const promosUsadas = promos.filter((p) => p.viewer_status === 'redeemed');
+        const promosDisponiveis = promos.filter((p) => p.viewer_status !== 'redeemed');
+        promosDisponiveis.forEach((p) => criarCardPromo(p, grid));
+        if (!promosDisponiveis.length) {
+          grid.innerHTML = '<p class="text-sm text-on-surface-variant">Nenhuma promoção disponível agora.</p>';
+        }
+        if (promosUsadas.length) {
+          const historico = document.createElement('details');
+          historico.className = 'mt-5';
+          historico.innerHTML = `<summary class="cursor-pointer text-sm font-semibold text-on-surface-variant">Histórico de promoções usadas (${promosUsadas.length})</summary>
+            <div id="promosHistorico" class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 opacity-80"></div>`;
+          promosWrap.appendChild(historico);
+          promosUsadas.forEach((p) => criarCardPromo(p, historico.querySelector('#promosHistorico')));
+        }
 
         // Event delegation para orientar a validacao presencial
-        grid.addEventListener('click', async (e) => {
+        promosWrap.addEventListener('click', async (e) => {
           const btn = e.target.closest('.btn-promo-info');
           if (!btn || btn.disabled) return;
           const targetUrl = btn.dataset.promoUrl || '/parceiros.html';
@@ -6016,6 +6235,14 @@
         if (fieldsNasc) fieldsNasc.classList.add('hidden');
       }
 
+      const mostrarLocalizacaoDaLoja = (lat, lng) => {
+        const estado = pf('pfLocalizacaoEstado');
+        if (!estado) return;
+        estado.textContent = lat != null && lng != null && lat !== '' && lng !== ''
+          ? `Localização salva (${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}). Os clientes veem a distância até você.`
+          : 'Ainda sem localização no mapa. Estando na loja, toque no botão abaixo.';
+      };
+
       // Campos de empresa
       if (perfil === 'empresa') {
         const fieldsEmpresa = document.getElementById('fieldsEmpresa');
@@ -6030,12 +6257,53 @@
         if (pf('pfEmpresaInstagram')) pf('pfEmpresaInstagram').value = emp.instagram || '';
         if (pf('pfEmpresaFacebook')) pf('pfEmpresaFacebook').value = emp.facebook || '';
         if (pf('pfEmpresaDescricao')) pf('pfEmpresaDescricao').value = emp.descricao || '';
+        if (pf('pfEmpresaCor') && /^#[0-9a-fA-F]{6}$/.test(String(emp.cor_marca || ''))) {
+          pf('pfEmpresaCor').value = emp.cor_marca;
+          pf('pfEmpresaCor').dataset.definida = '1';
+        }
+        mostrarLocalizacaoDaLoja(emp.latitude, emp.longitude);
         // Upload de imagens via dispositivo + crop (substitui campo de URL)
         bindEmpresaImageUploader('logo', emp.logo || '');
         bindEmpresaImageUploader('banner', emp.banner || '');
         // Atualizar hero com nome da empresa em vez do user
         if (heroName && emp.nome) heroName.textContent = emp.nome;
       }
+
+      pf('pfEmpresaCor')?.addEventListener('input', () => { pf('pfEmpresaCor').dataset.definida = '1'; });
+      pf('pfEmpresaCorLimpar')?.addEventListener('click', () => {
+        if (pf('pfEmpresaCor')) { pf('pfEmpresaCor').dataset.definida = ''; pf('pfEmpresaCor').value = '#000000'; }
+      });
+
+      pf('pfUsarLocalizacao')?.addEventListener('click', () => {
+        const estado = pf('pfLocalizacaoEstado');
+        const botao = pf('pfUsarLocalizacao');
+        if (!navigator.geolocation) {
+          if (estado) estado.textContent = 'Este aparelho não informa a localização.';
+          return;
+        }
+        if (estado) estado.textContent = 'Buscando sua localização…';
+        botao.disabled = true;
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          const { res, data } = await api.request('/empresa/perfil', {
+            method: 'PUT',
+            body: JSON.stringify({ empresa_latitude: Number(pos.coords.latitude.toFixed(6)), empresa_longitude: Number(pos.coords.longitude.toFixed(6)) }),
+          }, { notify: false });
+          botao.disabled = false;
+          if (res.ok && data?.success) {
+            mostrarLocalizacaoDaLoja(data?.data?.empresa?.latitude, data?.data?.empresa?.longitude);
+            ui.message('Localização da loja salva.', 'success');
+          } else if (estado) {
+            estado.textContent = data?.message || 'Não foi possível salvar a localização.';
+          }
+        }, (erro) => {
+          botao.disabled = false;
+          if (estado) {
+            estado.textContent = erro?.code === 1
+              ? 'Permissão negada. Libere a localização no navegador e tente de novo, ou confira o endereço acima.'
+              : 'Não foi possível obter a localização agora. Tente de novo.';
+          }
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      });
 
       // Feedback de loading no botao (desabilita + troca texto, restaura ao fim).
       const setButtonLoading = (btn, loadingText) => {
@@ -6071,6 +6339,7 @@
             empresa_instagram: pf('pfEmpresaInstagram')?.value ?? '',
             empresa_facebook: pf('pfEmpresaFacebook')?.value ?? '',
             empresa_descricao: pf('pfEmpresaDescricao')?.value ?? '',
+            empresa_cor: pf('pfEmpresaCor')?.dataset.definida === '1' ? pf('pfEmpresaCor').value : null,
             // logo e banner são enviados pelos endpoints dedicados de upload
           };
           const restoreBtn = saveBtn ? setButtonLoading(saveBtn, 'Salvando...') : null;
@@ -6495,6 +6764,50 @@
 
   // ---------------------- Paginas: Estabelecimento ---------------------- //
   const empresa = {
+    async avaliacoesLoja() {
+      if (!(await auth.guard(['empresa']))) return;
+      const $ = (id) => document.getElementById(id);
+      const estrelas = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+      const carregar = async () => {
+        $('avaliacoesEstado').hidden = false;
+        $('avaliacoesEstado').textContent = 'Carregando avaliações…';
+        $('avaliacoesTentar').hidden = true;
+        const { res, data } = await api.request('/empresa/avaliacoes', {}, { notify: false });
+        if (!res?.ok || data?.success === false) {
+          $('avaliacoesEstado').textContent = 'Não foi possível carregar as avaliações agora.';
+          $('avaliacoesTentar').hidden = false;
+          return;
+        }
+        const resumo = data?.data?.summary || {};
+        const itens = toArray(data?.data?.items);
+        const total = Number(resumo.total || itens.length || 0);
+        $('avaliacoesEstado').hidden = true;
+        $('avaliacoesNota').hidden = total === 0;
+        $('avaliacoesVazia').hidden = itens.length > 0;
+        $('avaliacoesMedia').textContent = Number(resumo.average || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        $('avaliacoesTotal').textContent = `${plural(total, 'avaliação', 'avaliações')}`;
+        const maior = Math.max(1, ...toArray(resumo.distribution).map((d) => Number(d.total || 0)));
+        $('avaliacoesDistribuicao').innerHTML = toArray(resumo.distribution).map((d) => `
+          <div style="display:grid;grid-template-columns:28px 1fr 34px;gap:8px;align-items:center;font-size:13px">
+            <span>${Number(d.star)}★</span>
+            <span style="height:8px;border-radius:999px;background:var(--surface-2,#e8eaf0);overflow:hidden"><span style="display:block;height:100%;width:${Math.round((Number(d.total || 0) / maior) * 100)}%;background:var(--accent)"></span></span>
+            <span class="tdt-k__d">${Number(d.total || 0)}</span>
+          </div>`).join('');
+        $('avaliacoesLista').innerHTML = itens.map((a) => `
+          <div class="tdt-cell">
+            <div class="tdt-cell__body">
+              <p class="tdt-cell__title">${escapeHtml(a.cliente?.nome || 'Cliente')} <span aria-label="${Number(a.nota)} de 5 estrelas">${estrelas(Number(a.nota || 0))}</span></p>
+              ${a.comentario ? `<p class="tdt-cell__sub">${escapeHtml(a.comentario)}</p>` : ''}
+              <p class="tdt-k__d">${formatDatePtBr(a.updated_at || a.created_at, '')}</p>
+            </div>
+          </div>`).join('');
+      };
+
+      $('avaliacoesTentar').addEventListener('click', carregar);
+      await carregar();
+    },
+
     async agendaLoja() {
       if (!(await auth.guard(['empresa']))) return;
       const $ = (id) => document.getElementById(id);
@@ -6594,6 +6907,36 @@
         caixa.querySelector('[data-vis="visualizacoes"]').textContent = total(data.data.visualizacoes);
         caixa.querySelector('[data-vis="whatsapp"]').textContent = total(data.data.whatsapp);
         caixa.querySelector('[data-vis="rota"]').textContent = total(data.data.rota);
+      }).catch(() => null);
+      api.request('/empresa/visitas', {}, { notify: false }).then(({ res, data }) => {
+        const caixa = document.getElementById('visitasDias');
+        if (!caixa) return;
+        if (!res?.ok || !data?.data) {
+          document.getElementById('visitasTotal').textContent = 'Indisponível';
+          return;
+        }
+        const dias = toArray(data.data.dias);
+        const maior = Math.max(1, ...dias.map((d) => Number(d.visitas || 0)));
+        const nomes = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+        document.getElementById('visitasTotal').textContent = plural(Number(data.data.visitas_semana || 0), 'visita');
+        document.getElementById('visitasVazio').hidden = Number(data.data.visitas_semana || 0) > 0;
+        caixa.innerHTML = dias.map((d) => {
+          const partes = String(d.data).split('-').map(Number);
+          const dow = new Date(Date.UTC(partes[0], partes[1] - 1, partes[2])).getUTCDay();
+          const altura = Math.round((Number(d.visitas || 0) / maior) * 100);
+          return `<div class="tdt-visitas__col"><span class="tdt-visitas__n">${Number(d.visitas || 0)}</span><span class="tdt-visitas__bar" style="height:${Math.max(altura, 4)}%"></span><span class="tdt-visitas__d">${nomes[dow]}</span></div>`;
+        }).join('');
+      }).catch(() => null);
+      api.request('/empresa/avaliacoes', {}, { notify: false }).then(({ res, data }) => {
+        const caixa = document.getElementById('avaliacoesRecentes');
+        if (!caixa || !res?.ok) return;
+        const itens = toArray(data?.data?.items).slice(0, 3);
+        document.getElementById('avaliacoesRecentesVazio').hidden = itens.length > 0;
+        caixa.innerHTML = itens.map((a) => `
+          <div class="tdt-cell"><div class="tdt-cell__body">
+            <p class="tdt-cell__title">${escapeHtml(a.cliente?.nome || 'Cliente')} <span aria-label="${Number(a.nota)} de 5 estrelas">${'★'.repeat(Number(a.nota || 0))}${'☆'.repeat(5 - Number(a.nota || 0))}</span></p>
+            ${a.comentario ? `<p class="tdt-cell__sub">${escapeHtml(a.comentario)}</p>` : ''}
+          </div></div>`).join('');
       }).catch(() => null);
       const currentUser = await auth.ensure();
       const [promos, resumo, qrcodes, pushConfigResponse, perfilResponse] = await Promise.all([
@@ -6992,6 +7335,7 @@
               <div class="tdt-client-card__meta">
                 <span class="tdt-client-card__pts"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">star</span>${pontos.toLocaleString('pt-BR')} pts</span>
                 <span class="dot"></span><span>Última visita: ${formatDatePtBr(ultima, '—')}</span>
+                ${c.data_nascimento ? `<span class="dot"></span><span>Nascimento: ${formatDatePtBr(String(c.data_nascimento).slice(0, 10), '—')}</span>` : ''}
                 ${diasInativo > 0 ? `<span class="dot"></span><span>${plural(diasInativo, 'dia')} sem visita</span>` : ''}
               </div>
             </div>
@@ -7105,6 +7449,11 @@
         descricao: document.getElementById('ofertaDescricao'),
         brinde: document.getElementById('ofertaBrinde'),
         validade: document.getElementById('ofertaValidade'),
+        inicioEm: document.getElementById('ofertaInicioEm'),
+        fimEm: document.getElementById('ofertaFimEm'),
+        textoCurto: document.getElementById('ofertaTextoCurto'),
+        destaque: document.getElementById('ofertaDestaque'),
+        linhaInferior: document.getElementById('ofertaLinhaInferior'),
         preco: document.getElementById('ofertaPreco'),
         tipo: document.getElementById('ofertaTipo'),
         imagem: document.getElementById('ofertaImagem'),
@@ -7192,8 +7541,23 @@
       });
 
       // Badge de status no painel da empresa
+      const horarioParaInput = (iso) => {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        const partes = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        }).formatToParts(d).map((x) => [x.type, x.value]));
+        return `${partes.year}-${partes.month}-${partes.day}T${partes.hour}:${partes.minute}`;
+      };
+      const horarioLegivel = (iso) => {
+        const v = horarioParaInput(iso);
+        return v ? `${v.slice(8, 10)}/${v.slice(5, 7)} às ${v.slice(11, 16)}` : '';
+      };
       const empresaPromoBadge = (p) => {
         if (p.status === 'expired') return { label: 'Expirada', cls: 'bg-amber-50 text-amber-700' };
+        if (p.status === 'scheduled') return { label: 'Agendada', cls: 'bg-blue-50 text-blue-700' };
         if (!p.ativo || p.status === 'inactive' || p.status === 'pausada') return { label: 'Pausada', cls: 'bg-slate-100 text-slate-600' };
         if (p.data_inicio && new Date(p.data_inicio) > new Date()) return { label: 'Agendada', cls: 'bg-blue-50 text-blue-700' };
         return { label: 'Ativa', cls: 'bg-emerald-50 text-emerald-700' };
@@ -7264,7 +7628,7 @@
         arr.forEach((p) => {
           const st = String(p.status || (p.ativo ? 'available' : 'inactive')).toLowerCase();
           if (st === 'available') stats.ativas += 1;
-          else if (p.enviada_em || p.data_envio) stats.programadas += 1;
+          else if (st === 'scheduled' || p.enviada_em || p.data_envio) stats.programadas += 1;
           else stats.inativas += 1;
         });
         Object.entries(stats).forEach(([k, v]) => { if (counts[k]) counts[k].textContent = v; });
@@ -7276,7 +7640,7 @@
           const st = String(p.status || (p.ativo ? 'available' : 'inactive')).toLowerCase();
           if (filtroAtual === 'todas') return true;
           if (filtroAtual === 'ativas') return st === 'available';
-          if (filtroAtual === 'programadas') return Boolean(p.enviada_em || p.data_envio);
+          if (filtroAtual === 'programadas') return st === 'scheduled' || Boolean(p.enviada_em || p.data_envio);
           return st !== 'available';
         });
         if (!filtrada.length) {
@@ -7309,7 +7673,7 @@
                 </div>
                 <p class="text-xs text-on-surface-variant line-clamp-2">${escapeHtml(p.descricao || '')}</p>
                 ${metaRow}
-                <p class="mt-1 text-[11px] text-on-surface-variant">Validade: ${formatDatePtBr(p.data_expiracao || p.validade, 'Não informada')}</p>
+                <p class="mt-1 text-[11px] text-on-surface-variant">${p.inicio_em || p.fim_em ? `Período: ${escapeHtml(horarioLegivel(p.inicio_em) || 'agora')} até ${escapeHtml(horarioLegivel(p.fim_em) || formatDatePtBr(p.data_expiracao || p.validade, 'sem fim'))}` : `Validade: ${formatDatePtBr(p.data_expiracao || p.validade, 'Não informada')}`}</p>
               </div>
               <div class="flex items-center justify-end gap-2 mt-2 text-[10px] text-outline flex-wrap">
                 <button class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-surface-container text-on-surface text-xs" data-action="preview"><span class="material-symbols-outlined text-sm">visibility</span>Visualizar</button>
@@ -7372,6 +7736,11 @@
         if (form.descricao) form.descricao.value = p.descricao || '';
         if (form.brinde) form.brinde.value = p.brinde || '';
         if (form.validade) form.validade.value = (p.data_expiracao || p.validade || '').slice(0, 10);
+        if (form.inicioEm) form.inicioEm.value = horarioParaInput(p.inicio_em);
+        if (form.fimEm) form.fimEm.value = horarioParaInput(p.fim_em);
+        if (form.textoCurto) form.textoCurto.value = p.texto_curto || '';
+        if (form.destaque) form.destaque.value = p.destaque || '';
+        if (form.linhaInferior) form.linhaInferior.value = p.linha_inferior || '';
         if (form.preco) form.preco.value = p.preco || p.desconto || p.valor || '';
         if (form.tipo) form.tipo.value = p.tipo || p.tipo_recompensa || 'desconto';
         const existingUrl = p.imagem_url || p.imagem || '';
@@ -7400,6 +7769,7 @@
         if (form.descricao) form.descricao.value = '';
         if (form.brinde) form.brinde.value = '';
         if (form.validade) form.validade.value = '';
+        ['inicioEm', 'fimEm', 'textoCurto', 'destaque', 'linhaInferior'].forEach((k) => { if (form[k]) form[k].value = ''; });
         if (form.preco) form.preco.value = '';
         if (form.tipo) form.tipo.value = 'desconto';
         if (form.notificationTitle) form.notificationTitle.value = '';
@@ -7421,7 +7791,8 @@
         const titulo = (form.titulo?.value || '').trim();
         if (!titulo) return ui.message('Informe o nome da oferta.', 'warning');
         if (!(form.descricao?.value || '').trim()) return ui.message('Informe a descrição.', 'warning');
-        if (!form.validade?.value) return ui.message('Informe a validade (data final).', 'warning');
+        if (!form.validade?.value && !form.fimEm?.value) return ui.message('Informe a validade (data final).', 'warning');
+        if (form.inicioEm?.value && form.fimEm?.value && form.fimEm.value <= form.inicioEm.value) return ui.message('O fim da campanha precisa ser depois do início.', 'warning');
         const hasExistingImage = Boolean(form.imagem?.value);
         if (!croppedBlob && !hasExistingImage) return ui.message('Envie a imagem da oferta.', 'warning');
 
@@ -7431,6 +7802,11 @@
         fd.append('descricao', (form.descricao?.value || '').trim());
         if (form.brinde?.value) fd.append('brinde', form.brinde.value.trim());
         if (form.validade?.value) fd.append('validade', form.validade.value);
+        fd.append('inicio_em', form.inicioEm?.value || '');
+        fd.append('fim_em', form.fimEm?.value || '');
+        fd.append('texto_curto', (form.textoCurto?.value || '').trim());
+        fd.append('destaque', (form.destaque?.value || '').trim());
+        fd.append('linha_inferior', (form.linhaInferior?.value || '').trim());
         if (form.preco?.value) fd.append('desconto', String(Number(form.preco.value) || 0));
         if (form.tipo?.value) {
           fd.append('tipo', form.tipo.value);
@@ -11135,6 +11511,7 @@
     // Empresa
     dashboard_parceiro: empresa.dashboard,
     agenda_loja: empresa.agendaLoja,
+    avaliacoes_loja: empresa.avaliacoesLoja,
     clientes_fidelizados_loja: empresa.clientes,
     gest_o_de_ofertas_parceiro: empresa.promocoes,
     minhas_campanhas_loja: empresa.campanhas,

@@ -306,7 +306,7 @@ class BonusAniversarioService
         return $this->customerBirthdaySnapshot($empresa, $customer);
     }
 
-    public function sendToEligibleCustomers(Empresa $empresa, BonusAniversario $bonus, User $actor): array
+    public function sendToEligibleCustomers(Empresa $empresa, BonusAniversario $bonus, User $actor, bool $somenteHoje = false): array
     {
         $this->guardBonusOwnership($empresa, $bonus);
 
@@ -314,19 +314,25 @@ class BonusAniversarioService
             throw new DomainException('Bônus aniversário inativo.');
         }
 
+        $jaAvisados = $this->avisadosNoAno($empresa);
+
         $eligibleTargets = InscricaoEmpresa::query()
             ->with('user')
             ->where('empresa_id', $empresa->id)
             ->get()
-            ->filter(function (InscricaoEmpresa $inscricao) use ($empresa) {
+            ->filter(function (InscricaoEmpresa $inscricao) use ($empresa, $somenteHoje, $jaAvisados) {
                 return $inscricao->user
                     && $this->isCustomer($inscricao->user)
+                    && !isset($jaAvisados[$inscricao->user->id])
+                    && (!$somenteHoje || $this->fazAniversarioHoje($inscricao->user))
                     && $this->customerBirthdaySnapshot($empresa, $inscricao->user)['status'] === BonusAniversarioResgate::STATUS_AVAILABLE;
             })
             ->values();
 
         if ($eligibleTargets->isEmpty()) {
-            throw new DomainException('Nenhum cliente vinculado e elegível para receber o bônus aniversário agora.');
+            throw new DomainException($jaAvisados === []
+                ? 'Nenhum cliente vinculado e elegível para receber o bônus aniversário agora.'
+                : 'Nenhum cliente elegível sem aviso: quem faz aniversário já foi avisado este ano.');
         }
 
         $auth = $this->pushDeliveryService->auth();
@@ -468,6 +474,35 @@ class BonusAniversarioService
                 ? BonusAniversarioResgate::STATUS_AVAILABLE
                 : BonusAniversarioResgate::STATUS_INACTIVE,
         ], $extra);
+    }
+
+    /** @return array<int, true> clientes que ja receberam o push de aniversario desta loja no ano (Brasilia). */
+    private function avisadosNoAno(Empresa $empresa): array
+    {
+        $inicioDoAno = Carbon::create((int) now()->setTimezone('America/Sao_Paulo')->year, 1, 1, 0, 0, 0, 'America/Sao_Paulo')->utc();
+
+        return NotificacaoPush::query()
+            ->where('empresa_id', $empresa->id)
+            ->where('tipo', 'aniversario')
+            ->where('status', self::LOG_STATUS_SENT)
+            ->where('data_envio', '>=', $inicioDoAno)
+            ->pluck('user_id')
+            ->mapWithKeys(fn ($id) => [(int) $id => true])
+            ->all();
+    }
+
+    /** 29/02 comemora em 28/02 nos anos nao bissextos, igual a janela de elegibilidade. */
+    private function fazAniversarioHoje(User $customer): bool
+    {
+        if (!$customer->data_nascimento) {
+            return false;
+        }
+
+        $nascimento = $customer->data_nascimento instanceof Carbon ? $customer->data_nascimento : Carbon::parse((string) $customer->data_nascimento);
+        $hoje = now()->setTimezone('America/Sao_Paulo');
+        $diasDoMes = Carbon::create((int) $hoje->year, (int) $nascimento->month, 1)->daysInMonth;
+
+        return (int) $nascimento->month === (int) $hoje->month && min((int) $nascimento->day, $diasDoMes) === (int) $hoje->day;
     }
 
     private function withCompanyPayload(Empresa $empresa, array $snapshot): array

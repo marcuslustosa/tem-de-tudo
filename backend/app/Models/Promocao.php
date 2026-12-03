@@ -16,6 +16,8 @@ class Promocao extends Model
     public const STATUS_PAUSED = 'pausada';
     public const STATUS_EXPIRED = 'expirada';
 
+    public const FUSO = 'America/Sao_Paulo';
+
     protected $table = 'promocoes';
 
     protected $fillable = [
@@ -48,6 +50,12 @@ class Promocao extends Model
         'qtd_resgatada',
         'limite_por_usuario',
         'termos_condicoes',
+        'inicio_em',
+        'fim_em',
+        'envio_agendado_em',
+        'texto_curto',
+        'destaque',
+        'linha_inferior',
     ];
 
     protected $casts = [
@@ -56,6 +64,9 @@ class Promocao extends Model
         'data_inicio' => 'date',
         'data_fim' => 'date',
         'validade' => 'date',
+        'inicio_em' => 'datetime',
+        'fim_em' => 'datetime',
+        'envio_agendado_em' => 'datetime',
         'visualizacoes' => 'integer',
         'resgates' => 'integer',
         'usos' => 'integer',
@@ -97,11 +108,28 @@ class Promocao extends Model
         return $this->validade ?: $this->data_fim;
     }
 
+    /** Momento em que a campanha acaba; so a data de validade vale ate 23:59:59 de Brasilia. */
+    public function terminaEm(): ?Carbon
+    {
+        if ($this->fim_em) {
+            return $this->fim_em;
+        }
+
+        $data = $this->expirationDate();
+
+        return $data ? Carbon::parse($data->toDateString(), self::FUSO)->endOfDay()->utc() : null;
+    }
+
+    public function jaComecou(): bool
+    {
+        return ! $this->inicio_em || ! $this->inicio_em->isFuture();
+    }
+
     public function isExpired(): bool
     {
-        $expirationDate = $this->expirationDate();
+        $fim = $this->terminaEm();
 
-        return $expirationDate ? $expirationDate->isPast() : false;
+        return $fim ? $fim->isPast() : false;
     }
 
     public function hasAvailableStock(): bool
@@ -116,7 +144,7 @@ class Promocao extends Model
 
     public function isOperationallyAvailable(): bool
     {
-        if (!$this->ativo || $this->isExpired() || !$this->hasAvailableStock()) {
+        if (!$this->ativo || !$this->jaComecou() || $this->isExpired() || !$this->hasAvailableStock()) {
             return false;
         }
 

@@ -25,9 +25,9 @@
   <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-claro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
   <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-escuro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
   <link rel="preload" href="/fonts/material-symbols-winvo.woff2" as="font" type="font/woff2" crossorigin />
-  <link href="/css/fonts.css?v=20261202-f5" rel="stylesheet" />
+  <link href="/css/fonts.css?v=20261204-f6" rel="stylesheet" />
   <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261202-ui70" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261204-ui72" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 <style>
         .material-symbols-outlined {
@@ -209,6 +209,39 @@
 <label class="text-xs font-semibold text-on-surface-variant uppercase">Validade (data final)</label>
 <input id="ofertaValidade" type="date" class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm"/>
 <p class="text-[10px] text-on-surface-variant">Após esta data a promoção deixa de aparecer automaticamente para os clientes.</p>
+</div>
+
+<!-- Horário (opcional) -->
+<div class="rounded-xl bg-surface-container-low/60 p-3 space-y-2">
+<p class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Horário da campanha (opcional)</p>
+<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+<div class="space-y-1">
+<label class="text-xs font-semibold text-on-surface-variant" for="ofertaInicioEm">Começa em</label>
+<input id="ofertaInicioEm" type="datetime-local" class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm"/>
+</div>
+<div class="space-y-1">
+<label class="text-xs font-semibold text-on-surface-variant" for="ofertaFimEm">Termina em</label>
+<input id="ofertaFimEm" type="datetime-local" class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm"/>
+</div>
+</div>
+<p class="text-[10px] text-on-surface-variant">Horário de Brasília. Com início definido, o aviso por push sai sozinho quando a campanha começa.</p>
+</div>
+
+<!-- Textos do cartão (opcional) -->
+<div class="rounded-xl bg-surface-container-low/60 p-3 space-y-2">
+<p class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Textos do cartão (opcional)</p>
+<div class="space-y-1">
+<label class="text-xs font-semibold text-on-surface-variant" for="ofertaTextoCurto">Texto pequeno</label>
+<input id="ofertaTextoCurto" maxlength="60" class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm" placeholder="Ex: Só no jantar"/>
+</div>
+<div class="space-y-1">
+<label class="text-xs font-semibold text-on-surface-variant" for="ofertaDestaque">Destaque</label>
+<input id="ofertaDestaque" maxlength="40" class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm" placeholder="Ex: 2 por 1"/>
+</div>
+<div class="space-y-1">
+<label class="text-xs font-semibold text-on-surface-variant" for="ofertaLinhaInferior">Linha de baixo</label>
+<input id="ofertaLinhaInferior" maxlength="120" class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm" placeholder="Ex: Válido no balcão, até acabar o estoque"/>
+</div>
 </div>
 
 <!-- Notificação (push) -->
@@ -597,5 +630,5 @@
       <span class="app-mobile-dock__item-label">Perfil</span></a>
   </div>
 </nav>
-<script src="/dist/stitch-app.min.js?v=20261202-app81"></script>
+<script src="/dist/stitch-app.min.js?v=20261204-app88"></script>
 </body></html>

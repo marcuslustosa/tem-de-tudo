@@ -1053,6 +1053,10 @@ class ClienteAPIController extends Controller
         if ($excludeIds !== []) {
             $query->whereNotIn('id', array_map('intval', $excludeIds));
         }
+        $inicioDoMes = now()->setTimezone('America/Sao_Paulo')->startOfMonth()->utc();
+        $query->withCount(['inscricoes as novos_no_mes' => fn ($q) => $q->where('data_inscricao', '>=', $inicioDoMes)])
+            ->orderByDesc('novos_no_mes');
+
         if ($this->hasColumn('empresas', 'total_avaliacoes')) {
             $query->orderByDesc('total_avaliacoes');
         }

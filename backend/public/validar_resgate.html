@@ -8,9 +8,9 @@
 <link href="/favicon.ico" rel="shortcut icon"/>
 <link href="/img/apple-touch-icon.png" rel="apple-touch-icon"/>
   <link rel="preload" href="/fonts/material-symbols-winvo.woff2" as="font" type="font/woff2" crossorigin />
-  <link href="/css/fonts.css?v=20261202-f5" rel="stylesheet" />
+  <link href="/css/fonts.css?v=20261204-f6" rel="stylesheet" />
   <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261202-ui70" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261204-ui72" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
 <style>
         .glass-panel {
@@ -144,7 +144,7 @@
   </div>
 </nav>
 
-<script src="/dist/stitch-app.min.js?v=20261202-app81"></script>
+<script src="/dist/stitch-app.min.js?v=20261204-app88"></script>
   <script src="/js/lib/jsQR.min.js?v=1.4.0"></script>
   <!-- Scanner de camera: este script existia na versao anterior e se perdeu na
        reescrita da tela. Sem ele a camera nunca liga. -->
@@ -434,6 +434,53 @@
       });
     }
 
+    /* A loja pode ter varios cartoes ativos: o atendente escolhe em qual lancar. */
+    var cartoes = [];
+    var cartaoAtual = null;
+
+    function entradaAtual() {
+      return cartoes.filter(function (c) { return c.card && c.card.id === cartaoAtual; })[0] || null;
+    }
+
+    function htmlDoCartao(entrada) {
+      if (!entrada || !entrada.card) return '';
+      var prog = entrada.progress || {};
+      var partes = [];
+      if (prog.required_points) {
+        partes.push(
+          '<div class="erc-prog">' +
+            '<div class="erc-prog__top">' +
+              '<span>' + esc(entrada.card.titulo || 'Cartao fidelidade') + '</span>' +
+              '<span id="ercProgressoTxt">' + esc(prog.progress_label || '') + '</span>' +
+            '</div>' +
+            '<div class="tdt-progress"><div id="ercProgresso" style="width:' +
+              (Number(prog.percentage) || 0) + '%"></div></div>' +
+            (entrada.card.recompensa_descricao
+              ? '<div class="erc-prog__rw">Recompensa: ' + esc(entrada.card.recompensa_descricao) + '</div>'
+              : '') +
+          '</div>'
+        );
+      }
+      var acoes = [];
+      if (entrada.can_add_point) {
+        acoes.push('<button type="button" class="tdt-btn tdt-btn--block erc-acao" data-acao="ponto">' +
+          '<span class="material-symbols-outlined">add_circle</span> Carimbar visita' +
+          (prog.points_per_visit > 1 ? ' (+' + prog.points_per_visit + ')' : '') + '</button>');
+      }
+      acoes.push('<button type="button" class="tdt-btn tdt-btn--block erc-acao erc-acao--premio' +
+        (entrada.can_redeem ? '' : ' hidden') + '" data-acao="recompensa">' +
+        '<span class="material-symbols-outlined">workspace_premium</span> Entregar recompensa</button>');
+      return partes.join('') + '<div class="erc-acoes">' + acoes.join('') + '</div>';
+    }
+
+    function pintarCartao() {
+      var host = document.getElementById('ercCartao');
+      if (host) host.innerHTML = htmlDoCartao(entradaAtual());
+      corpo.querySelectorAll('[data-cartao]').forEach(function (chip) {
+        chip.setAttribute('aria-checked', Number(chip.getAttribute('data-cartao')) === cartaoAtual ? 'true' : 'false');
+      });
+    }
+
     async function api(rota, opcoes) {
       var o = opcoes || {};
       o.headers = Object.assign({
@@ -457,16 +504,14 @@
     /* Redesenha a barra a partir do snapshot devolvido pela acao, para o caixa
        ver o novo saldo do cartao sem ter que ler o QR de novo. */
     function pintarProgresso(snapshot) {
-      var p = snapshot && snapshot.progress;
-      if (!p) return;
-      var barra = document.getElementById('ercProgresso');
-      var texto = document.getElementById('ercProgressoTxt');
-      if (barra) barra.style.width = Math.max(0, Math.min(100, Number(p.percentage) || 0)) + '%';
-      if (texto) texto.textContent = p.progress_label || '';
-      var resgate = corpo.querySelector('[data-acao="recompensa"]');
-      if (resgate) resgate.classList.toggle('hidden', !p.reward_available);
-      var ponto = corpo.querySelector('[data-acao="ponto"]');
-      if (ponto && snapshot.can_add_point === false) ponto.classList.add('hidden');
+      if (!snapshot) return;
+      var novas = snapshot.cartoes && snapshot.cartoes.length ? snapshot.cartoes : (snapshot.card ? [snapshot] : []);
+      novas.forEach(function (nova) {
+        for (var i = 0; i < cartoes.length; i++) {
+          if (cartoes[i].card && nova.card && cartoes[i].card.id === nova.card.id) cartoes[i] = nova;
+        }
+      });
+      pintarCartao();
     }
 
     async function acao(botao, chamada, mensagemOk, aoConcluir) {
@@ -537,36 +582,23 @@
       }
       partes.push('<div class="erc-pills">' + selos.join('') + '</div>');
 
-      // Cartao fidelidade: so aparece quando a loja tem cartao configurado.
-      if (fid.card && prog.required_points) {
-        partes.push(
-          '<div class="erc-prog">' +
-            '<div class="erc-prog__top">' +
-              '<span>' + esc(fid.card.titulo || 'Cartao fidelidade') + '</span>' +
-              '<span id="ercProgressoTxt">' + esc(prog.progress_label || '') + '</span>' +
-            '</div>' +
-            '<div class="tdt-progress"><div id="ercProgresso" style="width:' +
-              (Number(prog.percentage) || 0) + '%"></div></div>' +
-            (fid.card.recompensa_descricao
-              ? '<div class="erc-prog__rw">Recompensa: ' + esc(fid.card.recompensa_descricao) + '</div>'
-              : '') +
-          '</div>'
-        );
-      } else if (fid.message) {
+      // Cartoes fidelidade: um ou varios; com varios, o atendente escolhe onde lancar.
+      cartoes = (fid.cartoes && fid.cartoes.length) ? fid.cartoes.slice() : ((fid.card && prog.required_points) ? [fid] : []);
+      cartaoAtual = fid.card ? fid.card.id : (cartoes[0] && cartoes[0].card ? cartoes[0].card.id : null);
+      if (cartoes.length > 1) {
+        partes.push('<div class="erc-cartoes" role="radiogroup" aria-label="Cartao onde lancar">' +
+          cartoes.map(function (c) {
+            return '<button type="button" role="radio" class="erc-chip" data-cartao="' + c.card.id + '" aria-checked="' +
+              (c.card.id === cartaoAtual ? 'true' : 'false') + '">' + esc(c.card.titulo || 'Cartao') + '</button>';
+          }).join('') + '</div>');
+      }
+      partes.push('<div id="ercCartao">' + htmlDoCartao(entradaAtual()) + '</div>');
+      if (!cartoes.length && fid.message) {
         partes.push('<p class="erc-nota">' + esc(fid.message) + '</p>');
       }
 
-      // Acoes: a do dia a dia primeiro, grande, no alcance do polegar.
+      // Acoes: bonus e promocoes (o carimbo e a entrega do premio ficam no bloco do cartao).
       var acoes = [];
-      if (fid.can_add_point && fid.card) {
-        acoes.push('<button type="button" class="tdt-btn tdt-btn--block erc-acao" data-acao="ponto">' +
-          '<span class="material-symbols-outlined">add_circle</span> Carimbar visita' +
-          (prog.points_per_visit > 1 ? ' (+' + prog.points_per_visit + ')' : '') + '</button>');
-      }
-      acoes.push('<button type="button" class="tdt-btn tdt-btn--block erc-acao erc-acao--premio' +
-        (fid.can_redeem ? '' : ' hidden') + '" data-acao="recompensa">' +
-        '<span class="material-symbols-outlined">workspace_premium</span> Entregar recompensa</button>');
-
       if (adesao.can_validate && adesao.bonus && adesao.bonus.id) {
         acoes.push('<button type="button" class="tdt-btn tdt-btn--ghost erc-acao" data-acao="adesao" ' +
           'data-id="' + adesao.bonus.id + '"><span class="material-symbols-outlined">redeem</span> ' +
@@ -591,11 +623,18 @@
       corpo.innerHTML = partes.join('');
 
       corpo.addEventListener('click', function (ev) {
+        var chip = ev.target.closest('[data-cartao]');
+        if (chip && corpo.contains(chip)) {
+          cartaoAtual = Number(chip.getAttribute('data-cartao'));
+          aviso('');
+          pintarCartao();
+          return;
+        }
         var botao = ev.target.closest('[data-acao]');
         if (!botao || !corpo.contains(botao)) return;
         var tipo = botao.getAttribute('data-acao');
         var id = botao.getAttribute('data-id');
-        var cartaoId = fid.card && fid.card.id;
+        var cartaoId = cartaoAtual;
 
         if (tipo === 'nova') { window.location.reload(); return; }
 

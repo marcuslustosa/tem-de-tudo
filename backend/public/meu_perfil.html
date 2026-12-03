@@ -25,9 +25,9 @@
   <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-claro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
   <link rel="apple-touch-startup-image" href="/img/splash/375x667-2x-escuro.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
   <link rel="preload" href="/fonts/material-symbols-winvo.woff2" as="font" type="font/woff2" crossorigin />
-  <link href="/css/fonts.css?v=20261202-f5" rel="stylesheet" />
+  <link href="/css/fonts.css?v=20261204-f6" rel="stylesheet" />
   <link href="/css/tdt-utilities.css?v=20261201-ui64" rel="stylesheet" />
-  <link href="/css/tdt-ui.css?v=20261202-ui70" rel="stylesheet" />
+  <link href="/css/tdt-ui.css?v=20261204-ui72" rel="stylesheet" />
   <script src="/js/tdt-app.js?v=20260728-ui46"></script>
   <style>
     .material-symbols-outlined {
@@ -185,6 +185,19 @@
               <input id="pfEmpresaEndereco" type="text" class="block w-full rounded-[18px] border border-outline-variant bg-surface-container px-4 py-3 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Rua, número, bairro" />
             </div>
 
+            <div class="space-y-2 sm:col-span-2">
+              <label class="block text-xs font-semibold uppercase tracking-widest text-on-surface-variant">Localização no mapa</label>
+              <p id="pfLocalizacaoEstado" class="text-xs text-on-surface-variant" role="status">Carregando…</p>
+              <button id="pfUsarLocalizacao" type="button" class="profile-btn profile-btn--navy" style="min-height:44px"><span class="material-symbols-outlined text-[19px]">my_location</span> Usar minha localização</button>
+            </div>
+            <div class="space-y-2 sm:col-span-2">
+              <label for="pfEmpresaCor" class="block text-xs font-semibold uppercase tracking-widest text-on-surface-variant">Cor da loja (usada quando não há capa)</label>
+              <div class="flex items-center gap-3">
+                <input id="pfEmpresaCor" type="color" value="#000000" style="width:56px;height:44px;border:0;background:none;padding:0" aria-label="Cor da loja" />
+                <button id="pfEmpresaCorLimpar" type="button" class="text-sm font-semibold text-primary" style="min-height:44px">Sem cor</button>
+              </div>
+            </div>
+
             <!-- Redes sociais (agrupadas) -->
             <h4 class="sm:col-span-2 mt-2 text-sm font-semibold text-on-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-base text-primary">share</span>Redes sociais</h4>
             <div class="space-y-1">
@@ -308,6 +321,6 @@
     </div>
   </main>
 
-  <script src="/dist/stitch-app.min.js?v=20261202-app81"></script>
+  <script src="/dist/stitch-app.min.js?v=20261204-app88"></script>
 </body>
 </html>
