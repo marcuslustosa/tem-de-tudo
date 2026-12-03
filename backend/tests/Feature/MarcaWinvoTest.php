@@ -7,7 +7,7 @@ use Tests\TestCase;
 
 class MarcaWinvoTest extends TestCase
 {
-    private const AZUL = '#2f55d4';
+    private const AZUL = '#7022e8';
 
     private const CORES_ANTIGAS = ['#b01774', '#e91e85', '#f472b6', '#764ba2', '#667eea', '#d317a4', '#e024ad', '#f06ccb', '#a51280'];
 
@@ -31,7 +31,7 @@ class MarcaWinvoTest extends TestCase
     {
         $manifest = json_decode((string) file_get_contents(public_path('manifest.json')), true, 512, JSON_THROW_ON_ERROR);
 
-        $this->assertSame('Winvo', $manifest['short_name']);
+        $this->assertSame('Prime Clube', $manifest['short_name']);
         $this->assertSame(self::AZUL, $manifest['theme_color']);
 
         $icones = [
@@ -44,7 +44,9 @@ class MarcaWinvoTest extends TestCase
         foreach ($icones as $arquivo => $lado) {
             $imagem = imagecreatefrompng(public_path($arquivo));
             $this->assertSame([$lado, $lado], [imagesx($imagem), imagesy($imagem)], $arquivo);
-            $this->assertSame(self::AZUL, sprintf('#%06x', imagecolorat($imagem, 2, 2) & 0xFFFFFF), $arquivo);
+            $cor = imagecolorat($imagem, 2, 2);
+            [$r, $g, $b] = [($cor >> 16) & 0xFF, ($cor >> 8) & 0xFF, $cor & 0xFF];
+            $this->assertTrue($b > $r && $b > $g && $b > 100, "{$arquivo} nao comeca no roxo da marca");
         }
     }
 

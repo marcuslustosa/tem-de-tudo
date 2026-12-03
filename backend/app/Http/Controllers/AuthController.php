@@ -215,7 +215,7 @@ class AuthController extends Controller
                             'user_id' => $user->id,
                             'pontos' => $welcomeBonus,
                             'tipo' => 'bonus_adesao',
-                            'descricao' => 'Bonus de boas-vindas Winvo',
+                            'descricao' => 'Bonus de boas-vindas Prime Clube',
                             'created_at' => now(),
                             'updated_at' => now(),
                         ]);

@@ -4321,3 +4321,176 @@ h1, h2, h3, .ap-top__hi, .tdt-appbar__hello, .ap-hero__value, .ap-sec__title, .a
 [data-theme="dark"] .tdt-pedido--cancelado .tdt-pedido__status { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
 .tdt-prato .tdt-pedido__acoes { gap: 6px; margin-top: 8px; }
 .tdt-prato .tdt-pedido__acoes .tdt-btn { flex: 1 1 0; height: 38px; min-height: 38px; padding: 0 8px; font-size: 13px; }
+
+/* ==================== LAYOUT PRIME (protótipo de referência) ==================== */
+:root {
+  --accent: #7022e8; --accent-2: #ff6500; --azul-fundo: #3a0e8c;
+  --degrade-app: linear-gradient(90deg, #3a0e8c, #7022e8 45%, #ff6500);
+  --lilas: #efe8fd; --pessego: #ffe7d6;
+  --font: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-titulo: "Fredoka", "Poppins", system-ui, sans-serif;
+  --r-sm: 12px; --r-md: 16px; --r-lg: 18px;
+}
+[data-theme="light"] {
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f4f2f8; --border: #f1eef7;
+  --text: #1b1630; --text-muted: #8b84a3; --text-faint: #a69fb9; --acc-texto: #5a16c0;
+  --ponto-fundo: #efe8fd; --dock-bg: #ffffff; --dock-text: #b5aec8;
+  --shadow-1: 0 3px 12px rgba(0, 0, 0, 0.08); --shadow-2: 0 6px 20px rgba(58, 14, 140, 0.14);
+}
+[data-theme="dark"] {
+  --bg: #141018; --surface: #1f1a27; --surface-2: #2a2335; --border: #2e2738;
+  --text: #f4f0ff; --text-muted: #bdb4d3; --text-faint: #9a90b4; --acc-texto: #c4a5ff;
+  --ponto-fundo: rgba(112, 34, 232, 0.22); --dock-bg: #1f1a27; --dock-text: #8d84a6; --lilas: #2a2240; --pessego: #3a2418;
+}
+body { font-family: var(--font); background: var(--bg); }
+h1, h2, h3, h4, .ap-sec__title, .tdt-section__title, .tdt-hero__title, .ap-auth__t, .ap-auth__claim h1 { font-family: var(--font-titulo); font-weight: 600 !important; letter-spacing: -0.2px; }
+.ap-btn, .tdt-btn { font-family: var(--font); font-weight: 600 !important; }
+
+/* Topo limpo em branco, como no app: logo, saudação, sino e menu */
+.tdt-appbar, .ap-top, .profile-appbar, .admin-header, body[data-page="configuracoes_admin"] > header, body[data-page="tickets_admin_master"] > header {
+  position: sticky !important; top: 0; z-index: 30 !important; background: var(--surface) !important;
+  border-radius: 0 !important; padding-bottom: 0 !important; border-bottom: 1px solid var(--border) !important; box-shadow: none !important;
+}
+.tdt-appbar + *, .ap-top + *, .profile-appbar + *, .profile-appbar + main { margin-top: 0 !important; }
+.tdt-appbar__hello, .ap-top__hi, .profile-appbar__title { color: var(--text) !important; font-family: var(--font) !important; font-size: 15px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+.tdt-appbar__sub, .ap-top__sub { color: var(--text-muted) !important; font-size: 12.5px !important; }
+.admin-header, .admin-header *, body[data-page="configuracoes_admin"] > header *, body[data-page="tickets_admin_master"] > header * { color: var(--text) !important; }
+.admin-header a, .admin-header button { background: transparent !important; }
+.admin-header .winvo-marca { background-image: url(/img/winvo-claro.svg) !important; }
+[data-theme="dark"] .admin-header .winvo-marca { background-image: url(/img/winvo-branco.svg) !important; }
+.tdt-appbar .ap-iconbtn, .tdt-appbar .tdt-icon-btn, .ap-top .ap-iconbtn, .ap-top .ap-top__back, .profile-appbar__btn {
+  width: 40px; height: 40px; border-radius: 12px !important; background: transparent !important; border: 0 !important; color: var(--text-muted) !important;
+}
+.ap-iconbtn__dot { background: var(--accent-2) !important; border-color: var(--surface) !important; }
+.tdt-hdr-logo { width: 38px; height: 38px; border-radius: 11px; box-shadow: 0 2px 8px rgba(58, 14, 140, 0.15); flex: 0 0 auto; }
+.ap-top__in { gap: 10px; padding: 8px 16px 10px; }
+
+/* Botões de QR colados nas bordas, logo abaixo do topo */
+.tdt-qrt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 4px; position: relative; z-index: 4; }
+.tdt-qrt a { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; }
+.tdt-qrt a:first-child { background: linear-gradient(90deg, #3a0e8c, #7022e8); border-radius: 0 23px 23px 0; }
+.tdt-qrt a:last-child { background: linear-gradient(90deg, #9a3ff0, #ff6500); border-radius: 23px 0 0 23px; }
+@media (min-width: 1100px) { .tdt-qrt { max-width: var(--shell); margin: 12px auto; } .tdt-qrt a { border-radius: 23px !important; } }
+
+/* Botões */
+.tdt-btn, .ap-btn, .btn--primary, .loyalty-redeem-btn, .app-primary-button { background: var(--degrade-app) !important; color: #fff !important; border: 0 !important; border-radius: 14px !important; min-height: 50px; box-shadow: none !important; }
+.tdt-btn--ghost, .ap-btn--ghost, .app-secondary-button { background: var(--surface) !important; color: var(--accent) !important; box-shadow: inset 0 0 0 2px var(--accent) !important; border: 0 !important; border-radius: 14px !important; }
+[data-theme="dark"] .tdt-btn--ghost, [data-theme="dark"] .ap-btn--ghost, [data-theme="dark"] .app-secondary-button { color: #c4a5ff !important; box-shadow: inset 0 0 0 2px #7d4bec !important; }
+.tdt-btn--sm, .ap-btn--sm { min-height: 40px; height: 40px; border-radius: 12px !important; }
+.tdt-chip.is-active, .tdt-chip.bg-primary { background: var(--accent-2) !important; border-color: var(--accent-2) !important; color: #fff !important; }
+
+/* Menu inferior do cliente: 5 ícones, ativo em laranja com ponto */
+.app-mobile-dock { background: var(--dock-bg) !important; border-top: 1px solid var(--border) !important; padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px)) !important; box-shadow: none !important; }
+.app-mobile-dock__item { color: var(--dock-text) !important; background: transparent !important; position: relative; min-height: 46px; }
+.app-mobile-dock__item--active, .app-mobile-dock__item--active .material-symbols-outlined { color: var(--accent-2) !important; }
+.app-mobile-dock__item--active .app-mobile-dock__item-icon { background: transparent !important; width: auto !important; }
+.app-mobile-dock__item--active::after { content: ""; position: absolute; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2); }
+body[data-escopo="cliente"] .app-mobile-dock__item-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.app-mobile-dock__badge { position: absolute; top: 4px; left: calc(50% + 4px); min-width: 17px; height: 17px; border-radius: 9px; background: var(--accent-2); color: #fff; font: 700 10px/17px var(--font); text-align: center; padding: 0 4px; }
+.app-mobile-dock__avatar { width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font: 700 11px var(--font-titulo); }
+
+/* Abas do lojista no topo (celular) */
+.tdt-abas { position: sticky; top: 0; z-index: 31; display: flex; gap: 4px; overflow-x: auto; padding: 10px 10px 0; background: var(--surface); border-bottom: 1px solid var(--border); scrollbar-width: none; }
+.tdt-abas::-webkit-scrollbar { display: none; }
+.tdt-abas a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px 12px 0 0; color: var(--text-muted); font-size: 14px; font-weight: 500; text-decoration: none; border-bottom: 3px solid transparent; }
+.tdt-abas a .material-symbols-outlined { font-size: 20px; }
+.tdt-abas a[aria-current="page"] { background: var(--degrade-app); color: #fff; font-weight: 600; }
+@media (min-width: 1100px) { .tdt-abas { display: none; } }
+body[data-escopo="empresa"] .app-mobile-dock { display: none !important; }
+body[data-escopo="empresa"] { padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
+
+/* Cartões e blocos */
+.tdt-panel, .ap-panel, .tdt-block, .profile-surface-card, .ap-hero, .tdt-hero { border-radius: 18px !important; border: 1px solid var(--border) !important; box-shadow: none !important; }
+.tdt-k, .ap-kpi { border-radius: 16px !important; border: 0 !important; box-shadow: none !important; background: var(--lilas) !important; }
+.tdt-k:nth-child(2) { background: var(--pessego) !important; }
+.tdt-k:nth-child(4) { background: #1b1630 !important; color: #fff !important; }
+.tdt-k:nth-child(4) * { color: #fff !important; }
+.tdt-k__v, .ap-kpi__v { font-family: var(--font-titulo) !important; font-weight: 700 !important; }
+
+/* Lista de lojas em linhas, como no app */
+body[data-page="meus_pontos"] .ap-hero, body[data-page="meus_pontos"] .ap-quick { display: none !important; }
+#linkedCompaniesList { display: block !important; }
+#linkedCompaniesList > * { border-radius: 0 !important; border: 0 !important; border-bottom: 1px solid var(--border) !important; box-shadow: none !important; background: transparent !important; padding: 11px 2px !important; }
+#linkedCompaniesList img { width: 56px !important; height: 56px !important; border-radius: 12px !important; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1); }
+
+/* Perfil: cabeçalho em degradê */
+.profile-hero-shell, #profileHeroShell { background: var(--degrade-app) !important; border: 0 !important; color: #fff !important; }
+.profile-hero-shell *, #profileHeroShell * { color: #fff !important; }
+.profile-hero-shell .profile-hero__cta { background: #fff !important; color: var(--accent) !important; }
+.profile-quick > a, .profile-quick > button { border-radius: 16px !important; box-shadow: none !important; border: 1px solid var(--border) !important; }
+.profile-quick__icon { background: var(--lilas) !important; color: var(--accent) !important; }
+
+/* Entrar e cadastro: tela branca e limpa, botão em degradê */
+body.ap-authbody { background: var(--surface) !important; background-image: none !important; }
+body.ap-authbody::before { display: none !important; }
+.ap-auth__brand { background: var(--surface) !important; color: var(--text) !important; border: 0 !important; }
+.ap-auth__brand .winvo-marca { background-image: url(/img/winvo-claro.svg) !important; }
+[data-theme="dark"] .ap-auth__brand .winvo-marca { background-image: url(/img/winvo-branco.svg) !important; }
+.ap-auth__claim h1, .ap-auth__logo { color: var(--text) !important; }
+.ap-auth__claim p { color: var(--text-muted) !important; }
+.ap-auth__brand::after { display: none !important; }
+.ap-auth__box { background: transparent !important; box-shadow: none !important; padding: 0 !important; }
+.ap-auth__form { padding: 8px 22px 28px !important; }
+.tdt-input, .tdt-select, .tdt-textarea, .ap-auth__box input, .ap-auth__box select { border: 2px solid #ebe6f4 !important; border-radius: 12px !important; background: var(--surface) !important; }
+[data-theme="dark"] .tdt-input, [data-theme="dark"] .tdt-select, [data-theme="dark"] .tdt-textarea, [data-theme="dark"] .ap-auth__box input, [data-theme="dark"] .ap-auth__box select { border-color: #3a3246 !important; }
+.tdt-input:focus, .tdt-select:focus, .tdt-textarea:focus, .ap-auth__box input:focus { border-color: var(--accent) !important; }
+.tdt-btn--facebook { background: #3b5998 !important; border-radius: 99px !important; }
+
+/* Cardápio, pedidos e sacola no tom do app */
+.tdt-sacola-barra { background: var(--degrade-app); box-shadow: 0 12px 28px rgba(58, 14, 140, 0.35); }
+.tdt-prato__preco, .tdt-pedido__total b { color: var(--accent-2); }
+.tdt-prato__add { background: var(--accent-2); }
+.tdt-qtd { background: var(--lilas); }
+.tdt-qtd button { color: var(--accent); }
+body[data-escopo="empresa"] .tdt-appbar, body[data-escopo="empresa"] .profile-appbar { position: relative !important; }
+.ap-top__in > div { min-width: 0; }
+.profile-quick { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.profile-hero-shell .rounded-2xl.p-3\.5, .profile-hero-shell [class*="bg-white/1"] { background: rgba(255, 255, 255, 0.16) !important; box-shadow: none !important; }
+.profile-hero-shell [class*="bg-white/85"] { background: #fff !important; }
+.profile-hero-shell .profile-hero__cta { background: rgba(255, 255, 255, 0.2) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45) !important; }
+.profile-hero-shell .profile-hero__cta * { background: transparent !important; color: #fff !important; }
+
+/* Busca: grade de categorias ilustradas */
+#explorarChips { display: none !important; }
+.tdt-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin: 6px 0 18px; }
+@media (min-width: 760px) { .tdt-cats { grid-template-columns: repeat(4, 1fr); } }
+.tdt-cat { display: grid; gap: 6px; justify-items: center; border: 0; background: none; padding: 0; color: var(--text-muted); font: 500 12.5px var(--font); cursor: pointer; text-align: center; }
+.tdt-cat__im { width: 100%; aspect-ratio: 1.3; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12); display: block; }
+.tdt-cat__im img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tdt-cat[aria-pressed="true"] .tdt-cat__im { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.tdt-cat[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+
+/* Promoções: cartões grandes com imagem, como no app */
+.tdt-promos { margin: 0 0 18px; }
+.tdt-promos .ap-sec__title { margin: 4px 0 4px; }
+.tdt-promos__grade { display: grid; gap: 12px; margin-top: 10px; }
+@media (min-width: 760px) { .tdt-promos__grade { grid-template-columns: repeat(2, 1fr); } }
+.tdt-pcard { position: relative; display: block; width: 100%; height: 118px; border: 0; padding: 0; border-radius: 14px; overflow: hidden; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12); text-align: left; background: var(--degrade-app); }
+.tdt-pcard:disabled { opacity: 0.6; cursor: default; }
+.tdt-pcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tdt-pcard__ov { position: absolute; inset: auto 0 0 0; padding: 26px 14px 10px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.66)); color: #fff; }
+.tdt-pcard__ov b { display: block; font: 700 18px/1.15 var(--font-titulo); }
+.tdt-pcard__ov small { font-size: 12px; opacity: 0.9; }
+.tdt-pcard__selo { position: absolute; top: 10px; right: 10px; background: var(--accent-2); color: #fff; border-radius: 99px; font: 700 11px var(--font); padding: 3px 10px; }
+
+/* Mensagens */
+.tdt-msgs { display: grid; margin: 0 -16px; }
+.tdt-msg { display: flex; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--border); color: inherit; text-decoration: none; }
+.tdt-msg__th { width: 54px; height: 54px; flex: 0 0 auto; border-radius: 12px; object-fit: cover; }
+.tdt-msg__tx { min-width: 0; display: grid; gap: 2px; }
+.tdt-msg__tx b { font-size: 14px; color: var(--text); }
+.tdt-msg__tx small { font-size: 12px; color: var(--text-muted); }
+.tdt-msg__qd { opacity: 0.8; }
+.tdt-msg.is-nova b::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--accent-2); vertical-align: middle; }
+
+/* Saldo compacto no início */
+.tdt-saldo { display: flex; align-items: center; gap: 12px; margin: 12px 16px 4px; padding: 12px 14px; border-radius: 16px; background: var(--lilas); color: var(--text); text-decoration: none; }
+.tdt-saldo > .material-symbols-outlined:first-child { color: var(--accent-2); font-variation-settings: 'FILL' 1; font-size: 26px; }
+.tdt-saldo__tx { display: grid; flex: 1; }
+.tdt-saldo__tx small { font-size: 12px; color: var(--text-muted); }
+.tdt-saldo__tx b { font: 700 20px/1.1 var(--font-titulo); color: var(--accent); }
+[data-theme="dark"] .tdt-saldo__tx b { color: #c4a5ff; }
+.tdt-saldo__nv { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--surface); color: var(--acc-texto); }
+@media (min-width: 1100px) { .tdt-saldo { max-width: var(--shell); margin: 12px auto 4px; } }
+
+.winvo-marca { aspect-ratio: 587 / 100 !important; }

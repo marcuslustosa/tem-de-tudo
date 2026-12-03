@@ -39,7 +39,7 @@ class FirebaseNotificationService
             'notification' => $notification,
             'data' => array_merge($data, [
                 'timestamp' => now()->toISOString(),
-                'app' => 'Winvo'
+                'app' => 'Prime Clube'
             ]),
             'priority' => 'high',
             'content_available' => true
@@ -75,7 +75,7 @@ class FirebaseNotificationService
                 'notification' => $notification,
                 'data' => array_merge($data, [
                     'timestamp' => now()->toISOString(),
-                    'app' => 'Winvo'
+                    'app' => 'Prime Clube'
                 ]),
                 'priority' => 'high',
                 'content_available' => true
@@ -106,7 +106,7 @@ class FirebaseNotificationService
             'notification' => $notification,
             'data' => array_merge($data, [
                 'timestamp' => now()->toISOString(),
-                'app' => 'Winvo'
+                'app' => 'Prime Clube'
             ]),
             'priority' => 'high',
             'content_available' => true

@@ -102,7 +102,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>⚠️ Winvo</h1>
+            <h1>⚠️ Prime Clube</h1>
         </div>
 
         <div class="warning-icon">⏰</div>
@@ -110,7 +110,7 @@
         <div class="content">
             <h2 style="color: #FF6B35;">Olá, {{ $userName }}!</h2>
             
-            <p>Temos um aviso importante sobre seus pontos no <strong>Winvo</strong>.</p>
+            <p>Temos um aviso importante sobre seus pontos no <strong>Prime Clube</strong>.</p>
 
             <div class="highlight-box">
                 <h2>{{ $pontosExpirando }} pontos</h2>
@@ -145,11 +145,11 @@
 
         <div class="footer">
             <p>
-                Esta é uma notificação automática do sistema Winvo.<br>
+                Esta é uma notificação automática do sistema Prime Clube.<br>
                 Você está recebendo este e-mail porque possui pontos que estão próximos da data de expiração.
             </p>
             <p style="margin-top: 10px;">
-                © {{ date('Y') }} Winvo - Programa de Fidelidade
+                © {{ date('Y') }} Prime Clube - Programa de Fidelidade
             </p>
         </div>
     </div>

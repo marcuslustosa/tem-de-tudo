@@ -1,5 +1,5 @@
 /**
- * Stitch Integration Layer (Winvo)
+ * Stitch Integration Layer (Prime Clube)
  * Objetivo: manter comportamento atual, com codigo mais organizado e claro.
  * Modulos internos: api, auth, ui, render, pages (cliente/empresa/admin/shared).
  */
@@ -1161,7 +1161,7 @@
     const pageGroups = {
       admin: ['dashboard_admin_master', 'gest_o_de_estabelecimentos', 'gest_o_de_usu_rios_master', 'gest_o_de_clientes_master', 'relat_rios_gerais_master', 'tickets_admin_master', 'banners_e_categorias_master', 'configuracoes_admin', 'gestao_pontos'],
       empresa: ['dashboard_parceiro', 'agenda_loja', 'avaliacoes_loja', 'gest_o_de_ofertas_parceiro', 'minhas_campanhas_loja', 'clientes_fidelizados_loja', 'pedidos_loja', 'cardapio_loja'],
-      cliente: ['meus_pontos', 'explorar', 'parceiros', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente', 'meus_pedidos'],
+      cliente: ['meus_pontos', 'explorar', 'parceiros', 'detalhe_do_parceiro', 'recompensas', 'hist_rico_de_uso', 'meu_perfil', 'validar_resgate', 'configuracoes_cliente', 'meus_pedidos', 'mensagens'],
     };
 
     if (page === 'meu_perfil' || page === 'validar_resgate') {
@@ -1431,7 +1431,7 @@
         <div class="tdt-install-sheet__head">
           <img src="/img/icon-192.png" alt="" class="tdt-install-sheet__icon" />
           <div>
-            <p class="tdt-install-sheet__title" id="tdtAtalhoTitulo">Coloque o Winvo na sua tela de início</p>
+            <p class="tdt-install-sheet__title" id="tdtAtalhoTitulo">Coloque o Prime Clube na sua tela de início</p>
             <p class="tdt-install-sheet__sub">Abre direto pelo ícone, como um aplicativo.</p>
           </div>
         </div>
@@ -1608,7 +1608,7 @@
             <div class="tdt-install-sheet__head">
               <img src="/img/icon-192.png" alt="" class="tdt-install-sheet__icon" onerror="this.style.display='none'" />
               <div>
-                <p class="tdt-install-sheet__title">Instalar o Winvo</p>
+                <p class="tdt-install-sheet__title">Instalar o Prime Clube</p>
                 <p class="tdt-install-sheet__sub">Fica igual a um app, com atalho na tela de início.</p>
               </div>
             </div>
@@ -1864,7 +1864,7 @@
   }
 
   function normalizeBrandingVisuals() {
-    const logoHtml = '<span class="winvo-marca h-8" role="img" aria-label="Winvo"></span>';
+    const logoHtml = '<span class="winvo-marca h-8" role="img" aria-label="Prime Clube"></span>';
     const brandTexts = ['winvo admin', 'admin master', 'radiant admin', 'tudo vibrante admin'];
     const subtitleTexts = ['plataforma de fidelidade'];
 
@@ -1889,19 +1889,19 @@
       }
       if (el.dataset.brandPatched === '1') return;
       el.dataset.brandPatched = '1';
-      el.innerHTML = '<span class="winvo-marca h-6" role="img" aria-label="Winvo"></span>';
+      el.innerHTML = '<span class="winvo-marca h-6" role="img" aria-label="Prime Clube"></span>';
     });
 
     document.querySelectorAll('header span, aside span, header p, aside p').forEach((el) => {
       const text = safeText(el.textContent).toLowerCase();
       if (!subtitleTexts.includes(text)) return;
-      el.textContent = 'Winvo';
+      el.textContent = 'Prime Clube';
     });
 
     document.querySelectorAll('p, span, h1, h2, h3').forEach((el) => {
       const current = el.textContent || '';
-      if (!current.includes('Winvo Admin')) return;
-      el.textContent = current.replace(/Winvo Admin/g, 'Winvo');
+      if (!current.includes('Prime Clube Admin')) return;
+      el.textContent = current.replace(/Prime Clube Admin/g, 'Prime Clube');
     });
 
     document.querySelectorAll('header, aside').forEach((container) => {
@@ -2181,12 +2181,13 @@
         ],
       },
       cliente: {
-        title: 'Winvo',
+        title: 'Prime Clube',
         items: [
           { label: 'Início', icon: 'home', href: '/meus_pontos.html', active: ['meus_pontos'] },
-          { label: 'Explorar', icon: 'explore', href: '/explorar.html', active: ['explorar', 'parceiros', 'detalhe_do_parceiro'] },
-          { label: 'QR', icon: 'qr_code_scanner', href: '/validar_resgate.html?modo=vinculo-empresa', active: pageKey === 'cliente:validar_resgate' ? ['validar_resgate'] : [], accent: true },
-          { label: 'Novidades', icon: 'notifications', href: '/recompensas.html', active: ['recompensas'] },
+          { label: 'Promoções', icon: 'local_mall', href: '/recompensas.html', active: ['recompensas'] },
+          { label: 'Mensagens', icon: 'mail', href: '/mensagens.html', active: ['mensagens'] },
+          { label: 'Busca', icon: 'search', href: '/explorar.html', active: ['explorar', 'parceiros', 'detalhe_do_parceiro'] },
+          { label: 'Perfil', icon: 'person', href: '/meu_perfil.html', avatar: true, active: ['meu_perfil', 'hist_rico_de_uso', 'meus_pedidos', 'configuracoes_cliente'] },
         ],
         more: [
           { label: 'Histórico', icon: 'history', href: '/hist_rico_de_uso.html' },
@@ -2263,15 +2264,37 @@
         active ? 'app-mobile-dock__item--active' : '',
         item.accent ? 'app-mobile-dock__item--accent' : '',
       ].filter(Boolean).join(' ');
+      const inicial = (String(auth.getStored()?.user?.name || auth.getStored()?.user?.nome || '').trim().charAt(0) || 'W').toUpperCase();
+      const icone = item.avatar
+        ? `<span class="app-mobile-dock__avatar">${escapeHtml(inicial)}</span>`
+        : `<span class="material-symbols-outlined">${escapeHtml(item.icon)}</span>`;
       return `
-        <a href="${escapeHtml(item.href)}" class="${classes}" data-mobile-dock-link="1">
-          <span class="app-mobile-dock__item-icon">
-            <span class="material-symbols-outlined">${escapeHtml(item.icon)}</span>
-          </span>
+        <a href="${escapeHtml(item.href)}" class="${classes}" data-mobile-dock-link="1" aria-label="${escapeHtml(item.label)}"${active ? ' aria-current="page"' : ''}>
+          <span class="app-mobile-dock__item-icon">${icone}</span>
           <span class="app-mobile-dock__item-label">${escapeHtml(item.label)}</span>
         </a>
       `;
     };
+
+    if (scope === 'empresa') {
+      const vistos = new Set();
+      const abas = [...config.items, ...config.more].filter((item) => {
+        const chave = item.href.split('#')[0];
+        if (vistos.has(chave)) return false;
+        vistos.add(chave);
+        return true;
+      });
+      const nav = document.createElement('nav');
+      nav.className = 'tdt-abas lg:hidden';
+      nav.setAttribute('aria-label', 'Seções da loja');
+      nav.innerHTML = abas.map((item) => {
+        const ativo = isActive(item) || item.href.split(/[?#]/)[0] === `/${page}.html`;
+        return `<a href="${escapeHtml(item.href)}"${ativo ? ' aria-current="page"' : ''}><span class="material-symbols-outlined">${escapeHtml(item.icon)}</span>${escapeHtml(item.label)}</a>`;
+      }).join('');
+      document.body.insertBefore(nav, document.body.firstChild);
+      nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+      return;
+    }
 
     const dock = document.createElement('nav');
     dock.className = 'app-mobile-dock lg:hidden';
@@ -2279,7 +2302,7 @@
     dock.innerHTML = `
       <div class="app-mobile-dock__inner">
         ${config.items.map((item) => itemMarkup(item)).join('')}
-        <button type="button" class="app-mobile-dock__item ${page === 'meu_perfil' ? 'app-mobile-dock__item--active' : ''}" data-mobile-dock-more>
+        <button type="button" class="app-mobile-dock__item ${page === 'meu_perfil' ? 'app-mobile-dock__item--active' : ''}" data-mobile-dock-more${scope === 'cliente' ? ' hidden' : ''}>
           <span class="app-mobile-dock__item-icon">
             <span class="material-symbols-outlined">more_horiz</span>
           </span>
@@ -3410,6 +3433,48 @@
     pintarBarra();
   }
 
+  async function mensagensCliente() {
+    if (!(await auth.guard(['cliente']))) return;
+    const $ = (id) => document.getElementById(id);
+    const miniatura = (n) => {
+      const foto = fotoSegura(n.payload?.imagem || n.payload?.image);
+      if (foto) return foto;
+      const tipo = String(n.type || n.payload?.tipo || '').toLowerCase();
+      if (tipo.includes('aniver')) return '/img/categorias/padarias.svg';
+      if (tipo.includes('pedido')) return '/img/categorias/lanchonetes-e-hamburguerias.svg';
+      if (tipo.includes('ponto') || tipo.includes('resgate')) return '/img/categorias/docerias-e-sorveterias.svg';
+      return '/img/categorias/restaurantes.svg';
+    };
+    const destino = (n) => {
+      const url = String(n.payload?.url || '');
+      return url.startsWith('/') && !url.startsWith('//') ? url : '';
+    };
+    const carregar = async () => {
+      const { res, data } = await api.request('/notifications', {}, { notify: false });
+      if (!res?.ok) {
+        $('msgsEstado').textContent = 'Não foi possível carregar suas mensagens agora.';
+        $('msgsTentar').hidden = false;
+        return;
+      }
+      const itens = toArray(data?.data?.data || data?.data);
+      $('msgsEstado').hidden = true;
+      $('msgsTentar').hidden = true;
+      $('msgsVazio').hidden = itens.length > 0;
+      $('msgsLista').innerHTML = itens.map((n) => {
+        const link = destino(n);
+        const corpo = `
+          <img class="tdt-msg__th" src="${escapeHtml(miniatura(n))}" alt="" loading="lazy" />
+          <span class="tdt-msg__tx"><b>${escapeHtml(n.title || 'Aviso')}</b><small>${escapeHtml(n.message || '')}</small><small class="tdt-msg__qd">${escapeHtml(n.created_at ? new Date(n.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }) : '')}</small></span>`;
+        return link
+          ? `<a class="tdt-msg${n.read_at ? '' : ' is-nova'}" href="${escapeHtml(link)}">${corpo}</a>`
+          : `<div class="tdt-msg${n.read_at ? '' : ' is-nova'}">${corpo}</div>`;
+      }).join('');
+      if (itens.some((n) => !n.read_at)) api.request('/notifications/read', { method: 'POST' }, { notify: false }).catch(() => null);
+    };
+    $('msgsTentar').addEventListener('click', carregar);
+    await carregar();
+  }
+
   async function meusPedidos() {
     if (!(await auth.guard(['cliente']))) return;
     const $ = (id) => document.getElementById(id);
@@ -3620,7 +3685,7 @@
       camada.innerHTML = `
         <div class="tdt-modal-dialog" role="dialog" aria-modal="true" aria-label="Atualização dos termos">
           <h2 class="tdt-section__title">Atualizamos nossos termos</h2>
-          <p class="tdt-k__d" style="margin:10px 0 14px">Leia os <a href="/termos.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos de uso</a>, os <a href="/termos_empresa.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos para lojas</a> e a <a href="/privacidade.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Política de privacidade</a>. Para continuar usando o Winvo, precisamos do seu aceite.</p>
+          <p class="tdt-k__d" style="margin:10px 0 14px">Leia os <a href="/termos.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos de uso</a>, os <a href="/termos_empresa.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Termos para lojas</a> e a <a href="/privacidade.html" target="_blank" style="color:var(--acc-texto);font-weight:700">Política de privacidade</a>. Para continuar usando o Prime Clube, precisamos do seu aceite.</p>
           <div class="tdt-agendar__acoes">
             <button type="button" class="tdt-btn tdt-btn--block" id="aceiteConfirmar">Li e aceito</button>
             <button type="button" class="tdt-btn tdt-btn--ghost tdt-btn--block" id="aceiteDepois">Agora não</button>
@@ -3878,6 +3943,8 @@
           const saldo = Number(pd.pontos_total ?? currentUser?.pontos ?? 0);
           const saldoEl = document.getElementById('hero-saldo');
           if (saldoEl) saldoEl.innerHTML = `${saldo.toLocaleString('pt-BR')} <span>Pontos</span>`;
+          const faixaSaldo = document.getElementById('homeSaldo');
+          if (faixaSaldo) faixaSaldo.textContent = plural(saldo, 'ponto');
           const nivelNome = pd.nivel && typeof pd.nivel === 'object' ? pd.nivel.nome : pd.nivel;
           const nivelEl = document.getElementById('hero-nivel');
           if (nivelEl) nivelEl.textContent = nivelNome ? `Membro ${nivelNome}` : 'Membro';
@@ -4065,12 +4132,16 @@
       if (saldoEl) {
         saldoEl.innerHTML = `${saldo.toLocaleString('pt-BR')} <span>Pontos</span>`;
       }
+      const faixaSaldo = document.getElementById('homeSaldo');
+      if (faixaSaldo) faixaSaldo.textContent = plural(saldo, 'ponto');
 
       const nivelEl = document.getElementById('hero-nivel') || document.querySelector('section.bg-brand-gradient .glass-card span:last-child');
       const nivelNome = pontosData.nivel && typeof pontosData.nivel === 'object'
         ? pontosData.nivel.nome
         : (pontosData.nivel_vip || pontosData.nivel);
       if (nivelEl) nivelEl.textContent = nivelNome ? `Membro ${nivelNome}` : 'Membro';
+      const faixaNivel = document.getElementById('homeNivel');
+      if (faixaNivel) faixaNivel.textContent = nivelNome ? `Membro ${nivelNome}` : 'Membro';
 
       const progressPct = document.getElementById('hero-pct') || document.querySelector('section.bg-brand-gradient .font-poppins.text-lg');
       const progressBar = document.getElementById('hero-progress-bar') || document.querySelector('section.bg-brand-gradient .h-full.bg-gradient-to-r');
@@ -4487,7 +4558,22 @@
           <button type="button" class="tdt-chip" data-slug="${escapeHtml(c.slug)}">
             ${c.icone ? `<span class="material-symbols-outlined">${escapeHtml(c.icone)}</span>` : ''}${escapeHtml(c.name)}
           </button>`).join('');
+        $('explorarCategorias').innerHTML = categorias.map((c) => `
+          <button type="button" class="tdt-cat" data-slug="${escapeHtml(c.slug)}" aria-pressed="false">
+            <span class="tdt-cat__im"><img src="/img/categorias/${escapeHtml(encodeURIComponent(c.slug))}.svg" alt="" loading="lazy" /></span>${escapeHtml(c.name)}
+          </button>`).join('');
       };
+
+      $('explorarCategorias').addEventListener('click', (evento) => {
+        const tile = evento.target.closest('[data-slug]');
+        if (!tile) return;
+        const mesma = estado.categoria === tile.dataset.slug;
+        estado.categoria = mesma ? '' : tile.dataset.slug;
+        $('explorarCategorias').querySelectorAll('.tdt-cat').forEach((c) => c.setAttribute('aria-pressed', String(!mesma && c === tile)));
+        $('explorarChips').querySelectorAll('.tdt-chip').forEach((c) => c.classList.toggle('is-active', c.dataset.slug === estado.categoria));
+        carregar(true);
+        (estado.coords ? resultado : consent)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
 
       $('explorarChips').addEventListener('click', (evento) => {
         const chip = evento.target.closest('[data-slug]');
@@ -5729,7 +5815,7 @@
         document.getElementById('partnerActionShare')?.addEventListener('click', async () => {
           const shareData = {
             title: safeText(companyInfo.nome, 'Empresa'),
-            text: `Confira ${safeText(companyInfo.nome, 'esta empresa')} no Winvo`,
+            text: `Confira ${safeText(companyInfo.nome, 'esta empresa')} no Prime Clube`,
             url: window.location.href,
           };
           try {
@@ -6095,10 +6181,11 @@
       // ---- Promocoes instantaneas canônicas ----
       if (promos.length) {
         const promosWrap = document.createElement('section');
-        promosWrap.className = 'max-w-6xl mx-auto px-4 pt-4';
-        promosWrap.innerHTML = `<h3 class="text-lg font-semibold text-on-surface mb-3">Promoções instantâneas</h3>
-          <div id="promosGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>`;
-        host.appendChild(promosWrap);
+        promosWrap.className = 'tdt-promos';
+        promosWrap.innerHTML = `<h2 class="ap-sec__title">Promoções perto de você</h2>
+          <div id="promosGrid" class="tdt-promos__grade"></div>`;
+        const primeiraSecao = host.querySelector('section');
+        if (primeiraSecao) primeiraSecao.insertAdjacentElement('beforebegin', promosWrap); else host.appendChild(promosWrap);
 
         const grid = promosWrap.querySelector('#promosGrid');
         const criarCardPromo = (p, destino) => {
@@ -6107,25 +6194,22 @@
           const ctaLabel = p.viewer_status === 'available'
             ? 'Ver como usar'
             : (p.viewer_status === 'redeemed' ? 'Já utilizada' : 'Ver empresa');
-          const card = document.createElement('div');
-          card.className = 'rounded-2xl bg-white/80 border border-surface-variant/30 shadow-sm p-4 flex flex-col gap-2';
+          const foto = fotoSegura(p.imagem_url || p.imagem) || (p?.empresa?.categoria_slug ? `/img/categorias/${encodeURIComponent(p.empresa.categoria_slug)}.svg` : '/img/categorias/restaurantes.svg');
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'tdt-pcard btn-promo-info';
+          card.dataset.promoId = String(p.id || '');
+          card.dataset.promoStatus = String(p.viewer_status || p.status || 'public');
+          card.dataset.promoUrl = empresaUrl;
+          if (p.viewer_status === 'redeemed') card.disabled = true;
+          card.setAttribute('aria-label', `${p.titulo || p.nome || 'Promoção'} — ${ctaLabel}`);
           card.innerHTML = `
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-bold text-on-surface">${escapeHtml(p.titulo || p.nome || 'Promoção')}</p>
-                <p class="text-xs text-on-surface-variant">${escapeHtml(p?.empresa?.nome || p.empresa_nome || '')}</p>
-              </div>
-              <span class="text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${meta.badgeClass}">${meta.label}</span>
-            </div>
-            <p class="text-sm text-on-surface-variant line-clamp-2">${escapeHtml(p.descricao || '')}</p>
-            <div class="flex items-center justify-between mt-auto pt-2 border-t border-surface-variant/20">
-              <span class="text-xs text-on-surface-variant">${formatDatePtBr(p.data_expiracao || p.validade, 'Sem prazo')}</span>
-              <button data-promo-id="${escapeHtml(p.id)}" data-promo-status="${escapeHtml(p.viewer_status || p.status || 'public')}" data-promo-url="${escapeHtml(empresaUrl)}"
-                class="btn-promo-info px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${p.viewer_status === 'redeemed' ? 'bg-surface-container text-on-surface-variant cursor-not-allowed' : 'bg-primary text-white hover:bg-primary/90'}"
-                ${p.viewer_status === 'redeemed' ? 'disabled' : ''}>
-                ${escapeHtml(ctaLabel)}
-              </button>
-            </div>`;
+            <img src="${escapeHtml(foto)}" alt="" loading="lazy" />
+            <span class="tdt-pcard__selo">${escapeHtml(meta.label)}</span>
+            <span class="tdt-pcard__ov">
+              <b>${escapeHtml(p.titulo || p.nome || 'Promoção')}</b>
+              <small>${escapeHtml(p?.empresa?.nome || p.empresa_nome || '')} · ${escapeHtml(formatDatePtBr(p.data_expiracao || p.validade, 'Sem prazo'))}</small>
+            </span>`;
           destino.appendChild(card);
         };
 
@@ -6775,9 +6859,9 @@
 
             document.getElementById('shareRefLink')?.addEventListener('click', () => {
               const link = rd.link_indicacao || (window.location.origin + '/criar_conta.html?ref=' + rd.referral_code);
-              const text = `Entrou no Winvo? Use meu código ${rd.referral_code} e ganhe pontos extras na primeira compra! ${link}`;
+              const text = `Entrou no Prime Clube? Use meu código ${rd.referral_code} e ganhe pontos extras na primeira compra! ${link}`;
               if (navigator.share) {
-                navigator.share({ title: 'Winvo – Indicação', text, url: link }).catch(() => {});
+                navigator.share({ title: 'Prime Clube – Indicação', text, url: link }).catch(() => {});
               } else {
                 navigator.clipboard.writeText(text).then(() => ui.message('Link copiado para a área de transferência!', 'success'));
               }
@@ -11244,7 +11328,7 @@
       const cfg = data.data;
       const bind = (id) => document.getElementById(id);
 
-      if (bind('cfgPlatformName')) bind('cfgPlatformName').value = cfg.platform_name || 'Winvo';
+      if (bind('cfgPlatformName')) bind('cfgPlatformName').value = cfg.platform_name || 'Prime Clube';
       if (bind('cfgSupportEmail')) bind('cfgSupportEmail').value = cfg.support_email || '';
       if (bind('cfgSupportWhatsapp')) bind('cfgSupportWhatsapp').value = cfg.support_whatsapp || '';
       if (bind('cfgPointsBase')) bind('cfgPointsBase').value = Number(cfg.points_base_per_real ?? 1);
@@ -11258,7 +11342,7 @@
 
       bind('cfgSaveBtn')?.addEventListener('click', async () => {
         const payload = {
-          platform_name: bind('cfgPlatformName')?.value || 'Winvo',
+          platform_name: bind('cfgPlatformName')?.value || 'Prime Clube',
           support_email: bind('cfgSupportEmail')?.value || '',
           support_whatsapp: bind('cfgSupportWhatsapp')?.value || '',
           points_base_per_real: Number(bind('cfgPointsBase')?.value || 1),
@@ -11371,7 +11455,7 @@
         if (!link) return;
         try {
           if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-            await navigator.share({ title: 'Winvo', text: 'Crie a conta da sua loja no Winvo', url: link });
+            await navigator.share({ title: 'Prime Clube', text: 'Crie a conta da sua loja no Prime Clube', url: link });
           } else {
             await navigator.clipboard.writeText(link);
             ui.message('Link copiado.', 'success');
@@ -11978,6 +12062,7 @@
     pedidos_loja: empresa.pedidosLoja,
     cardapio_loja: empresa.cardapioLoja,
     meus_pedidos: meusPedidos,
+    mensagens: mensagensCliente,
     clientes_fidelizados_loja: empresa.clientes,
     gest_o_de_ofertas_parceiro: empresa.promocoes,
     minhas_campanhas_loja: empresa.campanhas,
@@ -12367,6 +12452,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
+    document.body.dataset.escopo = getScopeForCurrentPage();
     capturarCodigoVendedor();
     normalizeBrandingVisuals();
     normalizePageEncodingArtifacts();

@@ -37,8 +37,8 @@ fi
 if [ "${SEED_ON_START:-$PREP_PADRAO}" = "true" ]; then
   DEMO_SEEDER_CLASS="${DEMO_SEEDER_CLASS:-Database\\Seeders\\I9PlusDemoSeeder}"
   echo "Executando seed demo (${DEMO_SEEDER_CLASS})..."
-  php artisan db:seed --class="${DEMO_SEEDER_CLASS}" --force --no-interaction \
-    || echo "AVISO: seed demo falhou (ignorado, app segue normalmente)."
+  # Em segundo plano: o demo completo leva minutos e o site nao pode esperar por ele.
+  ( php artisan db:seed --class="${DEMO_SEEDER_CLASS}" --force --no-interaction && echo "Seed demo concluido." || echo "AVISO: seed demo falhou (ignorado, app segue normalmente)." ) &
 else
   echo "Seed demo desativado (ROLE=${ROLE})."
 fi

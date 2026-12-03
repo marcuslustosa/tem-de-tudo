@@ -1,6 +1,6 @@
 {
-  "name": "Winvo - Programa de Fidelidade",
-  "short_name": "Winvo",
+  "name": "Prime Clube - Programa de Fidelidade",
+  "short_name": "Prime Clube",
   "description": "Escaneie o QR Code do estabelecimento, acompanhe beneficios e valide promocoes presencialmente.",
   "start_url": "/index.html",
   "scope": "/",
@@ -10,7 +10,7 @@
     "minimal-ui"
   ],
   "background_color": "#0d0d11",
-  "theme_color": "#2f55d4",
+  "theme_color": "#7022e8",
   "orientation": "portrait-primary",
   "categories": [
     "shopping",

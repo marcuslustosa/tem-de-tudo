@@ -126,6 +126,7 @@ class PromocaoInstantaneaService
                             'nome' => $empresa->nome,
                             'logo' => $empresa->logo,
                             'categoria' => $empresa->categoria ?? $empresa->ramo ?? null,
+                            'categoria_slug' => $this->slugDaCategoria($empresa),
                             'public_page_url' => '/detalhe_do_parceiro.html?id=' . $empresa->id,
                         ],
                     ]
@@ -159,6 +160,7 @@ class PromocaoInstantaneaService
                         'nome' => $empresa->nome,
                         'logo' => $empresa->logo,
                         'categoria' => $empresa->categoria ?? $empresa->ramo ?? null,
+                        'categoria_slug' => $this->slugDaCategoria($empresa),
                         'public_page_url' => '/detalhe_do_parceiro.html?id=' . $empresa->id,
                     ],
                 ]);
@@ -830,6 +832,20 @@ class PromocaoInstantaneaService
     private function isDuplicateRedemptionConstraint(QueryException $e): bool
     {
         return str_contains(Str::lower($e->getMessage()), 'promocao_resgates_promocao_user_unique');
+    }
+
+
+    /** @var array<int, ?string> */
+    private array $slugsDeCategoria = [];
+
+    private function slugDaCategoria(Empresa $empresa): ?string
+    {
+        $id = (int) ($empresa->categoria_id ?? 0);
+        if ($id <= 0) {
+            return null;
+        }
+
+        return $this->slugsDeCategoria[$id] ??= DB::table('categorias')->where('id', $id)->value('slug');
     }
 
 }

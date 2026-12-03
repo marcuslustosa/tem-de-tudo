@@ -4,7 +4,7 @@ Guia para trabalhar neste repositório. Edite à vontade.
 
 ## O que é o projeto
 
-**Winvo** (antes "Tem de Tudo", nome que segue no repositório, no endereço e nas chaves internas) — plataforma de programa de fidelidade que conecta **clientes** e
+**Prime Clube** (antes Winvo e "Tem de Tudo"; esses nomes seguem no repositório e nas chaves internas, como `winvo-marca`, `winvo_*` e o plano `winvo`) — plataforma de programa de fidelidade que conecta **clientes** e
 **estabelecimentos (empresas)**. Cliente acumula/resgata pontos, bônus e benefícios;
 empresa cria ofertas e valida no balcão; **admin master** aprova empresas e gerencia tudo.
 
@@ -40,7 +40,7 @@ php -l caminho/do/arquivo.php
 
 ## Fontes e ícones (sem Google)
 
-- Inter, Fredoka (títulos) e os ícones vêm de `backend/public/fonts/` e `css/fonts.css`; nenhuma página chama o Google.
+- Inter, Poppins, Fredoka (títulos) e os ícones vêm de `backend/public/fonts/` e `css/fonts.css`; nenhuma página chama o Google.
 - Ícone novo em HTML, JS, seeders ou migrations: regerar a fonte com `python backend/scripts/gerar_fonte_de_icones.py <pasta>/node_modules/material-symbols`
   (precisa de `pip install fonttools brotli` e `npm i material-symbols`). Ícone que não entra na fonte aparece como texto.
 
@@ -83,6 +83,7 @@ O app foi desenvolvido para **SQLite/MySQL** (tolerantes) mas roda em **PostgreS
 - **Agenda:** `AgendamentoService` (reserva sem conflito, índice parcial único) e `.ics` por `IcsBuilder`; feed assinável `/api/agenda/{token}.ics`.
 - **Campanhas:** `promocoes.inicio_em`/`fim_em` ficam em UTC (entrada em America/Sao_Paulo); registro só com `validade` vale até 23:59:59 de Brasília. `promocoes:enviar-agendadas` (a cada minuto, `envio_agendado_em` trava o reenvio) manda o push no início; `bonus:aniversario` roda às 10h e usa `BonusAniversarioService::sendToEligibleCustomers`, um aviso por cliente/loja/ano.
 - **Cardápio e pedidos:** itens são `produtos` com `tipo` produto (serviço fica na agenda); pedido em `pedidos`/`pedido_itens` com preço do banco, status `recebido→preparando→pronto→entregue` (ou `cancelado`) em [PedidoService](backend/app/Services/PedidoService.php). Sem pagamento no app. Telas: `cardapio_loja`, `pedidos_loja`, `meus_pedidos`.
+- **Demo completo:** `php artisan db:seed --class="Database\Seeders\PrimeClubeDemoSeeder"` cria 3 lojas por categoria (dados em `database/seeders/Dados/CatalogoDemo.php`, ilustrações em `App\Support\Ilustracoes`), 12 clientes, vendedor, pedidos e mensagens; tudo em contas `@demo.local`. Para entregar limpo: `php artisan demo:limpar --confirmar`. No Railway roda com `SEED_ON_START=true` e `DEMO_SEEDER_CLASS` (em segundo plano no start).
 - **Arquivos enviados:** sem volume no Railway; com `UPLOADS_BUCKET` (+ `UPLOADS_ACCESS_KEY_ID`, `UPLOADS_SECRET_ACCESS_KEY`, `UPLOADS_ENDPOINT`, `UPLOADS_REGION`) o disco `public` vira o bucket e o app serve `/storage/...` por [ArquivoPublicoController](backend/app/Http/Controllers/ArquivoPublicoController.php) (bucket do Railway não é público). Sem a variável, segue em disco local (some a cada deploy).
 - **Facebook:** login só de cliente por [FacebookLoginService](backend/app/Services/FacebookLoginService.php); liga com `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET`; state e código presos ao cookie `fb_nav`; conta já existente com o mesmo e-mail não é vinculada.
 - **Vários cartões:** a loja pode ter vários cartões ativos; `customerCardSnapshot` mantém os campos do cartão único e traz `cartoes` com todos. O atendente escolhe o cartão em `validar_resgate.html`.
@@ -94,7 +95,7 @@ O app foi desenvolvido para **SQLite/MySQL** (tolerantes) mas roda em **PostgreS
 ## Convenções
 
 - Mensagens de commit **nunca** levam linha de co-autoria (sem `Co-Authored-By` de IA).
-- Frontend: textos em pt-BR **com acentuação correta**; marca = **azul #2f55d4** (`--accent`) com degradê azul `--degrade-app`, fonte de títulos Fredoka, tudo em variáveis no início do [tdt-ui.css](backend/public/css/tdt-ui.css), a folha que todas
+- Frontend: textos em pt-BR **com acentuação correta**; marca segue o protótipo Prime Clube: **roxo #7022e8**, roxo profundo #3a0e8c, **laranja #ff6500** e o degradê `--degrade-app`; Fredoka nos títulos e Poppins nos textos; topo branco, menu do cliente com 5 ícones e abas do lojista no topo. Tudo em variáveis no fim do [tdt-ui.css](backend/public/css/tdt-ui.css) (bloco LAYOUT PRIME), a folha que todas
   as páginas carregam. Logo: `.winvo-marca` (variantes `--escuro` e `--branco`) e os SVG em [backend/public/img/](backend/public/img/).
 - Models com mutator boolean próprio (não duplicar): `Promocao` (ativo), `NotificacaoPush`
   (enviado), `BonusAdesaoResgate` (resgatado), `InscricaoEmpresa`.

@@ -68,7 +68,7 @@ class ExplorarTest extends TestCase
     {
         $js = $this->bundle();
 
-        $this->assertMatchesRegularExpression("#label: 'Explorar', icon: '[a-z_]+', href: '/explorar\.html'#", $js);
+        $this->assertMatchesRegularExpression("#label: 'Busca', icon: '[a-z_]+', href: '/explorar\.html'#", $js);
     }
 
     public function test_bundle_ligou_a_pagina_explorar_no_mapa_de_handlers(): void

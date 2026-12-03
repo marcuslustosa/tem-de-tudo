@@ -29,7 +29,7 @@ class PlanoWinvoTest extends TestCase
         $this->assertCount(1, $planos);
         $plano = $planos->first();
         $this->assertSame(7900, $plano->monthly_price_cents);
-        $this->assertSame('Winvo', $plano->display_name);
+        $this->assertSame('Prime Clube', $plano->display_name);
         $this->assertTrue($plano->is_active);
         $this->assertSame(100, (int) $plano->taxa_entrega_centavos);
         $this->assertNotEmpty($plano->features);
