@@ -6060,7 +6060,7 @@
       const loyaltyEmpty = document.getElementById('loyaltyEmpty');
       const loyaltyCount = document.getElementById('loyaltyCount');
 
-      const snapshots = await Promise.all(linkedCompanies.map(async (company) => {
+      const porLoja = async () => Promise.all(linkedCompanies.map(async (company) => {
         const { res, data } = await api.request(
           `/cliente/cartao-fidelidade/progresso/${encodeURIComponent(company.id)}`,
           {},
@@ -6069,6 +6069,13 @@
         if (!res.ok || data?.success === false) return null;
         return { company, snapshot: data?.data || {} };
       }));
+      const { res: resLote, data: lote } = await api.request('/cliente/cartao-fidelidade/progresso', {}, { notify: false });
+      const snapshots = resLote?.ok && Array.isArray(lote?.data)
+        ? lote.data.map((snapshot) => ({
+          company: linkedCompanies.find((c) => Number(c.id) === Number(snapshot?.empresa?.id)) || snapshot.empresa,
+          snapshot,
+        }))
+        : await porLoja();
 
       // Só mantém empresas com cartão configurado; ordena recompensa liberada primeiro, depois maior progresso
       const loyaltyItems = snapshots

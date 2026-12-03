@@ -383,6 +383,7 @@ Route::middleware(['auth:sanctum', 'role.permission:cliente'])->prefix('cliente'
     
     // HistÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³rico
     Route::get('/historico-pontos', [ClienteAPIController::class, 'historicoPontos']);
+    Route::get('/cartao-fidelidade/progresso', [CartaoFidelidadeController::class, 'progressoClienteTodos']);
     Route::get('/cartao-fidelidade/progresso/{empresa_id}', [CartaoFidelidadeController::class, 'progressoCliente']);
     Route::get('/bonus-aniversario/disponiveis', [BonusAniversarioController::class, 'disponiveis']);
     // Ranking de pontos

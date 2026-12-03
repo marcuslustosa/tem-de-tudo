@@ -122,6 +122,31 @@ class CartaoFidelidadeController extends Controller
         ]);
     }
 
+    /** Progresso de todas as lojas em que o cliente está vinculado, numa chamada só. */
+    public function progressoClienteTodos(): JsonResponse
+    {
+        $user = Auth::user();
+        if ($this->normalizePerfil($user->perfil ?? $user->role ?? $user->tipo ?? null) !== 'cliente') {
+            return $this->forbidden('Apenas clientes podem consultar o progresso do cartao fidelidade.');
+        }
+
+        $empresas = Empresa::query()
+            ->publiclyVisible()
+            ->whereIn('id', \App\Models\InscricaoEmpresa::query()->where('user_id', $user->id)->select('empresa_id'))
+            ->get();
+
+        $itens = $empresas->map(fn (Empresa $empresa) => array_merge($this->cartaoService->customerCardSnapshot($empresa, $user), [
+            'empresa' => [
+                'id' => $empresa->id,
+                'nome' => $empresa->nome,
+                'status' => $empresa->operationalStatus(),
+                'ativo' => (bool) $empresa->ativo,
+            ],
+        ]))->values();
+
+        return response()->json(['success' => true, 'data' => $itens]);
+    }
+
     public function progressoCliente(int $empresaId): JsonResponse
     {
         $user = Auth::user();
