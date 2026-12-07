@@ -85,6 +85,6 @@ class PoolerDeConexoesTest extends TestCase
         $nginx = (string) file_get_contents(base_path('docker/nginx.conf'));
 
         $this->assertDoesNotMatchRegularExpression('#location\s+[^{]*/fonts/[^{]*\{[^}]*immutable#s', $nginx);
-        $this->assertMatchesRegularExpression('#location\s+~\*\s+\^/\([^)]*fonts[^)]*\)/\s*\{[^}]*expires\s+7d#s', $nginx);
+        $this->assertMatchesRegularExpression('#location\s+\^~\s+/fonts/\s*\{[^}]*expires\s+7d#s', $nginx);
     }
 }

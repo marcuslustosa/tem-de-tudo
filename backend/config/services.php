@@ -78,4 +78,8 @@ return [
         'user_agent' => env('GEOCODER_USER_AGENT', 'WinvoGeocoder/1.0'),
     ],
 
+    // Empresa só é criada pelo admin; o interessado fala pelo WhatsApp.
+    'cadastro_empresa_publico' => (bool) env('CADASTRO_EMPRESA_PUBLICO', false),
+    'contato_whatsapp' => env('CONTATO_WHATSAPP'),
+
 ];

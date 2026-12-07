@@ -73,7 +73,8 @@ class LoyaltyProgramService
 
     public function isEmpresaRegistrationAllowed(): bool
     {
-        return (bool) ($this->settings()['allow_register_empresa'] ?? true);
+        return config('services.cadastro_empresa_publico')
+            && (bool) ($this->settings()['allow_register_empresa'] ?? true);
     }
 
     public function isMaintenanceMode(): bool

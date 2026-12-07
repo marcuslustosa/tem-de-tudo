@@ -1257,11 +1257,11 @@
     if (text.includes('perfil') || text.includes('conta')) return '/meu_perfil.html';
     if (text.includes('suporte')) return '__support__';
     if (text.includes('novo parceiro') || text.includes('novo estabelecimento')) {
-      if (scope === 'admin') return '/criar_conta.html?tipo=empresa&origem=admin';
+      if (scope === 'admin') return '/gest_o_de_estabelecimentos.html?novo=1';
       return '/criar_conta.html?tipo=cliente';
     }
     if (['add', 'add_circle', 'add_business', 'person_add'].includes(icon)) {
-      if (scope === 'admin') return '/criar_conta.html?tipo=empresa&origem=admin';
+      if (scope === 'admin') return '/gest_o_de_estabelecimentos.html?novo=1';
       return '/criar_conta.html?tipo=cliente';
     }
     if (text.includes('ver todas') || text.includes('ver todos')) {
@@ -10386,16 +10386,7 @@
 
       await renderLista();
 
-      // FAB para criar nova empresa
-      if (!document.getElementById('adminNovaEmpresaFab')) {
-        const fab = document.createElement('button');
-        fab.id = 'adminNovaEmpresaFab';
-        fab.title = 'Cadastrar novo estabelecimento';
-        fab.className = 'fixed bottom-24 right-4 w-14 h-14 bg-primary text-white rounded-full shadow-xl flex items-center justify-center z-50';
-        fab.innerHTML = '<span class="material-symbols-outlined text-2xl">add_business</span>';
-        fab.addEventListener('click', () => openCreateModal());
-        document.body.appendChild(fab);
-      }
+      document.getElementById('estabsNovaEmpresa')?.addEventListener('click', () => openCreateModal());
 
       // "Criar conta" no admin abre direto o cadastro de estabelecimento.
       if (new URLSearchParams(window.location.search).get('novo') === '1') {

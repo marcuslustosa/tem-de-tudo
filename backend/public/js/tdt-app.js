@@ -46,6 +46,7 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tdt-icon-btn tdt-theme-btn';
+      btn.style.marginLeft = '8px';
       btn.setAttribute('aria-label', 'Alternar tema claro e escuro');
       btn.innerHTML = '<span class="material-symbols-outlined" data-tdt-theme-icon>dark_mode</span>';
       btn.addEventListener('click', toggle);

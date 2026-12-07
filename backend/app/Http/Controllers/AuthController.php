@@ -74,7 +74,7 @@ class AuthController extends Controller
             if ($perfil === 'empresa' && !$loyaltySettings->isEmpresaRegistrationAllowed()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Novos cadastros de empresas estao temporariamente desativados.',
+                    'message' => 'O cadastro de empresas é feito pela equipe Prime Clube. Fale com a gente pelo WhatsApp.',
                 ], 403);
             }
 

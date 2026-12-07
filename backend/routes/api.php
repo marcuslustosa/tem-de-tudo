@@ -141,6 +141,7 @@ if (app()->environment(['local', 'testing'])) {
 // ============================================
 
 // AutenticaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o
+Route::get('/contato', \App\Http\Controllers\ContatoController::class)->middleware('throttle:30,1');
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::get('/auth/facebook/status', [\App\Http\Controllers\FacebookLoginController::class, 'status']);

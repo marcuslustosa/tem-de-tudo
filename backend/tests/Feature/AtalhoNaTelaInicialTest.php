@@ -42,7 +42,7 @@ class AtalhoNaTelaInicialTest extends TestCase
         $this->assertArrayNotHasKey('shortcuts', $manifest);
 
         foreach ($manifest['icons'] as $icone) {
-            $this->assertFileExists(public_path(ltrim($icone['src'], '/')));
+            $this->assertFileExists(public_path(ltrim(strtok($icone['src'], '?'), '/')));
         }
     }
 }
