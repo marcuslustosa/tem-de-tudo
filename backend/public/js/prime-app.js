@@ -168,14 +168,14 @@ V.loja = () => {
     inner = `<div class="rev"><div class="rbig"><div class="n"><b>${avg}</b>${stars(+avg)}<small>${tot} avaliações</small></div><div class="hist">${[5, 4, 3, 2, 1].map((n) => { const c = dist.find((d) => d.star === n)?.total || 0; return `<div>${n}<i><u style="width:${tot ? (c / tot) * 100 : 0}%"></u></i></div>`; }).join('')}</div></div>
   ${mine ? `<p class="thx">Obrigado por enviar sua avaliação! Não esqueça de avaliar quando voltar novamente.</p><b style="font-size:13px">Minha última avaliação</b><div class="ritem"><span class="a" style="background:var(--r)">${esc((S.user?.name || 'V')[0])}</span><div><b style="font-size:13px">${esc(S.user?.name || 'Você')}</b>${stars(mine.estrelas)}<small>${esc(mine.comentario || '')}</small></div></div>` : ''}
   ${vinculada ? '<button class="btn w" data-act="avaliar" style="margin:12px 0">Avaliar atendimento</button>' : '<p class="thx">Entre no clube desta loja para avaliar o atendimento.</p>'}
-  <div style="display:flex;justify-content:space-between"><b style="font-size:13px">Avaliações dos usuários</b><small style="color:#a69fb9">Mais recentes ▾</small></div>
+  <div style="display:flex;justify-content:space-between"><b style="font-size:13px">Avaliações dos usuários</b><small style="color:light-dark(#a69fb9,#9a90b4)">Mais recentes ▾</small></div>
   ${r.items.filter((x) => x !== mine).map((x, i) => `<div class="ritem"><span class="a" style="background:${['#FF6500', '#7022E8', '#3A0E8C', '#E8590C'][i % 4]}">${esc((x.cliente?.nome || 'C')[0])}</span><div><b style="font-size:13px">${esc(x.cliente?.nome || 'Cliente')}</b> ${stars(x.estrelas)}<small>${esc(x.comentario || '')}</small></div></div>`).join('') || '<p class="empty" style="padding:20px">Ainda sem avaliações.</p>'}</div>`;
   } else if (t === 'Agendar') {
     inner = servicos.map((s) => `<div class="prod"><span class="ph">${quadro(slug)}</span><span class="tx"><b>${esc(s.nome)}</b><small>${esc(s.duracao_min ? s.duracao_min + ' min' : '')}</small><span class="pr">${brl(s.preco)}</span></span></div>`).join('')
       + `<div style="padding:12px 16px"><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="/detalhe_do_parceiro.html?id=${Number(p.id)}&agendar=1">Escolher dia e horário</a></div>`;
   } else {
     inner = grupos[t].map((x) => { const k = 'p' + x.id; return `<div class="prod"><button class="ph" data-add="${Number(x.id)}" aria-label="Adicionar ${esc(x.nome)}">${imagem(x.imagem, quadro(slug))}</button><button class="tx" data-add="${Number(x.id)}" style="text-align:left"><b>${esc(x.nome)}</b><small>${esc(x.descricao || '')}</small><span class="pr">${brl(x.preco)}</span></button><button class="hrt ${S.fav.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favoritar">${ic('heart')}</button></div>`; }).join('')
-      + `<p style="font-size:12px;color:#a69fb9;padding:10px 16px">Toque no produto para adicionar ao carrinho.</p>`;
+      + `<p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);padding:10px 16px">Toque no produto para adicionar ao carrinho.</p>`;
   }
   const capas = [p.banner, ...L.promos.map((x) => x.imagem_url)].filter(imgOk).slice(0, 3);
   const slides = capas.length ? capas.map((u) => `<img src="${esc(u)}" alt="">`) : [faixa(slug)];
@@ -198,9 +198,9 @@ V.promo = () => {
   const grande = pr.destaque || pr.texto_curto || (Number(pr.desconto) ? `${Number(pr.desconto)}% OFF` : pr.titulo);
   return `<div class="ptop"><button class="kb" data-act="back" aria-label="Voltar">${ic('back')}</button><button class="hrt ${S.fav.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favoritar">${ic('heart')}</button><button class="kb o" data-act="share" aria-label="Compartilhar">${ic('share')}</button></div>
  <div class="body pbody"><div class="pimg">${imgOk(pr.imagem_url) ? `<img src="${esc(pr.imagem_url)}" alt="">` : faixa(slug)}<div class="tt">${esc(grande)}</div></div>
- <div class="pinfo"><h3>${esc(pr.titulo)}</h3><p>${esc(pr.descricao || '')}</p><p style="font-size:12px;color:#a69fb9">${esc(p.nome || '')} · válido até ${esc(pr.validade ? pr.validade.split('-').reverse().join('/') : 'enquanto durar')}</p></div>
+ <div class="pinfo"><h3>${esc(pr.titulo)}</h3><p>${esc(pr.descricao || '')}</p><p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4)">${esc(p.nome || '')} · válido até ${esc(pr.validade ? pr.validade.split('-').reverse().join('/') : 'enquanto durar')}</p></div>
  ${pg ? `<div class="prog ${pc < 30 ? 'lowf' : ''}"><span class="fill" style="width:${pc}%"></span><span class="lb"><b>${pg.current_points}</b>/${pg.required_points} Pontos acumulados</span></div>` : ''}
- <div style="padding:0 18px 18px">${pg?.reward_available ? '<button class="btn" data-act="myqr">Resgatar prêmio</button>' : '<button class="btn" data-act="myqr">Usar no balcão</button>'}<p style="font-size:12px;color:#a69fb9;text-align:center;margin-top:8px">Mostre seu QR Code no caixa para validar.</p></div></div>` + nav();
+ <div style="padding:0 18px 18px">${pg?.reward_available ? '<button class="btn" data-act="myqr">Resgatar prêmio</button>' : '<button class="btn" data-act="myqr">Usar no balcão</button>'}<p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);text-align:center;margin-top:8px">Mostre seu QR Code no caixa para validar.</p></div></div>` + nav();
 };
 
 V.msgs = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pt2" alt=""><div class="hi">Suas<b>Notificações</b></div></div><div class="body">${S.ntf.map((n) => {
@@ -215,7 +215,8 @@ V.perfil = () => {
  <div class="body"><div class="card o"><h4>${ic('gift')} Bônus de aniversário</h4><small>${niver ? `Seu aniversário: ${niver.split('-').reverse().slice(0, 2).join('/')}. No mês, os parceiros liberam presentes.` : 'Informe sua data de nascimento para ganhar presentes no seu mês.'}</small></div>
  <div class="card"><h4>Meus pontos</h4>${S.lojas.map((p) => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px"><span>${esc(p.nome)}</span><b>${pontosDe(p.id)?.current_points ?? p.meus_pontos ?? 0} pts</b></div>`).join('') || '<small>Entre no clube de uma loja para começar.</small>'}</div>
  <button class="mi" data-act="myqr">${ic('qr')}Meu QR Code</button><button class="mi" data-go="msgs">${ic('bell')}Notificações</button><button class="mi" data-go="pedidos">${ic('cart')}Meus pedidos</button><button class="mi" data-go="hist">${ic('chart')}Histórico de pontos</button><button class="mi" data-act="favs">${ic('heart')}Favoritos (${S.fav.length})</button>
- <label class="mi" style="cursor:default">${ic('cake')}<span style="flex:1">Aniversário</span><input type="date" id="niv" value="${esc(niver)}" ${niver ? 'disabled' : ''} style="font:14px Poppins;border:1px solid #ebe6f4;border-radius:8px;padding:4px"></label>
+ <label class="mi" style="cursor:default">${ic('cake')}<span style="flex:1">Aniversário</span><input type="date" id="niv" value="${esc(niver)}" ${niver ? 'disabled' : ''} style="font:14px Poppins;border:1px solid light-dark(#ebe6f4,#2e2738);border-radius:8px;padding:4px"></label>
+ <button class="mi" data-tdt-theme-toggle>${ic('user')}Tema claro ou escuro</button>
  <a class="mi" href="/privacidade.html" style="text-decoration:none;color:inherit">${ic('user')}Privacidade e termos</a>
  <button class="mi" data-act="sair">${ic('out')}Sair</button></div>` + nav();
 };
@@ -255,7 +256,7 @@ function rateSheet(id) {
   };
 }
 async function myQR() {
-  const d = layer('sheet', `<div><h3>Meu QR Code</h3><p>Mostre no caixa para o lojista registrar sua visita.</p><div class="qrw"><div id="qrc" style="width:180px;height:180px;display:grid;place-items:center;color:#a69fb9">Gerando…</div><b id="qcod" style="margin-top:10px;font:600 18px Fredoka;color:#3A0E8C"></b></div><button class="btn w" id="qx">Fechar</button></div>`);
+  const d = layer('sheet', `<div><h3>Meu QR Code</h3><p>Mostre no caixa para o lojista registrar sua visita.</p><div class="qrw"><div id="qrc" style="width:180px;height:180px;display:grid;place-items:center;color:light-dark(#a69fb9,#9a90b4)">Gerando…</div><b id="qcod" style="margin-top:10px;font:600 18px Fredoka;color:light-dark(#3A0E8C,#c4a5ff)"></b></div><button class="btn w" id="qx">Fechar</button></div>`);
   d.querySelector('#qx').onclick = () => d.remove();
   const { ok, d: r } = await api('/cliente/meu-qrcode');
   if (!ok) { d.querySelector('#qrc').textContent = 'QR indisponível agora.'; return; }

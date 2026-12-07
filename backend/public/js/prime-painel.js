@@ -158,7 +158,7 @@
   async function renderPanel() {
     const v = SECOES[S.view] ? S.view : 'dash';
     const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube" style="width:150px"><span>Painel do lojista</span></div>${ITENS.map(([k, i, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
-  <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
+  <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
     const rotulo = (ITENS.find(([k]) => k === v) || ITENS[0])[2];
     const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pt2" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
     const atalhos = [['dash', 'chart', 'Painel'], ['ped', 'cart', 'Pedidos'], ['qr', 'qr', 'QR'], ['cli', 'users', 'Clientes']];
@@ -171,7 +171,7 @@
   function abrirMenu() {
     const d = document.createElement('div');
     d.className = 'pmenu';
-    d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Menu da loja"><h3>Menu da loja</h3><div class="pgrade">${ITENS.map(([k, i, l]) => `<a href="#${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<a href="#sair">${ic('out')}<span>Sair</span></a></div><button type="button" class="btn w" data-fechar>Fechar</button></div>`;
+    d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Menu da loja"><h3>Menu da loja</h3><div class="pgrade">${ITENS.map(([k, i, l]) => `<a href="#${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<a href="#" data-tdt-theme-toggle>${ic('star')}<span>Mudar tema</span></a><a href="#sair">${ic('out')}<span>Sair</span></a></div><button type="button" class="btn w" data-fechar>Fechar</button></div>`;
     d.addEventListener('click', (ev) => { if (ev.target === d || ev.target.closest('[data-fechar]') || ev.target.closest('a')) d.remove(); });
     document.body.appendChild(d);
   }

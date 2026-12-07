@@ -4,23 +4,18 @@
 (function () {
   'use strict';
 
-  var KEY = 'tdt-theme';
+  var KEY = 'tdt-tema';
   var root = document.documentElement;
 
   function stored() {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
   }
 
-  function systemPrefersDark() {
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-
   function apply(theme) {
     root.setAttribute('data-theme', theme);
-    try { localStorage.setItem(KEY, theme); } catch (e) {}
 
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#17171c' : '#f6f6f8');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#17171c' : '#ffffff');
 
     document.querySelectorAll('[data-tdt-theme-icon]').forEach(function (el) {
       el.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
@@ -35,16 +30,18 @@
   }
 
   function toggle() {
-    apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    var tema = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(KEY, tema); } catch (e) {}
+    apply(tema);
   }
 
   /* 1. Tema antes da pintura (o script e sincrono no <head>). */
-  apply(stored() || (systemPrefersDark() ? 'dark' : 'light'));
+  apply(stored() || 'light');
   window.tdtToggleTheme = toggle;
 
   document.addEventListener('DOMContentLoaded', function () {
     /* 2. Botao de tema na app bar, sem precisar editar cada pagina. */
-    var actions = document.querySelector('.tdt-appbar__actions');
+    var actions = document.querySelector('.tdt-appbar__actions, .admin-header > div:last-child');
     if (actions && !actions.querySelector('.tdt-theme-btn')) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -55,8 +52,8 @@
       actions.insertBefore(btn, actions.firstChild);
     }
 
-    document.querySelectorAll('[data-tdt-theme-toggle]').forEach(function (el) {
-      el.addEventListener('click', toggle);
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-tdt-theme-toggle]')) { e.preventDefault(); toggle(); }
     });
 
     apply(root.getAttribute('data-theme') || 'light');
