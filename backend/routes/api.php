@@ -546,7 +546,6 @@ Route::middleware(['auth:sanctum', 'role.permission:revenda'])->prefix('revenda'
     Route::get('/me', [\App\Http\Controllers\RevendaController::class, 'meuSaldo']);
     Route::get('/empresas', [\App\Http\Controllers\RevendaController::class, 'minhasEmpresas']);
     Route::get('/comissoes', [\App\Http\Controllers\RevendaController::class, 'comissoes']);
-    Route::post('/empresas', [\App\Http\Controllers\RevendaController::class, 'criarEmpresa'])->middleware('rate.limit:20:1');
 });
 
 // Rotas do sistema de pontos (protegidas por Sanctum)

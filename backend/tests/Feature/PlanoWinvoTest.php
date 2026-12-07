@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\CompanySubscription;
 use App\Models\Empresa;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
@@ -68,20 +67,5 @@ class PlanoWinvoTest extends TestCase
 
         $this->assertSame(7900, $fatura->amount_cents);
         $this->assertSame(7900, $fatura->total_cents);
-    }
-
-    public function test_revenda_cria_empresa_com_o_plano_winvo_e_debita_79(): void
-    {
-        $revenda = User::factory()->create(['perfil' => 'revenda', 'status' => 'ativo', 'creditos' => 200]);
-        $token = $revenda->createToken('revenda')->plainTextToken;
-
-        $this->withHeaders(['Authorization' => "Bearer {$token}", 'Accept' => 'application/json'])
-            ->postJson('/api/revenda/empresas', ['nome' => 'Padaria Nova', 'email' => 'padaria.nova@example.test', 'senha' => 'segredo123'])
-            ->assertCreated()
-            ->assertJsonPath('data.saldo', 121);
-
-        $empresaId = (int) \Illuminate\Support\Facades\DB::table('empresas')->where('nome', 'Padaria Nova')->value('id');
-        $plano = CompanySubscription::query()->where('company_id', $empresaId)->first()->plan;
-        $this->assertSame('winvo', $plano->name);
     }
 }

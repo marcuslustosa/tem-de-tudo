@@ -11424,10 +11424,6 @@
         if (res.ok && data?.success !== false) {
           saldoAtual = Number(data?.data?.creditos || 0);
           if (saldoEl) saldoEl.textContent = brl(saldoAtual);
-          const linkEl = document.getElementById('revLink');
-          if (linkEl) linkEl.value = data?.data?.link || '';
-          const codigoEl = document.getElementById('revCodigo');
-          if (codigoEl) codigoEl.textContent = data?.data?.codigo_indicacao || '--';
           if (vencEl) {
             vencEl.textContent = data?.data?.vencimento
               ? `Seu acesso vence em ${formatDatePtBr(data.data.vencimento)}`
@@ -11447,19 +11443,6 @@
         const ativadas = document.getElementById('revAtivadasMes');
         if (ativadas) ativadas.textContent = String(dados.empresas_ativadas || 0);
       };
-
-      document.getElementById('revCopiar')?.addEventListener('click', async () => {
-        const link = document.getElementById('revLink')?.value || '';
-        if (!link) return;
-        try {
-          if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-            await navigator.share({ title: 'Prime Clube', text: 'Crie a conta da sua loja no Prime Clube', url: link });
-          } else {
-            await navigator.clipboard.writeText(link);
-            ui.message('Link copiado.', 'success');
-          }
-        } catch { /* a pessoa cancelou o compartilhamento */ }
-      });
 
       const loadEmpresas = async () => {
         const { res, data } = await api.request('/revenda/empresas', {}, { notify: false });
@@ -11489,91 +11472,6 @@
         }).join('');
       };
 
-      const openCreate = () => {
-        const overlay = document.createElement('div');
-        overlay.className = 'tdt-modal-overlay';
-        overlay.innerHTML = `
-          <div class="tdt-modal-dialog" role="dialog" aria-label="Novo estabelecimento">
-            <div class="tdt-section__head" style="margin-bottom:6px">
-              <h3 class="tdt-section__title" style="font-size:19px">Novo estabelecimento</h3>
-              <button type="button" data-close class="tdt-icon-btn" aria-label="Fechar" style="margin-left:auto">
-                <span class="material-symbols-outlined">close</span>
-              </button>
-            </div>
-            <p class="tdt-k__d" style="margin:0 0 16px">Saldo disponível: <b>${brl(saldoAtual)}</b>. O valor do plano é descontado na criação.</p>
-            <div style="display:grid;gap:12px">
-              <div class="tdt-field">
-                <label class="tdt-field__l" for="revNome">Nome do estabelecimento</label>
-                <input id="revNome" data-f="nome" class="tdt-input" placeholder="Ex.: Padaria do Bairro" />
-              </div>
-              <div class="tdt-field">
-                <label class="tdt-field__l" for="revEmail">E-mail de acesso</label>
-                <input id="revEmail" data-f="email" type="email" class="tdt-input" placeholder="empresa@exemplo.com" autocomplete="off" />
-              </div>
-              <div class="tdt-field">
-                <label class="tdt-field__l" for="revSenha">Senha</label>
-                <input id="revSenha" data-f="senha" type="password" class="tdt-input" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
-              </div>
-              <div class="tdt-field">
-                <label class="tdt-field__l" for="revTelefone">Telefone</label>
-                <input id="revTelefone" data-f="telefone" class="tdt-input" placeholder="(00) 00000-0000" />
-              </div>
-              <div class="tdt-field">
-                <label class="tdt-field__l" for="revDias">Validade do plano</label>
-                <select id="revDias" data-f="dias" class="tdt-select">
-                  ${[['30 dias', 30], ['3 meses', 90], ['6 meses', 180], ['12 meses', 365]]
-                    .map(([l, d]) => `<option value="${escapeHtml(d)}">${escapeHtml(l)}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-            <button type="button" data-save class="tdt-btn tdt-btn--block" style="margin-top:18px">
-              <span class="material-symbols-outlined">add_business</span> Criar estabelecimento</button>
-            <p data-msg class="ap-msg hidden"></p>
-          </div>`;
-        document.body.appendChild(overlay);
-
-        const close = () => overlay.remove();
-        overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-        overlay.querySelector('[data-close]')?.addEventListener('click', close);
-
-        const campo = (f) => overlay.querySelector(`[data-f="${f}"]`)?.value;
-        const msgEl = overlay.querySelector('[data-msg]');
-        const aviso = (texto, tom) => {
-          if (!msgEl) return;
-          msgEl.textContent = texto || '';
-          msgEl.className = texto ? `ap-msg ap-msg--${tom || 'error'}` : 'ap-msg hidden';
-        };
-
-        overlay.querySelector('[data-save]')?.addEventListener('click', async (ev) => {
-          const botao = ev.currentTarget;
-          const nome = (campo('nome') || '').trim();
-          const email = (campo('email') || '').trim();
-          const senha = campo('senha') || '';
-          if (!nome || !email || senha.length < 6) {
-            aviso('Preencha nome, e-mail e uma senha de pelo menos 6 caracteres.', 'error');
-            return;
-          }
-          botao.disabled = true;
-          const rotulo = botao.innerHTML;
-          botao.textContent = 'Criando...';
-          aviso('');
-          const body = { nome, email, senha, telefone: (campo('telefone') || '').trim(), dias: Number(campo('dias') || 30) };
-          const { res, data } = await api.request('/revenda/empresas', { method: 'POST', body: JSON.stringify(body) }, { notify: false });
-          if (res.ok && data?.success !== false) {
-            ui.message(data?.message || 'Estabelecimento criado.', 'success');
-            close();
-            await Promise.all([loadSaldo(), loadEmpresas(), loadComissoes()]);
-            return;
-          }
-          aviso(data?.message || 'Não foi possível criar o estabelecimento.', 'error');
-          botao.disabled = false;
-          botao.innerHTML = rotulo;
-        });
-
-        overlay.querySelector('[data-f="nome"]')?.focus();
-      };
-
-      document.getElementById('btnRevNovaEmpresa')?.addEventListener('click', openCreate);
       await Promise.all([loadSaldo(), loadEmpresas(), loadComissoes()]);
     },
   };

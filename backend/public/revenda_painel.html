@@ -48,28 +48,10 @@
 
   <main class="tdt-panelmain">
 
-    <!-- SALDO: e dele que sai o custo de cada estabelecimento criado, entao
-         fica no heroi, junto do botao que gasta esse saldo. -->
     <section class="tdt-hero">
       <div class="tdt-hero__label">Seu saldo</div>
       <h1 class="tdt-hero__title" id="revSaldo">R$ --</h1>
       <p class="tdt-hero__text" id="revVencimento">Carregando…</p>
-      <div class="tdt-hero__actions" style="grid-template-columns:minmax(0,1fr)">
-        <button id="btnRevNovaEmpresa" type="button" class="tdt-btn tdt-btn--light">
-          <span class="material-symbols-outlined">add_business</span> Cadastrar estabelecimento
-        </button>
-      </div>
-    </section>
-
-    <section class="tdt-panel" id="revIndicacao">
-      <h2 class="tdt-section__title">Seu link de indicação</h2>
-      <p class="tdt-k__d" style="margin:6px 0 12px">Quem criar a conta da loja por este link fica ligado a você.</p>
-      <div class="tdt-searchbar">
-        <span class="material-symbols-outlined tdt-searchbar__icon" aria-hidden="true">link</span>
-        <input id="revLink" type="text" readonly value="Carregando…" aria-label="Seu link de indicação" />
-        <button id="revCopiar" type="button">Copiar</button>
-      </div>
-      <p class="tdt-k__d" style="margin-top:10px">Código: <strong id="revCodigo">--</strong></p>
     </section>
 
     <section class="tdt-kgrid">
@@ -118,13 +100,13 @@
       <div id="revEmpresasEmpty" class="tdt-empty hidden">
         <div class="tdt-empty__icon"><span class="material-symbols-outlined">storefront</span></div>
         <p style="margin:0">Nenhum estabelecimento ainda.<br>
-          Toque em <b>Cadastrar</b> para criar o primeiro — o valor do plano sai do seu saldo.</p>
+          Quem cria a conta das lojas é o administrador.</p>
       </div>
 
       <div id="revEmpresasList" class="tdt-list"></div>
     </section>
   </main>
 
-  <script src="/dist/stitch-app.min.js?v=20261207-app103"></script>
+  <script src="/dist/stitch-app.min.js?v=20261207-app104"></script>
 </body>
 </html>

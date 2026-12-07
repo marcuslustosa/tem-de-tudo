@@ -51,15 +51,13 @@ class VendedorComissaoTest extends TestCase
         ], $extra));
     }
 
-    public function test_empresa_criada_pelo_vendedor_nasce_vinculada(): void
+    public function test_vendedor_nao_cria_empresa(): void
     {
-        $vendedor = $this->vendedor();
-
-        $this->withHeaders($this->como($vendedor))
+        $this->withHeaders($this->como($this->vendedor()))
             ->postJson('/api/revenda/empresas', ['nome' => 'Padaria Nova', 'email' => 'padaria.v@example.test', 'senha' => 'segredo123'])
-            ->assertCreated();
+            ->assertStatus(405);
 
-        $this->assertSame($vendedor->id, (int) Empresa::query()->where('nome', 'Padaria Nova')->value('revenda_id'));
+        $this->assertDatabaseMissing('users', ['email' => 'padaria.v@example.test']);
     }
 
     public function test_me_devolve_codigo_de_indicacao_estavel_e_gera_na_primeira_vez(): void
@@ -210,7 +208,7 @@ class VendedorComissaoTest extends TestCase
         $this->assertStringContainsString("get('vendedor')", $js);
         $this->assertStringContainsString("payload.codigo_vendedor = vendedor", $js);
         $this->assertStringContainsString("api.request('/revenda/comissoes'", $js);
-        foreach (['revLink', 'revCopiar', 'revComissaoMes', 'revAtivadasMes'] as $id) {
+        foreach (['revComissaoMes', 'revAtivadasMes'] as $id) {
             $this->assertStringContainsString("id=\"{$id}\"", $painel);
         }
     }
