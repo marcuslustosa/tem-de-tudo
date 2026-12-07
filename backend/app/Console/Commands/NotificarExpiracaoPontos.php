@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\ConfiguracoesPlataforma;
 use App\Mail\PointsExpirationWarningMail;
 use App\Models\User;
 use Carbon\Carbon;
@@ -9,7 +10,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 
 class NotificarExpiracaoPontos extends Command
 {
@@ -119,16 +119,8 @@ class NotificarExpiracaoPontos extends Command
 
     private function getDiasExpiracao(): int
     {
-        try {
-            $disk = Storage::disk('local');
-            if ($disk->exists('admin-settings.json')) {
-                $settings = json_decode($disk->get('admin-settings.json'), true);
-                $dias = (int) ($settings['points_expiration_days'] ?? 365);
-                return $dias > 0 ? $dias : 365;
-            }
-        } catch (\Exception $e) {
-            Log::warning('Não foi possível ler admin-settings.json, usando padrão 365 dias.', ['error' => $e->getMessage()]);
-        }
-        return 365;
+        $dias = (int) (ConfiguracoesPlataforma::ler()['points_expiration_days'] ?? 365);
+
+        return $dias > 0 ? $dias : 365;
     }
 }

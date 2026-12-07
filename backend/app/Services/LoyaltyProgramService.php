@@ -4,14 +4,13 @@ namespace App\Services;
 
 use App\Models\CompanyLoyaltyConfig;
 use App\Models\Empresa;
+use App\Support\ConfiguracoesPlataforma;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 
 class LoyaltyProgramService
 {
-    private const SETTINGS_FILE = 'admin-settings.json';
     private const DEFAULT_REDEEM_POINTS_PER_CURRENCY = 10;
     private const DEFAULT_MIN_REDEEM_POINTS = 50;
     private const DEFAULT_WELCOME_BONUS_POINTS = 0;
@@ -47,23 +46,7 @@ class LoyaltyProgramService
 
     public function settings(): array
     {
-        $defaults = $this->defaultSettings();
-        $disk = $this->disk();
-
-        if (!$disk->exists(self::SETTINGS_FILE)) {
-            return $defaults;
-        }
-
-        try {
-            $decoded = json_decode((string) $disk->get(self::SETTINGS_FILE), true);
-            if (!is_array($decoded)) {
-                return $defaults;
-            }
-
-            return array_merge($defaults, $decoded);
-        } catch (\Throwable) {
-            return $defaults;
-        }
+        return array_merge($this->defaultSettings(), ConfiguracoesPlataforma::ler($this->disk));
     }
 
     public function isClienteRegistrationAllowed(): bool
@@ -426,11 +409,6 @@ class LoyaltyProgramService
             'push_enabled' => true,
             'maintenance_mode' => false,
         ];
-    }
-
-    private function disk(): Filesystem
-    {
-        return $this->disk ?? Storage::disk('local');
     }
 
     private function companyConfig(?Empresa $empresa): ?CompanyLoyaltyConfig

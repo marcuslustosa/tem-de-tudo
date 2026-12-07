@@ -2,17 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ConfiguracoesPlataforma;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class AdminSettingsController extends Controller
 {
-    private function settingsFile(): string
-    {
-        return 'admin-settings.json';
-    }
-
     private function defaultSettings(): array
     {
         return [
@@ -52,37 +47,14 @@ class AdminSettingsController extends Controller
 
     private function readSettings(): array
     {
-        $disk = Storage::disk('local');
-        $file = $this->settingsFile();
         $defaults = $this->defaultSettings();
-
-        if (!$disk->exists($file)) {
-            $disk->put($file, json_encode($defaults, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            return $defaults;
-        }
-
-        $raw = $disk->get($file);
-        $decoded = json_decode($raw, true);
-        if (!is_array($decoded)) {
-            $disk->put($file, json_encode($defaults, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            return $defaults;
-        }
-
-        $settings = array_merge($defaults, $decoded);
+        $settings = array_merge($defaults, ConfiguracoesPlataforma::ler());
 
         if (preg_match('/^(tem\s*de\s*tudo|winvo|prime\s*tela)$/i', trim((string) $settings['platform_name']))) {
             $settings['platform_name'] = $defaults['platform_name'];
         }
 
         return $settings;
-    }
-
-    private function writeSettings(array $settings): void
-    {
-        Storage::disk('local')->put(
-            $this->settingsFile(),
-            json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
-        );
     }
 
     public function index(): JsonResponse
@@ -123,7 +95,7 @@ class AdminSettingsController extends Controller
             'updated_at' => now()->toISOString(),
         ]);
 
-        $this->writeSettings($updated);
+        ConfiguracoesPlataforma::salvar($updated);
 
         return response()->json([
             'success' => true,
