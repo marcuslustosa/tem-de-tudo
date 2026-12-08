@@ -45,7 +45,7 @@ class ResetPasswordMail extends Mailable
             with: [
                 'token' => $this->token,
                 'email' => $this->email,
-                'resetUrl' => url('/redefinir-senha?token=' . $this->token . '&email=' . urlencode($this->email)),
+                'resetUrl' => url('/reset_password.html?token=' . $this->token . '&email=' . urlencode($this->email)),
             ],
         );
     }

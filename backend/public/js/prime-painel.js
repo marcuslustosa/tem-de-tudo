@@ -88,10 +88,12 @@
 
     async fid() {
       const cartoes = (await carregar('cartoes', '/empresa/cartao-fidelidade')) || [];
+      const b = ((await carregar('adesao', '/empresa/bonus-adesao')) || [])[0];
       return `<h2>Programa de fidelidade</h2><p class="lead">Regras de pontos e prêmios da sua loja. Cada visita registrada = 1 ponto.</p>
   ${cartoes.map((c) => `<form class="box fP" data-id="${Number(c.id)}"><div class="g2" style="gap:10px"><label class="fl">Nome do prêmio<input name="r" value="${esc(c.recompensa_descricao)}" maxlength="80" required></label><label class="fl">Destaque<input name="t" value="${esc(c.titulo)}" maxlength="80" required></label></div>
   <div class="g2" style="gap:10px"><label class="fl">Pontos necessários<input name="m" type="number" min="1" max="500" value="${Number(c.pontos_necessarios || 10)}"></label><label class="fl">Descrição<input name="d" value="${esc(c.descricao)}" maxlength="280"></label></div><button class="btn">Salvar</button> <span class="chip ${c.ativo ? '' : 'o'}" style="margin-left:8px">${c.ativo ? 'Ativo' : 'Pausado'}</span></form>`).join('') || '<p class="vazio">Nenhum prêmio ainda.</p>'}
-  <button class="btn w" id="addP" style="margin-top:14px">+ Novo prêmio</button>`;
+  <button class="btn w" id="addP" style="margin-top:14px">+ Novo prêmio</button>
+  <form id="fB" class="box" data-id="${b ? Number(b.id) : ''}" style="margin-top:20px"><h3>Bônus de adesão</h3><p class="lead">Presente para quem entra no seu clube. Aparece quando o cliente abre a sua loja pela primeira vez e vale uma vez por pessoa.</p><label class="fl">O que o cliente ganha<input id="b1" value="${esc(b?.titulo)}" maxlength="80" placeholder="Ex.: Sobremesa grátis" required></label><label class="fl">Regras<input id="b2" value="${esc(b?.descricao)}" maxlength="280" placeholder="Ex.: Na primeira compra"></label><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="b3" ${!b || b.ativo ? 'checked' : ''}> Bônus ativo</label><button class="btn">Salvar bônus</button></form>`;
     },
 
     async menu() {
@@ -144,7 +146,8 @@
       return `<h2>Minha loja</h2><p class="lead">Logo e capa aparecem na lista, na página da loja e nos pop-ups. Use fotos reais do seu estabelecimento.</p>
   <div class="box"><h3>Logo</h3><div class="upl"><span class="pv">${imgOk(e.logo) ? `<img src="${esc(e.logo)}" alt="">` : ''}</span><label class="btn">Enviar logo<input type="file" accept="image/jpeg,image/png,image/webp" data-up="logo"></label>${e.logo ? '<button class="btn w" data-rm="logo" style="width:auto">Remover</button>' : ''}</div></div>
   <div class="box"><h3>Imagem de capa</h3><div class="upl"><span class="pv wide">${imgOk(e.banner) ? `<img src="${esc(e.banner)}" alt="">` : ''}</span><label class="btn">Enviar capa<input type="file" accept="image/jpeg,image/png,image/webp" data-up="banner"></label>${e.banner ? '<button class="btn w" data-rm="banner" style="width:auto">Remover</button>' : ''}</div></div>
-  <form id="fL" class="box"><h3>Dados</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="l1" value="${esc(e.nome)}" maxlength="255" required></label><label class="fl">Endereço<input id="l2" value="${esc(e.endereco)}" maxlength="500"></label></div><div class="g2" style="gap:10px"><label class="fl">WhatsApp<input id="l4" value="${esc(e.whatsapp)}" maxlength="30"></label><label class="fl">Instagram<input id="l3" value="${esc(e.instagram)}" maxlength="120"></label></div><label class="fl">Descrição<textarea id="l6" maxlength="1200" rows="3">${esc(e.descricao)}</textarea></label><label class="fl">Cor da marca<input id="l5" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(e.cor_marca || '') ? e.cor_marca : '#7022E8')}" style="height:46px;padding:4px"></label><button class="btn">Salvar dados</button></form>`;
+  <form id="fL" class="box"><h3>Dados</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="l1" value="${esc(e.nome)}" maxlength="255" required></label><label class="fl">Endereço<input id="l2" value="${esc(e.endereco)}" maxlength="500"></label></div><div class="g2" style="gap:10px"><label class="fl">WhatsApp<input id="l4" value="${esc(e.whatsapp)}" maxlength="30"></label><label class="fl">Instagram<input id="l3" value="${esc(e.instagram)}" maxlength="120"></label></div><label class="fl">Descrição<textarea id="l6" maxlength="1200" rows="3">${esc(e.descricao)}</textarea></label><label class="fl">Cor da marca<input id="l5" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(e.cor_marca || '') ? e.cor_marca : '#7022E8')}" style="height:46px;padding:4px"></label><button class="btn">Salvar dados</button></form>
+  <div class="box"><h3>Localização no mapa</h3><p class="lead">${e.latitude != null ? 'Localização salva. A loja aparece em "perto de você".' : 'Ainda sem localização: a loja não aparece em "perto de você".'} Toque no botão estando dentro da loja.</p><button type="button" class="btn" data-geo>Usar minha localização</button></div>`;
     },
 
     async qr() {
@@ -158,7 +161,7 @@
   async function renderPanel() {
     const v = SECOES[S.view] ? S.view : 'dash';
     const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube" style="width:150px"><span>Painel do lojista</span></div>${ITENS.map(([k, i, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
-  <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
+  <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="/minha_conta.html">E-mail e senha</a><a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
     const rotulo = (ITENS.find(([k]) => k === v) || ITENS[0])[2];
     const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pt2" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
     const atalhos = [['dash', 'chart', 'Painel'], ['ped', 'cart', 'Pedidos'], ['qr', 'qr', 'QR'], ['cli', 'users', 'Clientes']];
@@ -171,13 +174,25 @@
   function abrirMenu() {
     const d = document.createElement('div');
     d.className = 'pmenu';
-    d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Menu da loja"><h3>Menu da loja</h3><div class="pgrade">${ITENS.map(([k, i, l]) => `<a href="#${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<a href="#" data-tdt-theme-toggle>${ic('star')}<span>Mudar tema</span></a><a href="#sair">${ic('out')}<span>Sair</span></a></div><button type="button" class="btn w" data-fechar>Fechar</button></div>`;
+    d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Menu da loja"><h3>Menu da loja</h3><div class="pgrade">${ITENS.map(([k, i, l]) => `<a href="#${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<a href="/minha_conta.html">${ic('users')}<span>E-mail e senha</span></a><a href="#" data-tdt-theme-toggle>${ic('star')}<span>Mudar tema</span></a><a href="#sair">${ic('out')}<span>Sair</span></a></div><button type="button" class="btn w" data-fechar>Fechar</button></div>`;
     d.addEventListener('click', (ev) => { if (ev.target === d || ev.target.closest('[data-fechar]') || ev.target.closest('a')) d.remove(); });
     document.body.appendChild(d);
   }
 
+  function salvarLocalizacao() {
+    if (!navigator.geolocation) { ptoast('Este aparelho não informa a localização.'); return; }
+    ptoast('Buscando sua localização…');
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+      const { ok, d } = await api('/empresa/perfil', { method: 'PUT', body: { empresa_latitude: coords.latitude, empresa_longitude: coords.longitude } });
+      if (!ok) { ptoast(erroDe(d, 'Não foi possível salvar a localização.')); return; }
+      const perfil = await api('/empresa/perfil'); S.empresa = perfil.d?.data?.empresa || S.empresa;
+      ptoast('Localização salva.'); renderPanel();
+    }, (erro) => ptoast(erro.code === 1 ? 'Permita o acesso à localização no navegador.' : 'Não consegui obter a localização.'), { enableHighAccuracy: true, timeout: 15000 });
+  }
+
   pn.addEventListener('click', async (e) => {
     if (e.target.closest('[data-menu]')) { abrirMenu(); return; }
+    if (e.target.closest('[data-geo]')) { salvarLocalizacao(); return; }
     const b = e.target.closest('[data-rm],#addP,[data-enviar],[data-pausar],[data-excluir],[data-pedido]');
     if (!b) return;
     if (b.dataset.rm) {
@@ -262,6 +277,14 @@
       const foto = f.querySelector('#m5').files[0];
       if (foto && d?.produto?.id) { const fd = new FormData(); fd.append('image', foto); await api(`/empresa/produtos/${d.produto.id}/imagem`, { method: 'POST', body: fd }); }
       ptoast('Produto adicionado ao cardápio.'); limpar('produtos'); renderPanel();
+      return;
+    }
+    if (f.id === 'fB') {
+      const corpo = { titulo: q('#b1'), descricao: q('#b2') || null, ativo: f.querySelector('#b3').checked };
+      const { ok, d } = await api(`/empresa/bonus-adesao${f.dataset.id ? `/${f.dataset.id}` : ''}`, { method: f.dataset.id ? 'PUT' : 'POST', body: corpo });
+      fim();
+      if (!ok) { ptoast(erroDe(d, 'Não foi possível salvar o bônus.')); return; }
+      ptoast('Bônus de adesão salvo.'); limpar('adesao'); renderPanel();
       return;
     }
     if (f.id === 'fL') {

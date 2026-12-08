@@ -65,6 +65,15 @@ async function carregarBase() {
   S.promos = (promos.d?.data || []).filter((p) => p.viewer_status !== 'redeemed');
   S.ntf = ntf.d?.data?.data || ntf.d?.data || [];
   S.banners = (banners.d?.data || []).filter((b) => imgOk(b.image_url));
+  S.atualizadoEm = Date.now();
+}
+
+// Promoção nova precisa aparecer sem fechar o app.
+async function atualizarSeAntigo() {
+  if (!token() || Date.now() - (S.atualizadoEm || 0) < 15000) return;
+  await carregarBase();
+  S.loja = {};
+  if (S.view === 'loja') abrirLoja(S.arg); else if (['home', 'lojas', 'msgs'].includes(S.view)) render(true);
 }
 
 /* ---------- partes de tela ---------- */
@@ -121,6 +130,7 @@ V.home = () => {
   const outras = S.destaque;
   const vazio = !lojas.length ? `<p class="empty">Você ainda não está em nenhum clube.<br>Leia o QR Code no balcão de uma loja para começar a ganhar pontos.</p>` : '';
   return hdr() + `<div class="qrt"><button data-act="scan">${ic('qr')} Ler QR Code</button><button data-act="myqr">${ic('qr')} Meu QR Code</button></div>
+ ${temPush() && Notification.permission === 'default' ? `<button class="mi" data-act="push" style="flex:none">${ic('bell')}Ativar notificações para receber as promoções</button>` : ''}
  <div class="body"><div class="lst">${vazio}${lojas.slice(0, 4).map((p, i) => row(p, i)).join('')}${anuncio()}${lojas.slice(4).map((p, i) => row(p, i + 4)).join('')}${outras.map((p, i) => row(p, lojas.length + i + 10, false)).join('')}</div></div>` + nav();
 };
 
@@ -156,7 +166,8 @@ V.loja = () => {
   const card = L.info.cartao_fidelidade;
   let inner = '';
   if (t === 'Promoções') {
-    inner = `<div class="pgrid">${L.promos.map((pr) => cartaoPromo({ ...pr, empresa: { nome: p.nome, categoria_slug: p.ramo } }, p)).join('')}</div>`
+    inner = (L.bonus ? `<div class="card o" style="margin-bottom:12px"><h4>${ic('gift')} Bônus de adesão: ${esc(L.bonus.titulo)}</h4><small>${esc(L.bonus.descricao || (L.bonus.vinculado ? 'Mostre seu QR Code no caixa.' : 'Entre no clube para ganhar.'))}</small></div>` : '')
+      + `<div class="pgrid">${L.promos.map((pr) => cartaoPromo({ ...pr, empresa: { nome: p.nome, categoria_slug: p.ramo } }, p)).join('')}</div>`
       + (card ? `<div class="card" style="margin-bottom:6px"><h4>${esc(card.regra_ganho || 'Ganhe 1 ponto a cada visita')}</h4><small>${vinculada ? `${pg ? `${pg.current_points}/${pg.required_points} pontos · ` : ''}Prêmio: ${esc(card.recompensa_descricao)}` : `Leia o QR Code no balcão da ${esc(p.nome)} ou entre no clube agora.`}</small><div class="mini"><i style="width:${pg ? Math.min(100, pg.percentage || 0) : 0}%"></i></div>${vinculada ? '' : `<button class="btn" data-act="vincular" style="margin-top:12px">Entrar no clube</button>`}</div>` : '')
       + (!L.promos.length && !card ? '<p class="empty">Esta loja ainda não publicou promoções.</p>' : '');
   } else if (t === 'Avaliações') {
@@ -216,7 +227,9 @@ V.perfil = () => {
  <div class="card"><h4>Meus pontos</h4>${S.lojas.map((p) => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px"><span>${esc(p.nome)}</span><b>${pontosDe(p.id)?.current_points ?? p.meus_pontos ?? 0} pts</b></div>`).join('') || '<small>Entre no clube de uma loja para começar.</small>'}</div>
  <button class="mi" data-act="myqr">${ic('qr')}Meu QR Code</button><button class="mi" data-go="msgs">${ic('bell')}Notificações</button><button class="mi" data-go="pedidos">${ic('cart')}Meus pedidos</button><button class="mi" data-go="hist">${ic('chart')}Histórico de pontos</button><button class="mi" data-act="favs">${ic('heart')}Favoritos (${S.fav.length})</button>
  <label class="mi" style="cursor:default">${ic('cake')}<span style="flex:1">Aniversário</span><input type="date" id="niv" value="${esc(niver)}" ${niver ? 'disabled' : ''} style="font:14px Poppins;border:1px solid light-dark(#ebe6f4,#2e2738);border-radius:8px;padding:4px"></label>
+ <button class="mi" data-act="push">${ic('bell')}Ativar notificações neste aparelho</button>
  <button class="mi" data-tdt-theme-toggle>${ic('user')}Tema claro ou escuro</button>
+ <a class="mi" href="/minha_conta.html" style="text-decoration:none;color:inherit">${ic('user')}E-mail e senha</a>
  <a class="mi" href="/privacidade.html" style="text-decoration:none;color:inherit">${ic('user')}Privacidade e termos</a>
  <button class="mi" data-act="sair">${ic('out')}Sair</button></div>` + nav();
 };
@@ -225,7 +238,32 @@ V.pedidos = () => `<div class="ptop"><button class="kb" data-go="perfil" aria-la
 
 V.hist = () => `<div class="ptop"><button class="kb" data-go="perfil" aria-label="Voltar">${ic('back')}</button><b style="font:600 16px Fredoka">Histórico de pontos</b><span style="width:40px"></span></div><div class="body">${(S.hist || []).map((h) => `<div class="msg"><span class="th" style="display:grid;place-items:center;background:var(--lav);color:var(--r)">${ic('star')}</span><span style="flex:1"><b>${esc(h.empresa?.nome || h.empresa_nome || 'Loja')}</b><small>${esc(h.descricao || '')}</small></span><b style="color:${Number(h.pontos) < 0 ? '#c92a2a' : 'var(--o)'}">${Number(h.pontos) > 0 ? '+' : ''}${Number(h.pontos || 0)}</b></div>`).join('') || (S.hist ? '<p class="empty">Ainda sem movimentação.</p>' : '<p class="carregando">Carregando…</p>')}</div>` + nav();
 
+/* ---------- notificações no aparelho ---------- */
+const temPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const chavePush = (t) => Uint8Array.from(atob((t + '='.repeat((4 - (t.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function ativarPush(pedir) {
+  if (!temPush()) { if (pedir) toast('Para receber avisos no iPhone, adicione o app à tela de início e abra por lá.'); return; }
+  try {
+    const permissao = pedir ? await Notification.requestPermission() : Notification.permission;
+    if (permissao !== 'granted') { if (pedir) toast('Notificações bloqueadas. Libere nos ajustes do aparelho.'); return; }
+    const { d } = await api('/push/public-key');
+    if (!d?.configured) return;
+    await navigator.serviceWorker.register('/sw-push.js');
+    const reg = await navigator.serviceWorker.ready;
+    const assinatura = await reg.pushManager.getSubscription()
+      || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chavePush(d.vapidPublicKey) });
+    const { ok } = await api('/push/subscribe', { method: 'POST', body: assinatura.toJSON() });
+    if (pedir) { toast(ok ? 'Notificações ativadas.' : 'Não foi possível ativar agora.'); render(true); }
+  } catch { if (pedir) toast('Não foi possível ativar as notificações.'); }
+}
+
 /* ---------- popups ---------- */
+function bonusPop(p, bonus, vinculado) {
+  const d = layer('pop', `<div role="dialog" aria-modal="true"><div class="wl"><div>${logoDe(p)}</div></div>
+ <div class="pb" style="padding-top:16px"><h3>Bônus de adesão: ${esc(bonus.titulo)}</h3><p>${esc(bonus.descricao || '')}</p><p>${vinculado ? 'Mostre seu QR Code no caixa para usar.' : 'Entre no clube desta loja para ganhar.'}</p></div>
+ <div class="pf"><span></span><button class="ok">OK</button></div></div>`);
+  d.querySelector('.ok').onclick = () => d.remove();
+}
 function ntfPop(n) {
   const img = n.payload?.imagem;
   const d = layer('pop', `<div role="dialog" aria-modal="true"><div class="ban">${imgOk(img) ? `<img src="${esc(img)}" alt="">` : faixa('oferta')}<div class="bt"><small>NOVIDADE</small><b>${esc((n.title || '').split(' ').slice(0, 3).join(' '))}</b></div></div>
@@ -238,7 +276,7 @@ function welcome(p) {
   const d = layer('pop', `<div role="dialog" aria-modal="true"><div class="wl"><div>${logoDe(p)}</div></div>
  <div class="pb" style="padding-top:16px"><h3>Bem-vindo ao programa de fidelidade ${esc(p.nome)}</h3><p>Pronto! A cada visita você ganha pontos. Mostre seu QR Code no caixa.</p></div>
  <div class="pf"><span></span><button class="ok">OK</button></div></div>`);
-  d.querySelector('.ok').onclick = () => d.remove();
+  d.querySelector('.ok').onclick = () => { d.remove(); if (temPush() && Notification.permission === 'default') ativarPush(true); };
 }
 function rateSheet(id) {
   const p = lojaPorId(id) || { nome: 'a loja' };
@@ -306,6 +344,7 @@ async function rota() {
   render();
   scr.querySelector('.body')?.scrollTo(0, 0);
   if (S.view === 'loja') abrirLoja(arg);
+  if (['home', 'lojas', 'loja', 'msgs'].includes(S.view)) atualizarSeAntigo();
   if (S.view === 'busca' && !S.cats) api('/categorias').then(({ d }) => { S.cats = d?.data || []; if (S.view === 'busca') render(true); });
   if (S.view === 'pedidos') api('/cliente/pedidos').then(({ d }) => { S.pedidos = d?.data || []; if (S.view === 'pedidos') render(true); });
   if (S.view === 'hist') api('/pontos/historico').then(({ d }) => { S.hist = d?.data?.data || d?.data || []; if (S.view === 'hist') render(true); });
@@ -313,11 +352,18 @@ async function rota() {
 async function abrirLoja(id) {
   if (!id) return;
   if (!S.loja[id]) {
-    const [info, promos, produtos, aval] = await Promise.all([api(`/empresas/${id}`), api(`/empresas/${id}/promocoes`), api(`/empresas/${id}/produtos`), api(`/empresas/${id}/avaliacoes`)]);
+    const [info, promos, produtos, aval, adesao] = await Promise.all([api(`/empresas/${id}`), api(`/empresas/${id}/promocoes`), api(`/empresas/${id}/produtos`), api(`/empresas/${id}/avaliacoes`), api(`/cliente/bonus-adesao/disponivel/${id}`)]);
     if (!info.ok) { toast('Loja indisponível.'); go('home'); return; }
     S.loja[id] = { info: info.d.data, promos: (promos.d?.data || []).filter((p) => p.viewer_status !== 'redeemed'), produtos: produtos.d?.data || [], aval: aval.d?.data || { summary: {}, items: [] } };
+    const a = adesao.d?.data;
+    if (a?.bonus?.status === 'available' && ['available', 'not_linked'].includes(a.status)) {
+      S.loja[id].bonus = { ...a.bonus, vinculado: a.status === 'available' };
+    }
   }
-  if (S.view === 'loja' && String(S.arg) === String(id)) render(true);
+  if (S.view !== 'loja' || String(S.arg) !== String(id)) return;
+  render(true);
+  const bonus = S.loja[id].bonus;
+  if (bonus && !localStorage.getItem(`prime_bonus_${bonus.id}`)) { localStorage.setItem(`prime_bonus_${bonus.id}`, '1'); bonusPop(S.loja[id].info, bonus, bonus.vinculado); }
 }
 
 async function buscar() {
@@ -353,6 +399,7 @@ async function entrar(resposta) {
   const pendente = (localStorage.getItem('tem_de_tudo_pending_company_qr') || '').trim();
   if (pendente) { location.href = '/vincular_empresa.html?code=' + encodeURIComponent(pendente); return true; }
   await carregarBase();
+  ativarPush(false);
   location.replace('#home');
   return true;
 }
@@ -431,6 +478,7 @@ scr.addEventListener('click', async (e) => {
     case 'avaliar': rateSheet(S.arg); break;
     case 'favs': toast(`Você tem ${S.fav.length} favorito(s). Toque no coração dos produtos e promoções para guardar.`); break;
     case 'sair': sair(); break;
+    case 'push': ativarPush(true); break;
     case 'tel': if (L.telefone) location.href = 'tel:' + so(L.telefone); else toast('Telefone não informado.'); break;
     case 'map': if (L.endereco) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(L.endereco), '_blank', 'noopener'); break;
     case 'share': { const url = location.origin + '/app.html#loja/' + (L.id || ''); if (navigator.share) navigator.share({ title: L.nome || 'Prime Clube', url }).catch(() => null); else { navigator.clipboard?.writeText(url); toast('Link copiado!'); } break; }
@@ -450,11 +498,13 @@ scr.addEventListener('click', async (e) => {
 /* ---------- início ---------- */
 (async function iniciar() {
   window.addEventListener('hashchange', rota);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarSeAntigo(); });
   if (token()) {
     let u = null; try { u = JSON.parse(localStorage.getItem(USUARIO) || 'null'); } catch { u = null; }
     const perfil = String(u?.perfil || '').toLowerCase();
     if (DESTINO_POR_PERFIL[perfil]) { location.replace(DESTINO_POR_PERFIL[perfil]); return; }
     await carregarBase();
+    ativarPush(false);
   }
   if (!location.hash) location.replace(token() ? '#home' : '#splash');
   rota();

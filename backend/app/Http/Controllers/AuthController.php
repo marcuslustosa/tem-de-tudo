@@ -1232,6 +1232,14 @@ class AuthController extends Controller
                 'email' => 'required|email'
             ]);
 
+            // Sem servidor de e-mail o link iria para o log; avisa em vez de fingir que enviou.
+            if (app()->environment('production') && in_array(config('mail.default'), ['log', 'array'], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'O envio de e-mail ainda não está disponível. Fale com a equipe Prime Clube.',
+                ], 503);
+            }
+
             $user = User::where('email', $request->email)->first();
 
             if (!$user) {
@@ -1310,13 +1318,16 @@ class AuthController extends Controller
             ->where('email', $request->email)
             ->first();
 
-        if (!$record || !Hash::check($request->token, $record->token)) {
+        $vencido = $record && \Carbon\Carbon::parse($record->created_at)->lt(now()->subMinutes(60));
+
+        if (!$record || $vencido || !Hash::check($request->token, $record->token)) {
             return response()->json(['success' => false, 'message' => 'Token inválido ou expirado.'], 422);
         }
 
         $user = User::where('email', $request->email)->firstOrFail();
         $user->password = $request->password;
         $user->save();
+        $user->tokens()->delete();
 
         DB::table('password_reset_tokens')->where('email', $request->email)->delete();
 
@@ -1365,6 +1376,7 @@ class AuthController extends Controller
                 'nome' => 'sometimes|string|max:255',
                 'email' => 'sometimes|email|unique:users,email,' . $user->id,
                 'telefone' => 'sometimes|string|max:20',
+                'current_password' => 'sometimes|string',
                 // CPF e data_nascimento NÃO podem ser alterados pelo próprio cliente.
                 // Apenas admins podem alterar via PUT /admin/usuarios/{id}/dados-sensiveis
             ]);
@@ -1373,6 +1385,16 @@ class AuthController extends Controller
             // mesmo que o cliente tente enviá-los manualmente.
             $camposBloqueados = ['cpf', 'data_nascimento', 'perfil', 'nivel', 'pontos'];
             $safe = array_diff_key(array_filter($validatedData), array_flip($camposBloqueados));
+            unset($safe['current_password']);
+
+            if (isset($safe['email'])) {
+                $safe['email'] = mb_strtolower(trim($safe['email']));
+                if ($safe['email'] !== mb_strtolower((string) $user->email)
+                    && !Hash::check((string) $request->input('current_password'), $user->password)) {
+                    return response()->json(['success' => false, 'message' => 'Informe a senha atual para trocar o e-mail.'], 422);
+                }
+            }
+
             $user->update($safe);
 
             Log::info('Perfil atualizado com sucesso', [

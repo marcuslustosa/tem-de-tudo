@@ -166,12 +166,10 @@ Route::get('/descobrir', [\App\Http\Controllers\DescobrirController::class, 'ind
 Route::get('/descobrir/promocoes', [\App\Http\Controllers\DescobrirController::class, 'promocoes'])->middleware('throttle:60,1');
 Route::get('/empresas', [EmpresaController::class, 'listEmpresas'])
     ->middleware('cache.response:300'); // 5 minutos
-Route::get('/empresas/{id}', [EmpresaController::class, 'getEmpresa'])
-    ->middleware('cache.response:600'); // 10 minutos
+Route::get('/empresas/{id}', [EmpresaController::class, 'getEmpresa']);
 Route::get('/qrcode/empresa/{code}', [EmpresaController::class, 'getEmpresaByQrCode'])
     ->middleware('cache.response:60');
-Route::get('/empresas/{id}/promocoes', [EmpresaController::class, 'getEmpresaPromocoes'])
-    ->middleware('cache.response:600'); // 10 minutos
+Route::get('/empresas/{id}/promocoes', [EmpresaController::class, 'getEmpresaPromocoes']);
 Route::get('/empresas/{id}/avaliacoes', [AvaliacaoController::class, 'listarPorEmpresa'])
     ->middleware('cache.response:300');
 
