@@ -92,6 +92,23 @@ class CartaoFidelidadeController extends Controller
         ]);
     }
 
+    public function destroy(int $id): JsonResponse
+    {
+        $card = CartaoFidelidade::query()->find($id);
+        if (!$card) {
+            return $this->cartaoNaoEncontrado();
+        }
+
+        if (!$this->canAccessCard(Auth::user(), $card)) {
+            return $this->forbidden('Voce nao pode remover este cartao fidelidade.');
+        }
+
+        $this->cartaoService->saveCard($card->empresa, ['ativo' => false], $card);
+        $card->delete();
+
+        return response()->json(['success' => true, 'message' => 'Cartão excluído.']);
+    }
+
     public function toggle(Request $request, int $id): JsonResponse
     {
         $card = CartaoFidelidade::query()->find($id);

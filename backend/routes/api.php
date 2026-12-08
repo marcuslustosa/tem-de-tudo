@@ -451,6 +451,7 @@ Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.chec
     Route::post('/cartao-fidelidade', [CartaoFidelidadeController::class, 'store'])->middleware('rate.limit:10:1');
     Route::get('/cartao-fidelidade/{id}', [CartaoFidelidadeController::class, 'show']);
     Route::put('/cartao-fidelidade/{id}', [CartaoFidelidadeController::class, 'update'])->middleware('rate.limit:10:1');
+    Route::delete('/cartao-fidelidade/{id}', [CartaoFidelidadeController::class, 'destroy'])->middleware('rate.limit:10:1');
     Route::patch('/cartao-fidelidade/{id}/toggle', [CartaoFidelidadeController::class, 'toggle'])->middleware('rate.limit:10:1');
     Route::post('/cartao-fidelidade/{id}/clientes/{cliente_id}/adicionar-ponto', [CartaoFidelidadeController::class, 'adicionarPonto'])->middleware('rate.limit:20:1');
     Route::post('/cartao-fidelidade/{id}/clientes/{cliente_id}/resgatar', [CartaoFidelidadeController::class, 'resgatar'])->middleware('rate.limit:20:1');

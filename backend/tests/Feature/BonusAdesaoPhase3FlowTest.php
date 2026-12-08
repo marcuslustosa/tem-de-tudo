@@ -334,6 +334,22 @@ class BonusAdesaoPhase3FlowTest extends TestCase
             ->assertJsonPath('success', false);
     }
 
+    public function test_quem_ja_resgatou_nao_ganha_de_novo_quando_a_loja_troca_o_bonus(): void
+    {
+        [, $empresa] = $this->makeActiveCompany();
+        $dados = ['empresa_id' => $empresa->id, 'descricao' => 'x', 'tipo_desconto' => 'valor_fixo', 'valor_desconto' => 0, 'limite_por_cliente' => 1, 'tipo' => BonusAdesao::TYPE_ADHESION_BONUS];
+        $antigo = BonusAdesao::query()->create($dados + ['titulo' => 'Antigo', 'ativo' => false, 'ordem' => 1]);
+        BonusAdesao::query()->create($dados + ['titulo' => 'Novo', 'ativo' => true, 'ordem' => 2]);
+
+        $cliente = User::factory()->create(['perfil' => 'cliente', 'status' => 'ativo']);
+        InscricaoEmpresa::query()->create(['user_id' => $cliente->id, 'empresa_id' => $empresa->id, 'data_inscricao' => now()]);
+        BonusAdesaoResgate::query()->create(['bonus_id' => $antigo->id, 'empresa_id' => $empresa->id, 'user_id' => $cliente->id, 'status' => BonusAdesaoResgate::STATUS_REDEEMED, 'resgatado' => true, 'pontos' => 0]);
+
+        $this->withHeaders($this->authHeaders($cliente->createToken('t')->plainTextToken))
+            ->getJson("/api/cliente/bonus-adesao/disponivel/{$empresa->id}")
+            ->assertJsonPath('data.status', BonusAdesaoResgate::STATUS_REDEEMED);
+    }
+
     private function authHeaders(string $token): array
     {
         return [

@@ -233,7 +233,6 @@ class BonusAdesaoService
         try {
             DB::transaction(function () use ($bonus, $empresa, $customer, $validator, $inscricao, $timestamp): void {
                 $duplicate = BonusAdesaoResgate::query()
-                    ->where('bonus_id', $bonus->id)
                     ->where('empresa_id', $bonus->empresa_id)
                     ->where('user_id', $customer->id)
                     ->lockForUpdate()
@@ -330,7 +329,6 @@ class BonusAdesaoService
     private function findResgate(BonusAdesao $bonus, User $customer): ?BonusAdesaoResgate
     {
         return BonusAdesaoResgate::query()
-            ->where('bonus_id', $bonus->id)
             ->where('empresa_id', $bonus->empresa_id)
             ->where('user_id', $customer->id)
             ->where('status', BonusAdesaoResgate::STATUS_REDEEMED)

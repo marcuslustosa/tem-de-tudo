@@ -17,8 +17,18 @@ class AdminCriaVariasEmpresasTest extends TestCase
 
         foreach (['um', 'dois'] as $n) {
             $this->withHeaders($cabecalhos)
-                ->postJson('/api/admin/empresas', ['nome' => "Loja {$n}", 'email' => "{$n}@loja.test", 'senha' => 'segredo123'])
+                ->postJson('/api/admin/empresas', ['nome' => "Loja {$n}", 'email' => "{$n}@loja.test", 'senha' => 'segredo123', 'endereco' => 'Rua das Flores, 10, Salvador'])
                 ->assertCreated();
         }
+    }
+
+    public function test_empresa_sem_endereco_e_recusada(): void
+    {
+        $admin = User::factory()->create(['perfil' => 'admin', 'status' => 'ativo']);
+
+        $this->withHeaders(['Authorization' => 'Bearer ' . $admin->createToken('t')->plainTextToken])
+            ->postJson('/api/admin/empresas', ['nome' => 'Loja', 'email' => 'x@loja.test', 'senha' => 'segredo123'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('endereco');
     }
 }

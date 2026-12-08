@@ -5,9 +5,11 @@ namespace App\Models;
 use App\Models\Concerns\PgSafeBooleans;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CartaoFidelidade extends Model
 {
+    use SoftDeletes;
     use HasFactory, PgSafeBooleans;
 
     protected $table = 'cartoes_fidelidade';

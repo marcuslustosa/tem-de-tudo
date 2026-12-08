@@ -69,7 +69,7 @@ class CartaoFidelidadeService
         $data = [
             'empresa_id' => $empresa->id,
             'titulo' => $titulo,
-            'descricao' => $descricao,
+            'descricao' => $descricao ?? '',
             'meta_pontos' => $pontosNecessarios,
             'recompensa' => $recompensaDescricao,
             'ativo' => $ativo,

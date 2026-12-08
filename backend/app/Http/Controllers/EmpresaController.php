@@ -1415,6 +1415,7 @@ class EmpresaController extends Controller
             'email' => 'required|email|max:190',
             'senha' => 'required|string|min:6|max:100',
             'telefone' => 'nullable|string|max:40',
+            'endereco' => 'required|string|min:5|max:500',
             'plano_id' => 'nullable|integer|exists:subscription_plans,id',
             'dias' => 'nullable|integer|in:30,60,90,180,365',
         ]);
@@ -1448,7 +1449,7 @@ class EmpresaController extends Controller
                 $empresaData = [
                     'nome' => trim($validated['nome']),
                     'ramo' => 'geral',
-                    'endereco' => 'Nao informado',
+                    'endereco' => trim($validated['endereco']),
                     'telefone' => $validated['telefone'] ?? '-',
                     'cnpj' => null,
                     'owner_id' => $user->id,

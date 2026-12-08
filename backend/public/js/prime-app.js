@@ -139,7 +139,14 @@ function cartaoPromo(pr, p) {
   const pg = pontosDe(pr.empresa_id || p?.id);
   return `<button class="pcard" data-promo="${Number(pr.id)}">${imgOk(pr.imagem_url) ? `<img class="bg" src="${esc(pr.imagem_url)}" alt="" loading="lazy">` : faixa(slug)}${pg ? `<span class="pt">${pg.current_points}/${pg.required_points} pts</span>` : ''}<span class="ov"><b>${esc(pr.titulo)}</b><small>${esc(pr.empresa?.nome || p?.nome || '')}</small></span></button>`;
 }
-V.lojas = () => hdr() + `<div class="ttl">Promoções perto de você</div><div class="body"><div class="pgrid">${S.promos.map((pr) => cartaoPromo(pr)).join('')}</div>${S.promos.length ? '' : '<p class="empty">Nenhuma promoção agora. Entre no clube das lojas para receber as ofertas.</p>'}<div style="height:16px"></div></div>` + nav();
+V.lojas = () => {
+  const p = S.perto;
+  let corpo = '<p class="carregando">Procurando lojas perto de você…</p>';
+  if (p?.semLocal) corpo = '<p class="empty">Permita o acesso à localização para ver as lojas a até 4 km de você.</p><button class="btn" data-act="perto" style="margin:0 18px">Usar minha localização</button>';
+  else if (p) corpo = `<div class="pgrid">${p.promos.map((pr) => cartaoPromo(pr)).join('')}</div>`
+    + (p.lojas.length ? `<div class="ttl">Lojas a até 4 km</div><div class="lst">${p.lojas.map((l, i) => row(l, i + 10, S.lojas.some((x) => Number(x.id) === Number(l.id)))).join('')}</div>` : '<p class="empty">Nenhuma loja a até 4 km de você.</p>');
+  return hdr() + `<div class="ttl">Promoções perto de você</div><div class="body">${corpo}<div style="height:16px"></div></div>` + nav();
+};
 
 V.busca = () => {
   const l = S.resultados;
@@ -149,6 +156,8 @@ V.busca = () => {
  <div class="body">${l ? `<div style="padding:0 18px 4px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">${esc(S.catNome || 'Resultados')}</b><button data-cat="" style="color:var(--o);font-size:13px;font-weight:600">Limpar</button></div><div class="lst">${l.map((p, i) => row(p, i + 10, S.lojas.some((x) => Number(x.id) === Number(p.id)))).join('') || '<p class="empty">Nenhum comércio encontrado.</p>'}</div>`
     : `<div class="cats">${cats.map((c) => `<button class="cat" data-cat="${esc(c.slug)}" data-catnome="${esc(c.name)}"><span class="im"><img src="/img/categorias/${esc(c.slug)}.svg?v=2" alt="" loading="lazy"></span>${esc(c.name)}</button>`).join('') || '<p class="carregando">Carregando categorias…</p>'}</div>`}</div>` + nav();
 };
+
+const enderecoDe = (p) => (/^n[aã]o informado$/i.test(p.endereco || '') ? '' : p.endereco || '');
 
 V.loja = () => {
   const L = S.loja[S.arg];
@@ -193,13 +202,13 @@ V.loja = () => {
   const slides = capas.length ? capas.map((u) => `<img src="${esc(u)}" alt="">`) : [faixa(slug)];
   return `<div class="ltop"><div style="display:flex;gap:8px"><button class="kb" data-act="back" aria-label="Voltar">${ic('back')}</button><button class="kb o" data-act="cart" aria-label="Carrinho">${ic('cart')}${cn ? `<span class="bd">${cn}</span>` : ''}</button></div><span class="rt">${ic('star')}${Number(p.avaliacao_media || 0).toFixed(1)}</span></div>
  <div class="body"><div class="cov"><div class="sl" id="sl">${slides.join('')}</div><div class="logo">${logoDe(p)}</div><div class="dots" id="dots">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
- <div class="lnm"><h2>${esc(p.nome)}</h2><small>${esc(p.categoria || '')}${p.endereco ? ' · ' + esc(p.endereco) : ''}</small></div>
+ <div class="lnm"><h2>${esc(p.nome)}</h2><small>${esc(p.categoria || '')}${enderecoDe(p) ? ' · ' + esc(enderecoDe(p)) : ''}</small></div>
  <div class="tabs" role="tablist">${tabs.map((x) => `<button role="tab" data-tab="${esc(x)}" aria-selected="${x === t}">${esc(x)}</button>`).join('')}</div><div class="tabc">${inner}</div><div style="height:12px"></div></div>
  <div class="icr"><div><button data-act="tel" aria-label="Telefone">${ic('phone')}</button><button data-act="map" aria-label="Endereço">${ic('pin')}</button><button data-act="share" aria-label="Compartilhar">${ic('share')}</button></div><div><button class="wa" data-act="wa" aria-label="WhatsApp">${ic('wa')}</button><button class="fb" data-act="fbk" aria-label="Facebook">${ic('fb')}</button><button class="ig" data-act="igm" aria-label="Instagram">${ic('ig')}</button></div></div>` + nav();
 };
 
 V.promo = () => {
-  const pr = S.promos.find((x) => Number(x.id) === Number(S.arg)) || Object.values(S.loja).flatMap((l) => l.promos).find((x) => Number(x.id) === Number(S.arg));
+  const pr = [...S.promos, ...(S.perto?.promos || [])].find((x) => Number(x.id) === Number(S.arg)) || Object.values(S.loja).flatMap((l) => l.promos).find((x) => Number(x.id) === Number(S.arg));
   if (!pr) return `<div class="body"><p class="carregando">Promoção não encontrada.</p></div>` + nav();
   const empresaId = pr.empresa_id;
   const p = lojaPorId(empresaId) || pr.empresa || {};
@@ -263,7 +272,7 @@ function bonusPop(p, bonus, vinculado) {
   const d = layer('pop', `<div role="dialog" aria-modal="true"><div class="wl"><div>${logoDe(p)}</div></div>
  <div class="pb" style="padding-top:16px"><h3>Bônus de adesão: ${esc(bonus.titulo)}</h3><p>${esc(bonus.descricao || '')}</p><p>${vinculado ? 'Mostre seu QR Code no caixa para usar.' : 'Entre no clube desta loja para ganhar.'}</p></div>
  <div class="pf"><span></span><button class="ok">OK</button></div></div>`);
-  d.querySelector('.ok').onclick = () => d.remove();
+  d.querySelector('.ok').onclick = () => { d.remove(); if (temPush() && Notification.permission === 'default') ativarPush(true); };
 }
 function ntfPop(n) {
   const img = n.payload?.imagem;
@@ -345,6 +354,7 @@ async function rota() {
   render();
   scr.querySelector('.body')?.scrollTo(0, 0);
   if (S.view === 'loja') abrirLoja(arg);
+  if (S.view === 'lojas') carregarPerto();
   if (['home', 'lojas', 'loja', 'msgs'].includes(S.view)) atualizarSeAntigo();
   if (S.view === 'busca' && !S.cats) api('/categorias').then(({ d }) => { S.cats = d?.data || []; if (S.view === 'busca') render(true); });
   if (S.view === 'pedidos') api('/cliente/pedidos').then(({ d }) => { S.pedidos = d?.data || []; if (S.view === 'pedidos') render(true); });
@@ -364,20 +374,31 @@ async function abrirLoja(id) {
   if (S.view !== 'loja' || String(S.arg) !== String(id)) return;
   render(true);
   const bonus = S.loja[id].bonus;
-  if (bonus && !localStorage.getItem(`prime_bonus_${bonus.id}`)) { localStorage.setItem(`prime_bonus_${bonus.id}`, '1'); bonusPop(S.loja[id].info, bonus, bonus.vinculado); }
+  const visto = `prime_bonus_${S.user?.id}_${id}`;
+  if (bonus && !localStorage.getItem(visto)) { localStorage.setItem(visto, '1'); bonusPop(S.loja[id].info, bonus, bonus.vinculado); }
+}
+
+const lerLocalizacao = () => new Promise((ok) => {
+  if (!navigator.geolocation) { ok(null); return; }
+  const prazo = setTimeout(() => ok(null), 9000);
+  navigator.geolocation.getCurrentPosition((p) => { clearTimeout(prazo); ok({ lat: p.coords.latitude, lng: p.coords.longitude }); }, () => { clearTimeout(prazo); ok(null); }, { timeout: 8000, maximumAge: 600000 });
+});
+
+async function carregarPerto() {
+  const aqui = await lerLocalizacao();
+  if (!aqui) S.perto = { semLocal: true };
+  else {
+    const qs = new URLSearchParams({ lat: aqui.lat, lng: aqui.lng, raio_km: 4 });
+    const [lojas, promos] = await Promise.all([api('/descobrir?' + qs), api('/descobrir/promocoes?' + qs)]);
+    S.perto = { lojas: (lojas.d?.data || []).map((x) => ({ ...x, ramo: x.categoria_slug })), promos: promos.d?.data || [] };
+  }
+  if (S.view === 'lojas') render(true);
 }
 
 async function buscar() {
   if (!S.q && !S.cat) { S.resultados = null; render(true); return; }
-  if (!S.coords) {
-    const padrao = { lat: -23.5505, lng: -46.6333 };
-    S.coords = await new Promise((ok) => {
-      const prazo = setTimeout(() => ok(padrao), 5000);
-      if (!navigator.geolocation) { clearTimeout(prazo); ok(padrao); return; }
-      navigator.geolocation.getCurrentPosition((p) => { clearTimeout(prazo); ok({ lat: p.coords.latitude, lng: p.coords.longitude }); }, () => { clearTimeout(prazo); ok(padrao); }, { timeout: 4000, maximumAge: 600000 });
-    });
-  }
-  const qs = new URLSearchParams({ lat: S.coords.lat, lng: S.coords.lng, raio: 50, ...(S.q ? { q: S.q } : {}), ...(S.cat ? { categoria: S.cat } : {}) });
+  if (!S.coords) S.coords = await lerLocalizacao() || { lat: -23.5505, lng: -46.6333 };
+  const qs = new URLSearchParams({ lat: S.coords.lat, lng: S.coords.lng, raio_km: 50, ...(S.q ? { q: S.q } : {}), ...(S.cat ? { categoria: S.cat } : {}) });
   const { d } = await api('/descobrir?' + qs);
   S.resultados = (d?.data || []).map((x) => ({ ...x, ramo: S.cat || x.categoria_slug }));
   if (S.view === 'busca') render(true);
@@ -480,8 +501,9 @@ scr.addEventListener('click', async (e) => {
     case 'favs': toast(`Você tem ${S.fav.length} favorito(s). Toque no coração dos produtos e promoções para guardar.`); break;
     case 'sair': sair(); break;
     case 'push': ativarPush(true); break;
+    case 'perto': carregarPerto(); break;
     case 'tel': if (L.telefone) location.href = 'tel:' + so(L.telefone); else toast('Telefone não informado.'); break;
-    case 'map': if (L.endereco) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(L.endereco), '_blank', 'noopener'); break;
+    case 'map': if (enderecoDe(L)) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(enderecoDe(L)), '_blank', 'noopener'); else toast('Endereço não informado.'); break;
     case 'share': { const url = location.origin + '/app.html#loja/' + (L.id || ''); if (navigator.share) navigator.share({ title: L.nome || 'Prime Clube', url }).catch(() => null); else { navigator.clipboard?.writeText(url); toast('Link copiado!'); } break; }
     case 'wa': if (L.whatsapp) window.open('https://wa.me/55' + so(L.whatsapp).replace(/^55/, ''), '_blank', 'noopener'); else toast('WhatsApp não informado.'); break;
     case 'fbk': if (L.facebook) window.open('https://facebook.com/' + encodeURIComponent(String(L.facebook).replace(/^@/, '')), '_blank', 'noopener'); else toast('Facebook não informado.'); break;

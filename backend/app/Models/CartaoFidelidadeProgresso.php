@@ -32,12 +32,12 @@ class CartaoFidelidadeProgresso extends Model
 
     public function cartao()
     {
-        return $this->belongsTo(CartaoFidelidade::class, 'cartao_fidelidade_id');
+        return $this->belongsTo(CartaoFidelidade::class, 'cartao_fidelidade_id')->withTrashed();
     }
 
     public function cartaoFidelidade()
     {
-        return $this->belongsTo(CartaoFidelidade::class, 'cartao_fidelidade_id');
+        return $this->belongsTo(CartaoFidelidade::class, 'cartao_fidelidade_id')->withTrashed();
     }
 
     public function getPorcentagemProgressoAttribute()

@@ -7041,9 +7041,7 @@
           clearPendingCompanyQr();
           ui.message(data?.message || 'Empresa vinculada com sucesso.', 'success');
           const empresaId = data?.data?.empresa?.id || '';
-          const publicUrl = data?.data?.public_page_url
-            || (empresaId ? `/detalhe_do_parceiro.html?id=${encodeURIComponent(empresaId)}` : '/parceiros.html');
-          const target = publicUrl.includes('?') ? `${publicUrl}&linked=1` : `${publicUrl}?linked=1`;
+          const target = empresaId ? `/app.html#loja/${encodeURIComponent(empresaId)}` : '/app.html#home';
           setTimeout(() => {
             window.location.href = target;
           }, 500);
@@ -10213,6 +10211,7 @@
             <div><label class="text-xs font-semibold uppercase text-on-surface-variant">Usuário (e-mail)</label><input data-new-email type="email" class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm" placeholder="empresa@exemplo.com"/></div>
             <div><label class="text-xs font-semibold uppercase text-on-surface-variant">Senha</label><input data-new-senha type="password" class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm" placeholder="Mínimo 6 caracteres"/></div>
             <div><label class="text-xs font-semibold uppercase text-on-surface-variant">Telefone</label><input data-new-telefone class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm" placeholder="(00) 00000-0000"/></div>
+            <div><label class="text-xs font-semibold uppercase text-on-surface-variant">Endereço</label><input data-new-endereco class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm" placeholder="Rua, número, bairro, cidade - UF"/></div>
             <div class="grid grid-cols-2 gap-2">
               ${planosCache.length ? `<div><label class="text-xs font-semibold uppercase text-on-surface-variant">Plano</label><select data-new-plano class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm">${planoOptions()}</select></div>` : ''}
               <div><label class="text-xs font-semibold uppercase text-on-surface-variant">Validade</label><select data-new-dias class="w-full rounded-xl border border-surface-variant/60 bg-white px-3 py-2 text-sm">${[30, 60, 90, 180, 365].map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)} dias</option>`).join('')}</select></div>
@@ -10228,15 +10227,16 @@
           const email = overlay.querySelector('[data-new-email]')?.value.trim();
           const senha = overlay.querySelector('[data-new-senha]')?.value;
           const telefone = overlay.querySelector('[data-new-telefone]')?.value.trim();
+          const endereco = overlay.querySelector('[data-new-endereco]')?.value.trim();
           const planoId = overlay.querySelector('[data-new-plano]')?.value || undefined;
           const dias = Number(overlay.querySelector('[data-new-dias]')?.value || 30);
-          if (!nome || !email || !senha || senha.length < 6) {
-            if (msg) { msg.textContent = 'Preencha nome, e-mail e senha (mín. 6 caracteres).'; msg.className = 'mt-2 text-xs text-rose-600'; }
+          if (!nome || !email || !senha || senha.length < 6 || !endereco || endereco.length < 5) {
+            if (msg) { msg.textContent = 'Preencha nome, e-mail, senha (mín. 6 caracteres) e endereço.'; msg.className = 'mt-2 text-xs text-rose-600'; }
             return;
           }
           btn.disabled = true;
           if (msg) { msg.textContent = 'Criando empresa...'; msg.className = 'mt-2 text-xs text-on-surface-variant'; }
-          const payload = { nome, email, senha, telefone, dias };
+          const payload = { nome, email, senha, telefone, endereco, dias };
           if (planoId) payload.plano_id = Number(planoId);
           const { res, data } = await api.request('/admin/empresas', { method: 'POST', body: JSON.stringify(payload) }, { notify: false });
           if (res.ok && data?.success !== false) {
@@ -11607,10 +11607,10 @@
       }
 
       clearPendingCompanyQr();
-      const target = linkResponse.data?.data?.public_page_url || `/detalhe_do_parceiro.html?id=${encodeURIComponent(company.id || '')}`;
+      const target = `/app.html#loja/${encodeURIComponent(company.id || '')}`;
       if (messageEl) messageEl.textContent = 'Vínculo concluído. Abrindo a página da empresa...';
       setTimeout(() => {
-        window.location.href = target.includes('?') ? `${target}&linked=1` : `${target}?linked=1`;
+        window.location.href = target;
       }, 350);
     },
     // Comprovante do bônus de adesão: tela cheia pós-resgate, fora da página da empresa.
