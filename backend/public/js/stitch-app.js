@@ -11946,7 +11946,7 @@
           }
         } else {
           const errs = data?.errors ? Object.values(data.errors).flat().join(' ') : '';
-          ui.message(data?.message || errs || 'Erro ao criar conta.', 'error');
+          ui.message(errs || data?.message || 'Erro ao criar conta.', 'error');
         }
       });
     },

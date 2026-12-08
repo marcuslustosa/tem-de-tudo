@@ -20,7 +20,7 @@
             box-shadow: 0 10px 40px rgba(0,0,0,0.2);
         }
         .header {
-            background: #2f55d4;
+            background: #7022e8;
             padding: 40px 20px;
             text-align: center;
         }
@@ -47,7 +47,7 @@
         }
         .button {
             display: inline-block;
-            background: #2f55d4;
+            background: #7022e8;
             color: white;
             padding: 15px 40px;
             text-decoration: none;
@@ -70,7 +70,7 @@
         .token {
             font-family: 'Courier New', monospace;
             font-size: 18px;
-            color: #2f55d4;
+            color: #7022e8;
             font-weight: bold;
             letter-spacing: 2px;
         }
@@ -109,7 +109,7 @@
             <p>Clique no botão abaixo para criar uma nova senha:</p>
             
             <div style="text-align: center;">
-                <a href="{{ $resetUrl }}" class="button">
+                <a href="{{ $resetUrl }}" class="button" style="color:#ffffff !important;text-decoration:none">
                     🔑 Redefinir Senha
                 </a>
             </div>

@@ -1450,7 +1450,7 @@ class EmpresaController extends Controller
                     'ramo' => 'geral',
                     'endereco' => 'Nao informado',
                     'telefone' => $validated['telefone'] ?? '-',
-                    'cnpj' => '',
+                    'cnpj' => null,
                     'owner_id' => $user->id,
                     'status' => Empresa::STATUS_ACTIVE,
                     'ativo' => $pgBool(true),

@@ -169,6 +169,7 @@ V.loja = () => {
     inner = (L.bonus ? `<div class="card o" style="margin-bottom:12px"><h4>${ic('gift')} Bônus de adesão: ${esc(L.bonus.titulo)}</h4><small>${esc(L.bonus.descricao || (L.bonus.vinculado ? 'Mostre seu QR Code no caixa.' : 'Entre no clube para ganhar.'))}</small></div>` : '')
       + `<div class="pgrid">${L.promos.map((pr) => cartaoPromo({ ...pr, empresa: { nome: p.nome, categoria_slug: p.ramo } }, p)).join('')}</div>`
       + (card ? `<div class="card" style="margin-bottom:6px"><h4>${esc(card.regra_ganho || 'Ganhe 1 ponto a cada visita')}</h4><small>${vinculada ? `${pg ? `${pg.current_points}/${pg.required_points} pontos · ` : ''}Prêmio: ${esc(card.recompensa_descricao)}` : `Leia o QR Code no balcão da ${esc(p.nome)} ou entre no clube agora.`}</small><div class="mini"><i style="width:${pg ? Math.min(100, pg.percentage || 0) : 0}%"></i></div>${vinculada ? '' : `<button class="btn" data-act="vincular" style="margin-top:12px">Entrar no clube</button>`}</div>` : '')
+      + (!card && !vinculada ? `<div class="card" style="margin-bottom:6px"><h4>Clube ${esc(p.nome)}</h4><small>Entre para receber as promoções e os bônus desta loja.</small><button class="btn" data-act="vincular" style="margin-top:12px">Entrar no clube</button></div>` : '')
       + (!L.promos.length && !card ? '<p class="empty">Esta loja ainda não publicou promoções.</p>' : '');
   } else if (t === 'Avaliações') {
     const r = L.aval;
