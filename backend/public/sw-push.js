@@ -24,9 +24,12 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
+// A loja do cliente vive no app novo; a página antiga só continua para agendamento.
+const destinoNoApp = (url) => String(url || '/app.html').replace(/^\/detalhe_do_parceiro\.html\?id=(\d+)$/, '/app.html#loja/$1');
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data.url || '/index.html';
+  const targetUrl = destinoNoApp(event.notification.data?.url);
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
@@ -34,7 +37,7 @@ self.addEventListener('notificationclick', (event) => {
         if ('focus' in client) {
           client.focus();
           if ('navigate' in client) {
-            return client.navigate(targetUrl);
+            return client.navigate(targetUrl).catch(() => clients.openWindow(targetUrl));
           }
           return undefined;
         }
@@ -53,7 +56,7 @@ self.addEventListener('notificationclick', (event) => {
    - requisicao com Authorization nunca e guardada nem lida do cache;
    - da API so entram as consultas publicas listadas abaixo;
    - paginas sao as "cascas" estaticas; os dados da pessoa vem sempre da API. */
-const VERSAO = 'prime-tela-v3';
+const VERSAO = 'prime-tela-v4';
 const CACHE_ESTATICO = VERSAO + '-estatico';
 const CACHE_PAGINAS = VERSAO + '-paginas';
 const CACHE_API = VERSAO + '-api';
