@@ -473,6 +473,9 @@ class PromocaoInstantaneaService
             'url' => '/detalhe_do_parceiro.html?id=' . $empresa->id,
             'image' => $promocao->imageUrl(),
         ];
+        if ($empresa->logo) {
+            $payload['icon'] = $empresa->logo;
+        }
 
         $stats = [
             'status' => $auth === null ? 'config_missing' : 'pending',

@@ -57,6 +57,28 @@
     return `${Math.floor(dias / 7)} semanas`;
   }
 
+  function boxPontos(cartoes, clientes) {
+    const escolha = cartoes.length > 1 ? `<label class="fl">Cartão<select id="pCartao">${cartoes.map((c) => `<option value="${Number(c.id)}">${esc(c.recompensa_descricao)}</option>`).join('')}</select></label>` : `<input type="hidden" id="pCartao" value="${Number(cartoes[0].id)}">`;
+    return `<div class="box"><h3>Dar ponto ao cliente</h3><p class="lead">Leia o "Meu QR Code" do cliente ou toque em +1 no nome dele.</p>${escolha}<a class="btn" href="/validar_resgate.html?modo=beneficios" style="display:grid;place-items:center;text-decoration:none;margin-bottom:12px">Ler QR Code do cliente</a>
+  <table class="tb"><tbody>${clientes.map((c) => `<tr><td><b>${esc(c.nome)}</b></td><td><div class="acoes"><button type="button" class="mini-btn" data-ponto="${Number(c.id)}" data-nome="${esc(c.nome)}">+1 ponto</button></div></td></tr>`).join('') || '<tr><td style="color:var(--mut)">Nenhum cliente no clube ainda.</td></tr>'}</tbody></table></div>`;
+  }
+
+  async function darPonto(cartaoId, clienteId, nome) {
+    const base = `/empresa/cartao-fidelidade/${cartaoId}/clientes/${clienteId}`;
+    const { ok, d } = await api(`${base}/adicionar-ponto`, { method: 'POST' });
+    if (!ok) { ptoast(erroDe(d, 'Não foi possível registrar.')); return false; }
+    limpar('vis', 'cli');
+    const foto = d.data?.cartao_fidelidade;
+    const p = (foto?.cartoes?.find((c) => Number(c.card?.id) === Number(cartaoId)) || foto)?.progress;
+    if (p?.reward_available && confirm(`${nome} completou o cartão. Entregar o prêmio agora?`)) {
+      const premio = await api(`${base}/resgatar`, { method: 'POST' });
+      ptoast(premio.ok ? 'Prêmio entregue.' : erroDe(premio.d, 'Não foi possível entregar o prêmio.'));
+      return true;
+    }
+    ptoast(p ? `Ponto registrado: ${nome} tem ${p.current_points}/${p.required_points}.` : `Ponto registrado para ${nome}.`);
+    return true;
+  }
+
   const SECOES = {
     async dash() {
       const [vis, cli, aval, ped] = await Promise.all([carregar('vis', '/empresa/visitas'), carregar('cli', '/empresa/clientes?per_page=200'), carregar('aval', '/empresa/avaliacoes'), carregar('ped', '/empresa/pedidos?filtro=abertos')]);
@@ -92,7 +114,10 @@
     async fid() {
       const cartoes = (await carregar('cartoes', '/empresa/cartao-fidelidade')) || [];
       const b = ((await carregar('adesao', '/empresa/bonus-adesao')) || [])[0];
+      limpar('cli');
+      const cli = await carregar('cli', '/empresa/clientes?per_page=200');
       return `<h2>Programa de fidelidade</h2><p class="lead">Regras de pontos e prêmios da sua loja. Cada visita registrada = 1 ponto.</p>
+  ${cartoes.length ? boxPontos(cartoes, cli?.data || []) : ''}
   ${cartoes.map((c) => `<form class="box fP" data-id="${Number(c.id)}"><div class="g2" style="gap:10px"><label class="fl">Nome do prêmio<input name="r" value="${esc(c.recompensa_descricao)}" maxlength="80" required></label><label class="fl">Destaque<input name="t" value="${esc(c.titulo)}" maxlength="80" required></label></div>
   <div class="g2" style="gap:10px"><label class="fl">Pontos necessários<input name="m" type="number" min="1" max="500" value="${Number(c.pontos_necessarios || 10)}"></label><label class="fl">Descrição<input name="d" value="${esc(c.descricao)}" maxlength="280"></label></div><button class="btn">Salvar</button> <span class="chip ${c.ativo ? '' : 'o'}" style="margin-left:8px">${c.ativo ? 'Ativo' : 'Pausado'}</span><button type="button" class="btn w" data-excluir-cartao="${Number(c.id)}">Excluir cartão</button></form>`).join('') || '<p class="vazio">Nenhum prêmio ainda.</p>'}
   <button class="btn w" id="addP" style="margin-top:14px">+ Novo prêmio</button>
@@ -204,8 +229,14 @@
   pn.addEventListener('click', async (e) => {
     if (e.target.closest('[data-menu]')) { abrirMenu(); return; }
     if (e.target.closest('[data-geo]')) { salvarLocalizacao(); return; }
-    const b = e.target.closest('[data-rm],#addP,[data-enviar],[data-pausar],[data-excluir],[data-pedido],[data-excluir-promo],[data-excluir-cartao]');
+    const b = e.target.closest('[data-rm],#addP,[data-enviar],[data-pausar],[data-excluir],[data-pedido],[data-excluir-promo],[data-excluir-cartao],[data-ponto]');
     if (!b) return;
+    if (b.dataset.ponto) {
+      b.disabled = true;
+      await darPonto($('#pCartao').value, b.dataset.ponto, b.dataset.nome);
+      b.disabled = false;
+      return;
+    }
     if (b.dataset.rm) {
       const { ok } = await api(`/empresa/perfil/${b.dataset.rm}`, { method: 'DELETE' });
       if (ok) { S.empresa[b.dataset.rm] = null; ptoast('Imagem removida.'); renderPanel(); }
@@ -333,9 +364,9 @@
       const cartao = dados?.cartao_fidelidade?.card;
       if (!consulta.ok || !dados?.cliente?.id) { fim(); ptoast(erroDe(consulta.d, 'Código inválido ou expirado.')); return; }
       if (!cartao?.id) { fim(); ptoast('Crie um prêmio em Fidelidade para registrar pontos.'); return; }
-      const { ok, d } = await api(`/empresa/cartao-fidelidade/${cartao.id}/clientes/${dados.cliente.id}/adicionar-ponto`, { method: 'POST' });
-      fim(); ptoast(ok ? `Ponto registrado para ${dados.cliente.nome}.` : erroDe(d, 'Não foi possível registrar.'));
-      if (ok) { f.reset(); limpar('vis', 'cli'); }
+      const ok = await darPonto(cartao.id, dados.cliente.id, dados.cliente.nome);
+      fim();
+      if (ok) f.reset();
     }
   });
 

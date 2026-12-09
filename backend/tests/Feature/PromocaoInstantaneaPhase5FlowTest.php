@@ -257,6 +257,7 @@ class PromocaoInstantaneaPhase5FlowTest extends TestCase
     public function test_company_sends_promotion_only_to_linked_customers_with_active_subscription(): void
     {
         [, $empresa, $token] = $this->makeActiveCompany();
+        $empresa->update(['logo' => '/storage/empresas/logos/loja.jpg']);
 
         $promocao = Promocao::query()->create([
             'empresa_id' => $empresa->id,
@@ -325,6 +326,9 @@ class PromocaoInstantaneaPhase5FlowTest extends TestCase
             ]);
             $mock->shouldReceive('deliverToSubscriptions')
                 ->once()
+                ->withArgs(fn (...$args) => collect($args)->contains(fn ($a) => is_array($a)
+                    && ($a['icon'] ?? null) === '/storage/empresas/logos/loja.jpg'
+                    && ($a['image'] ?? null) === 'https://example.com/menu.jpg'))
                 ->andReturn([
                     'status' => 'sent',
                     'sent' => true,

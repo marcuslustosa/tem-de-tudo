@@ -130,14 +130,13 @@ V.home = () => {
   const outras = S.destaque;
   const vazio = !lojas.length ? `<p class="empty">Você ainda não está em nenhum clube.<br>Leia o QR Code no balcão de uma loja para começar a ganhar pontos.</p>` : '';
   return hdr() + `<div class="qrt"><button data-act="scan">${ic('qr')} Ler QR Code</button><button data-act="myqr">${ic('qr')} Meu QR Code</button></div>
- ${temPush() && Notification.permission === 'default' ? `<button class="mi" data-act="push" style="flex:none">${ic('bell')}Ativar notificações para receber as promoções</button>` : ''}
+ ${faltam() ? `<button class="mi" data-act="passos" style="flex:none">${ic('bell')}Ative os avisos do app: falta${faltam() > 1 ? 'm' : ''} ${faltam()} passo${faltam() > 1 ? 's' : ''}</button>` : ''}
  <div class="body"><div class="lst">${vazio}${lojas.slice(0, 4).map((p, i) => row(p, i)).join('')}${anuncio()}${lojas.slice(4).map((p, i) => row(p, i + 4)).join('')}${outras.map((p, i) => row(p, lojas.length + i + 10, false)).join('')}</div></div>` + nav();
 };
 
 function cartaoPromo(pr, p) {
   const slug = p?.categoria_slug || pr?.empresa?.categoria_slug || p?.ramo;
-  const pg = pontosDe(pr.empresa_id || p?.id);
-  return `<button class="pcard" data-promo="${Number(pr.id)}">${imgOk(pr.imagem_url) ? `<img class="bg" src="${esc(pr.imagem_url)}" alt="" loading="lazy">` : faixa(slug)}${pg ? `<span class="pt">${pg.current_points}/${pg.required_points} pts</span>` : ''}<span class="ov"><b>${esc(pr.titulo)}</b><small>${esc(pr.empresa?.nome || p?.nome || '')}</small></span></button>`;
+  return `<button class="pcard" data-promo="${Number(pr.id)}">${imgOk(pr.imagem_url) ? `<img class="bg" src="${esc(pr.imagem_url)}" alt="" loading="lazy">` : faixa(slug)}<span class="ov"><b>${esc(pr.titulo)}</b><small>${esc(pr.empresa?.nome || p?.nome || '')}</small></span></button>`;
 }
 V.lojas = () => {
   const p = S.perto;
@@ -175,9 +174,9 @@ V.loja = () => {
   const card = L.info.cartao_fidelidade;
   let inner = '';
   if (t === 'Promoções') {
-    inner = (L.bonus ? `<div class="card o" style="margin-bottom:12px"><h4>${ic('gift')} Bônus de adesão: ${esc(L.bonus.titulo)}</h4><small>${esc(L.bonus.descricao || (L.bonus.vinculado ? 'Mostre seu QR Code no caixa.' : 'Entre no clube para ganhar.'))}</small></div>` : '')
+    inner = (L.bonus ? `<div class="card o" style="margin-bottom:12px"><h4>${ic('gift')} Bônus de adesão: ${esc(L.bonus.titulo)}</h4><small>${esc(L.bonus.descricao || (L.bonus.vinculado ? 'Mostre seu QR Code no caixa.' : 'Entre no clube para ganhar.'))}</small>${L.bonus.vinculado ? '<button class="btn" data-act="myqr" style="margin-top:12px">Mostrar meu QR Code</button>' : ''}</div>` : '')
       + `<div class="pgrid">${L.promos.map((pr) => cartaoPromo({ ...pr, empresa: { nome: p.nome, categoria_slug: p.ramo } }, p)).join('')}</div>`
-      + (card ? `<div class="card" style="margin-bottom:6px"><h4>${esc(card.regra_ganho || 'Ganhe 1 ponto a cada visita')}</h4><small>${vinculada ? `${pg ? `${pg.current_points}/${pg.required_points} pontos · ` : ''}Prêmio: ${esc(card.recompensa_descricao)}` : `Leia o QR Code no balcão da ${esc(p.nome)} ou entre no clube agora.`}</small><div class="mini"><i style="width:${pg ? Math.min(100, pg.percentage || 0) : 0}%"></i></div>${vinculada ? '' : `<button class="btn" data-act="vincular" style="margin-top:12px">Entrar no clube</button>`}</div>` : '')
+      + (card ? `<div class="card" style="margin-bottom:6px"><h4>${esc(card.regra_ganho || 'Ganhe 1 ponto a cada visita')}</h4><small>${vinculada ? `${pg ? `${pg.current_points}/${pg.required_points} pontos · ` : ''}Prêmio: ${esc(card.recompensa_descricao)}` : `Leia o QR Code no balcão da ${esc(p.nome)} ou entre no clube agora.`}</small><div class="mini"><i style="width:${pg ? Math.min(100, pg.percentage || 0) : 0}%"></i></div><button class="btn" data-act="${vinculada ? 'myqr' : 'vincular'}" style="margin-top:12px">${vinculada ? (pg?.reward_available ? 'Resgatar prêmio' : 'Mostrar meu QR Code') : 'Entrar no clube'}</button></div>` : '')
       + (!card && !vinculada ? `<div class="card" style="margin-bottom:6px"><h4>Clube ${esc(p.nome)}</h4><small>Entre para receber as promoções e os bônus desta loja.</small><button class="btn" data-act="vincular" style="margin-top:12px">Entrar no clube</button></div>` : '')
       + (!L.promos.length && !card ? '<p class="empty">Esta loja ainda não publicou promoções.</p>' : '');
   } else if (t === 'Avaliações') {
@@ -213,15 +212,12 @@ V.promo = () => {
   const empresaId = pr.empresa_id;
   const p = lojaPorId(empresaId) || pr.empresa || {};
   const slug = p.categoria_slug || pr.empresa?.categoria_slug || p.ramo;
-  const pg = pontosDe(empresaId);
   const k = 'r' + pr.id;
-  const pc = pg ? Math.min(100, pg.percentage || 0) : 0;
   const grande = pr.destaque || pr.texto_curto || (Number(pr.desconto) ? `${Number(pr.desconto)}% OFF` : pr.titulo);
   return `<div class="ptop"><button class="kb" data-act="back" aria-label="Voltar">${ic('back')}</button><button class="hrt ${S.fav.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favoritar">${ic('heart')}</button><button class="kb o" data-act="share" aria-label="Compartilhar">${ic('share')}</button></div>
  <div class="body pbody"><div class="pimg">${imgOk(pr.imagem_url) ? `<img src="${esc(pr.imagem_url)}" alt="">` : faixa(slug)}<div class="tt">${esc(grande)}</div></div>
  <div class="pinfo"><h3>${esc(pr.titulo)}</h3><p>${esc(pr.descricao || '')}</p><p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4)">${esc(p.nome || '')} · válido até ${esc(pr.validade ? pr.validade.split('-').reverse().join('/') : 'enquanto durar')}</p></div>
- ${pg ? `<div class="prog ${pc < 30 ? 'lowf' : ''}"><span class="fill" style="width:${pc}%"></span><span class="lb"><b>${pg.current_points}</b>/${pg.required_points} Pontos acumulados</span></div>` : ''}
- <div style="padding:0 18px 18px">${pg?.reward_available ? '<button class="btn" data-act="myqr">Resgatar prêmio</button>' : '<button class="btn" data-act="myqr">Usar no balcão</button>'}<p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);text-align:center;margin-top:8px">Mostre seu QR Code no caixa para validar.</p></div></div>` + nav();
+ <div style="padding:0 18px 18px"><button class="btn" data-act="myqr">Usar no balcão</button><p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);text-align:center;margin-top:8px">Mostre seu QR Code no caixa para validar.</p></div></div>` + nav();
 };
 
 V.msgs = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pt2" alt=""><div class="hi">Suas<b>Notificações</b></div></div><div class="body">${S.ntf.map((n) => {
@@ -237,7 +233,7 @@ V.perfil = () => {
  <div class="card"><h4>Meus pontos</h4>${S.lojas.map((p) => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px"><span>${esc(p.nome)}</span><b>${pontosDe(p.id)?.current_points ?? p.meus_pontos ?? 0} pts</b></div>`).join('') || '<small>Entre no clube de uma loja para começar.</small>'}</div>
  <button class="mi" data-act="myqr">${ic('qr')}Meu QR Code</button><button class="mi" data-go="msgs">${ic('bell')}Notificações</button><button class="mi" data-go="pedidos">${ic('cart')}Meus pedidos</button><button class="mi" data-go="hist">${ic('chart')}Histórico de pontos</button><button class="mi" data-act="favs">${ic('heart')}Favoritos (${S.fav.length})</button>
  <label class="mi" style="cursor:default">${ic('cake')}<span style="flex:1">Aniversário</span><input type="date" id="niv" value="${esc(niver)}" ${niver ? 'disabled' : ''} style="font:14px Poppins;border:1px solid light-dark(#ebe6f4,#2e2738);border-radius:8px;padding:4px"></label>
- <button class="mi" data-act="push">${ic('bell')}Ativar notificações neste aparelho</button>
+ <button class="mi" data-act="passos">${ic('bell')}Notificações, localização e tela inicial</button>
  <button class="mi" data-tdt-theme-toggle>${ic('user')}Tema claro ou escuro</button>
  <a class="mi" href="/minha_conta.html" style="text-decoration:none;color:inherit">${ic('user')}E-mail e senha</a>
  <a class="mi" href="/privacidade.html" style="text-decoration:none;color:inherit">${ic('user')}Privacidade e termos</a>
@@ -265,6 +261,69 @@ async function ativarPush(pedir) {
     const { ok } = await api('/push/subscribe', { method: 'POST', body: assinatura.toJSON() });
     if (pedir) { toast(ok ? 'Notificações ativadas.' : 'Não foi possível ativar agora.'); render(true); }
   } catch { if (pedir) toast('Não foi possível ativar as notificações.'); }
+}
+
+/* ---------- tela inicial ---------- */
+const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ehIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let convite = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); convite = e; });
+let localizacao = localStorage.getItem('prime_local') || 'prompt';
+function marcarLocalizacao(estado) { localizacao = estado; localStorage.setItem('prime_local', estado); }
+navigator.permissions?.query({ name: 'geolocation' }).then((p) => {
+  const ler = () => { if (p.state !== 'prompt') marcarLocalizacao(p.state); };
+  ler(); p.onchange = ler;
+}).catch(() => null);
+
+function passos() {
+  const aviso = temPush() ? Notification.permission : 'indisponivel';
+  const comoInstalar = ehIOS()
+    ? 'Toque em <b>Compartilhar</b> (quadrado com a seta para cima), depois em <b>Adicionar à Tela de Início</b>. Abra pelo ícone novo e entre com seu e-mail.'
+    : 'Toque no menu <b>⋮</b> do navegador e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.';
+  const textoAviso = {
+    granted: 'Você vai receber as promoções das suas lojas.',
+    denied: 'Os avisos estão bloqueados. Libere nos ajustes do celular, em Notificações.',
+    default: 'Toque em Ativar e depois em <b>Permitir</b>.',
+    indisponivel: ehIOS() ? 'No iPhone, faça primeiro o passo 1 e abra o app pelo ícone.' : 'Este navegador não recebe avisos. Abra no Chrome.',
+  };
+  const textoLocal = {
+    granted: 'Você já vê as promoções perto de você.',
+    denied: 'A localização está bloqueada. Libere nos ajustes do celular, em Localização.',
+    prompt: 'Para ver as promoções perto de você. Toque em Ativar e depois em <b>Permitir</b>.',
+  };
+  return [
+    { titulo: 'Adicionar à tela inicial', feito: instalado(), texto: instalado() ? 'O app já está na sua tela inicial.' : comoInstalar, acao: !instalado() && convite ? ['instalar', 'Adicionar'] : null },
+    { titulo: 'Ativar as notificações', feito: aviso === 'granted', texto: textoAviso[aviso], acao: aviso === 'default' ? ['push', 'Ativar'] : null },
+    { titulo: 'Ativar a localização', feito: localizacao === 'granted', texto: textoLocal[localizacao], acao: localizacao === 'prompt' ? ['local', 'Ativar'] : null },
+  ];
+}
+const faltam = () => passos().filter((x) => !x.feito).length;
+
+function passosSheet() {
+  scr.querySelector('.sheet')?.remove();
+  const d = layer('sheet', `<div><h3>Prepare seu app</h3><p>Três passos para não perder nenhuma promoção.</p>${passos().map((x, i) => `<div class="card" style="margin:0 0 10px"><h4>${x.feito ? '✓' : i + 1 + '.'} ${x.titulo}</h4><small>${x.texto}</small>${x.acao ? `<button class="btn" data-passo="${x.acao[0]}" style="margin-top:10px">${x.acao[1]}</button>` : ''}</div>`).join('')}<button class="btn w" data-passo="fechar">${faltam() ? 'Agora não' : 'Pronto'}</button></div>`);
+  d.addEventListener('click', async (e) => {
+    const qual = e.target.closest('[data-passo]')?.dataset.passo;
+    if (!qual) return;
+    if (qual === 'fechar') { d.remove(); render(true); return; }
+    if (qual === 'instalar') { const c = convite; convite = null; c.prompt(); await c.userChoice; }
+    if (qual === 'push') await ativarPush(true);
+    if (qual === 'local') {
+      const aqui = await new Promise((ok) => navigator.geolocation.getCurrentPosition(() => ok('granted'), (erro) => ok(erro.code === 1 ? 'denied' : 'prompt'), { timeout: 10000 }));
+      marcarLocalizacao(aqui);
+    }
+    passosSheet();
+  });
+}
+
+function sugerirPassos() {
+  if (sessionStorage.getItem('prime_passos') || !/Android|iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  setTimeout(() => {
+    if (S.view !== 'home' || sessionStorage.getItem('prime_passos') || !faltam()) return;
+    if (scr.querySelector('.pop,.sheet,.cam')) { sugerirPassos(); return; }
+    sessionStorage.setItem('prime_passos', '1');
+    passosSheet();
+  }, 1500);
 }
 
 /* ---------- popups ---------- */
@@ -337,6 +396,7 @@ function render(keep) {
   if (keep && scr.querySelector('.body')) scr.querySelector('.body').scrollTop = pos;
   const sl = $('#sl');
   if (sl) sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / sl.clientWidth); document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === i)); });
+  if (S.view === 'home') sugerirPassos();
   if (S.view === 'home' && !S.popShown) {
     const n = S.ntf.find((x) => !x.read_at);
     if (n) { S.popShown = true; sessionStorage.setItem('prime_pop', '1'); setTimeout(() => { if (S.view === 'home') ntfPop(n); }, 500); }
@@ -501,6 +561,7 @@ scr.addEventListener('click', async (e) => {
     case 'favs': toast(`Você tem ${S.fav.length} favorito(s). Toque no coração dos produtos e promoções para guardar.`); break;
     case 'sair': sair(); break;
     case 'push': ativarPush(true); break;
+    case 'passos': passosSheet(); break;
     case 'perto': carregarPerto(); break;
     case 'tel': if (L.telefone) location.href = 'tel:' + so(L.telefone); else toast('Telefone não informado.'); break;
     case 'map': if (enderecoDe(L)) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(enderecoDe(L)), '_blank', 'noopener'); else toast('Endereço não informado.'); break;
@@ -521,6 +582,7 @@ scr.addEventListener('click', async (e) => {
 /* ---------- início ---------- */
 (async function iniciar() {
   window.addEventListener('hashchange', rota);
+  navigator.serviceWorker?.register('/sw-push.js').catch(() => null);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarSeAntigo(); });
   if (token()) {
     let u = null; try { u = JSON.parse(localStorage.getItem(USUARIO) || 'null'); } catch { u = null; }
