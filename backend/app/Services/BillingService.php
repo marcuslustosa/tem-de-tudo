@@ -133,7 +133,7 @@ class BillingService
                 app(ComissaoService::class)->registrarPrimeiroPagamento($empresa);
             }
         } catch (\Throwable $e) {
-            Log::warning('nao foi possivel registrar a comissao: ' . $e->getMessage());
+            Log::warning('não foi possível registrar a comissão: ' . $e->getMessage());
         }
     }
 
@@ -424,7 +424,7 @@ class BillingService
         try {
             $recipient = $invoice->company?->owner?->email;
             if (!$recipient) {
-                throw new \RuntimeException("Empresa #{$invoice->company_id} sem email de contato do responsavel.");
+                throw new \RuntimeException("Empresa #{$invoice->company_id} sem email de contato do responsável.");
             }
 
             Mail::to($recipient)->send(new BillingNotificationMail($invoice, $type));
@@ -532,7 +532,7 @@ class BillingService
             if ($trialExpired) {
                 return [
                     'allowed' => false,
-                    'reason' => 'Periodo de trial expirado. Realize o pagamento para continuar.',
+                    'reason' => 'Período de trial expirado. Realize o pagamento para continuar.',
                 ];
             }
 
@@ -543,7 +543,7 @@ class BillingService
             if ((string) $subscription->status === CompanySubscription::STATUS_PAST_DUE) {
                 return [
                     'allowed' => true,
-                    'reason' => 'Pagamento em atraso. Sistema sera bloqueado em breve.',
+                    'reason' => 'Pagamento em atraso. Sistema será bloqueado em breve.',
                 ];
             }
 

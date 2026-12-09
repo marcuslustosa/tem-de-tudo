@@ -145,7 +145,7 @@ class DataPrivacyService
                 }
 
                 $freshUser->forceFill([
-                    'name' => 'Usuario Removido',
+                    'name' => 'Usuário Removido',
                     'email' => sprintf('deleted_%d_%s@removed.local', $freshUser->id, now()->timestamp),
                     'password' => Hash::make(Str::random(40)),
                     'telefone' => null,
@@ -170,7 +170,7 @@ class DataPrivacyService
                 'processed_at' => now(),
             ]);
         } catch (\Throwable $e) {
-            Log::error('Falha ao anonimizar conta do usuario', [
+            Log::error('Falha ao anonimizar conta do usuário', [
                 'request_id' => $request->id,
                 'user_id' => $user->id,
                 'error' => $e->getMessage(),

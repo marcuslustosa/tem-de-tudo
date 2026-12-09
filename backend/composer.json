@@ -9,11 +9,11 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "laravel/framework": "^11.0",
+        "laravel/framework": "^12.74",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
         "league/flysystem-aws-s3-v3": "^3.0",
-        "minishlink/web-push": "^8.0",
+        "minishlink/web-push": "^9.0",
         "predis/predis": "^3.8",
         "simplesoftwareio/simple-qrcode": "^4.2"
     },
@@ -59,7 +59,7 @@
         "preferred-install": "dist",
         "sort-packages": true,
         "platform": {
-            "php": "8.3.0"
+            "php": "8.2.28"
         },
         "allow-plugins": {
             "pestphp/pest-plugin": true,

@@ -70,7 +70,7 @@ class NotificationController extends Controller
 
         $user = Auth::user();
         if (!$user) {
-            return response()->json(['success' => false, 'message' => 'Usuario nao autenticado.'], 401);
+            return response()->json(['success' => false, 'message' => 'Usuário não autenticado.'], 401);
         }
 
         $user->fcm_token = $request->input('fcm_token');
@@ -83,7 +83,7 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
         if (!$user) {
-            return response()->json(['success' => false, 'message' => 'Usuario nao autenticado.'], 401);
+            return response()->json(['success' => false, 'message' => 'Usuário não autenticado.'], 401);
         }
 
         return response()->json([
@@ -108,7 +108,7 @@ class NotificationController extends Controller
 
         $user = Auth::user();
         if (!$user) {
-            return response()->json(['success' => false, 'message' => 'Usuario nao autenticado.'], 401);
+            return response()->json(['success' => false, 'message' => 'Usuário não autenticado.'], 401);
         }
 
         // pg-safe: colunas boolean no PostgreSQL nao aceitam inteiro.
@@ -122,7 +122,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Configuracoes de notificacao atualizadas.',
+            'message' => 'Configurações de notificação atualizadas.',
             'data' => [
                 'email_notifications' => (bool) $user->email_notifications,
                 'points_notifications' => (bool) $user->points_notifications,
@@ -147,7 +147,7 @@ class NotificationController extends Controller
         if (!$targetIds) {
             return response()->json([
                 'success' => true,
-                'message' => 'Nenhum usuario alvo para envio.',
+                'message' => 'Nenhum usuário alvo para envio.',
                 'data' => ['sent' => 0],
             ]);
         }
@@ -162,7 +162,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Notificacao enviada.',
+            'message' => 'Notificação enviada.',
             'data' => ['sent' => count($targetIds)],
         ]);
     }
@@ -171,18 +171,18 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
         if (!$user) {
-            return response()->json(['success' => false, 'message' => 'Usuario nao autenticado.'], 401);
+            return response()->json(['success' => false, 'message' => 'Usuário não autenticado.'], 401);
         }
 
         self::createForUsers(
             [$user->id],
-            'Notificacao de teste',
-            'Este e um teste de notificacao interna.',
+            'Notificação de teste',
+            'Este é um teste de notificação interna.',
             'info',
             ['origin' => 'test']
         );
 
-        return response()->json(['success' => true, 'message' => 'Notificacao de teste enviada.']);
+        return response()->json(['success' => true, 'message' => 'Notificação de teste enviada.']);
     }
 
     public function getStats()
@@ -202,7 +202,7 @@ class NotificationController extends Controller
         // Internal notifications are persisted synchronously.
         return response()->json([
             'success' => true,
-            'message' => 'Fila de notificacoes processada (sem itens pendentes).',
+            'message' => 'Fila de notificações processada (sem itens pendentes).',
         ]);
     }
 
@@ -331,7 +331,7 @@ class NotificationController extends Controller
         if (!$ticket) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ticket nao encontrado.',
+                'message' => 'Ticket não encontrado.',
             ], 404);
         }
 
@@ -364,7 +364,7 @@ class NotificationController extends Controller
         if (!$ticket) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ticket nao encontrado.',
+                'message' => 'Ticket não encontrado.',
             ], 404);
         }
 
@@ -396,7 +396,7 @@ class NotificationController extends Controller
         if (!$deleted) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ticket nao encontrado.',
+                'message' => 'Ticket não encontrado.',
             ], 404);
         }
 

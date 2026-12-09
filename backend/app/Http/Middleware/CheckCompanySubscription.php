@@ -37,7 +37,7 @@ class CheckCompanySubscription
         if (!$companyId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Usuario de empresa sem estabelecimento vinculado.',
+                'message' => 'Usuário de empresa sem estabelecimento vinculado.',
                 'error' => 'company_not_linked',
             ], 403);
         }
@@ -46,7 +46,7 @@ class CheckCompanySubscription
         if (!$company) {
             return response()->json([
                 'success' => false,
-                'message' => 'Estabelecimento vinculado nao encontrado.',
+                'message' => 'Estabelecimento vinculado não encontrado.',
                 'error' => 'company_not_found',
             ], 403);
         }
@@ -104,8 +104,8 @@ class CheckCompanySubscription
         return match ($company->operationalStatus()) {
             Empresa::STATUS_PENDING => 'Cadastro da empresa pendente de aprovacao administrativa.',
             Empresa::STATUS_REJECTED => 'Cadastro da empresa rejeitado. Entre em contato com o suporte.',
-            Empresa::STATUS_SUSPENDED => 'Empresa suspensa. Regularize a situacao para voltar a operar.',
-            default => 'Empresa indisponivel para operacao no momento.',
+            Empresa::STATUS_SUSPENDED => 'Empresa suspensa. Regularize a situação para voltar a operar.',
+            default => 'Empresa indisponível para operação no momento.',
         };
     }
 
@@ -130,7 +130,7 @@ class CheckCompanySubscription
 
             return null;
         } catch (\Throwable $e) {
-            Log::warning('Nao foi possivel resolver company_id no middleware de assinatura', [
+            Log::warning('Não foi possível resolver company_id no middleware de assinatura', [
                 'user_id' => $user->id,
                 'error' => $e->getMessage(),
             ]);

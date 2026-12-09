@@ -99,7 +99,7 @@ class AdminSettingsController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Configuracoes salvas com sucesso.',
+            'message' => 'Configurações salvas com sucesso.',
             'data' => $updated,
         ]);
     }

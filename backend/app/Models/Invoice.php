@@ -117,7 +117,7 @@ class Invoice extends Model
             return 0;
         }
 
-        return Carbon::now()->diffInDays($this->due_date);
+        return (int) round($this->due_date->copy()->startOfDay()->diffInDays(Carbon::now()->startOfDay()));
     }
 
     public function daysUntilDue(): int

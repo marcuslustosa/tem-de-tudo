@@ -314,7 +314,7 @@ class EmpresaAPIController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada'
+                'message' => 'Empresa não encontrada'
             ], 404);
         }
 
@@ -370,7 +370,7 @@ class EmpresaAPIController extends Controller
                     $pontosMes = (int) $query->sum('pontos');
                 }
             } catch (\Throwable $e) {
-                Log::warning('Falha ao calcular pontos do mes no dashboard da empresa', [
+                Log::warning('Falha ao calcular pontos do mês no dashboard da empresa', [
                     'empresa_id' => $empresa->id,
                     'error' => $e->getMessage(),
                 ]);
@@ -423,7 +423,7 @@ class EmpresaAPIController extends Controller
                         ->limit(10)
                         ->get();
                 } catch (\Throwable $e) {
-                    Log::warning('Falha ao carregar ultimas transacoes no dashboard da empresa', [
+                    Log::warning('Falha ao carregar ultimas transações no dashboard da empresa', [
                         'empresa_id' => $empresa->id,
                         'error' => $e->getMessage(),
                     ]);
@@ -439,7 +439,7 @@ class EmpresaAPIController extends Controller
                 }
                 $promocoesAtivas = (int) $query->count();
             } catch (\Throwable $e) {
-                Log::warning('Falha ao calcular promocoes ativas no dashboard da empresa', [
+                Log::warning('Falha ao calcular promoções ativas no dashboard da empresa', [
                     'empresa_id' => $empresa->id,
                     'error' => $e->getMessage(),
                 ]);
@@ -474,7 +474,7 @@ class EmpresaAPIController extends Controller
         if (!$empresaRow) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada'
+                'message' => 'Empresa não encontrada'
             ], 404);
         }
 
@@ -482,7 +482,7 @@ class EmpresaAPIController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada'
+                'message' => 'Empresa não encontrada'
             ], 404);
         }
 
@@ -532,7 +532,7 @@ class EmpresaAPIController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada'
+                'message' => 'Empresa não encontrada'
             ], 404);
         }
 
@@ -559,7 +559,7 @@ class EmpresaAPIController extends Controller
                 'data' => $promocoes
             ]);
         } catch (\Throwable $e) {
-            Log::warning('Falha ao listar promocoes da empresa', [
+            Log::warning('Falha ao listar promoções da empresa', [
                 'empresa_id' => $empresa->id,
                 'error' => $e->getMessage(),
             ]);
@@ -824,7 +824,7 @@ class EmpresaAPIController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada'
+                'message' => 'Empresa não encontrada'
             ], 404);
         }
 
@@ -910,7 +910,7 @@ class EmpresaAPIController extends Controller
         if (!$empresaRow) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada'
+                'message' => 'Empresa não encontrada'
             ], 404);
         }
 
@@ -918,7 +918,7 @@ class EmpresaAPIController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada'
+                'message' => 'Empresa não encontrada'
             ], 404);
         }
 
@@ -938,7 +938,7 @@ class EmpresaAPIController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel gerar o resumo operacional agora.',
+                'message' => 'Não foi possível gerar o resumo operacional agora.',
             ], 500);
         }
     }
@@ -951,7 +951,7 @@ class EmpresaAPIController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada'
+                'message' => 'Empresa não encontrada'
             ], 404);
         }
 
@@ -1012,7 +1012,7 @@ class EmpresaAPIController extends Controller
                 ]
             ]);
         } catch (\Throwable $e) {
-            Log::warning('Falha ao gerar relatorio de pontos da empresa', [
+            Log::warning('Falha ao gerar relatório de pontos da empresa', [
                 'empresa_id' => $empresa->id,
                 'error' => $e->getMessage(),
             ]);
@@ -1180,7 +1180,7 @@ class EmpresaAPIController extends Controller
                     userIds: [$user->id]
                 );
             } catch (\Throwable $notifyError) {
-                \Log::warning('Falha ao disparar notificacoes do check-in da empresa', [
+                \Log::warning('Falha ao disparar notificações do check-in da empresa', [
                     'empresa_id' => $empresa->id,
                     'cliente_id' => $clienteId,
                     'error' => $notifyError->getMessage(),
@@ -1220,7 +1220,7 @@ class EmpresaAPIController extends Controller
         $user = Auth::user();
         $empresa = DB::table('empresas')->where('owner_id', $user->id)->first();
         if (!$empresa) {
-            return response()->json(['success' => false, 'message' => 'Empresa nao encontrada'], 404);
+            return response()->json(['success' => false, 'message' => 'Empresa não encontrada'], 404);
         }
 
         $status = $request->input('status');
@@ -1364,7 +1364,7 @@ class EmpresaAPIController extends Controller
 
             return (clone $query)->where('id', $userId)->first();
         } catch (\Throwable $e) {
-            Log::warning('Falha ao resolver empresa para usuario', [
+            Log::warning('Falha ao resolver empresa para usuário', [
                 'user_id' => $userId,
                 'error' => $e->getMessage(),
             ]);

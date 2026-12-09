@@ -100,7 +100,7 @@ class PedidoService
         try {
             SendWebPushJob::dispatch($titulo, $texto, ['url' => $url, 'tipo' => 'pedido'], array_values(array_filter($userIds)));
         } catch (\Throwable $e) {
-            Log::warning('Aviso de pedido nao enviado: ' . $e->getMessage());
+            Log::warning('Aviso de pedido não enviado: ' . $e->getMessage());
         }
     }
 

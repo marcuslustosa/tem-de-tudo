@@ -239,7 +239,7 @@ class AdminReportController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Dashboard carregado com dados disponiveis.',
+                'message' => 'Dashboard carregado com dados disponíveis.',
                 'data' => [
                     'total_users' => $this->hasTable('users') ? User::count() : 0,
                     'total_empresas' => $this->countEmpresasTotal(),
@@ -283,7 +283,7 @@ class AdminReportController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel carregar o resumo administrativo agora.',
+                'message' => 'Não foi possível carregar o resumo administrativo agora.',
             ], 500);
         }
     }
@@ -389,11 +389,11 @@ class AdminReportController extends Controller
                 'Content-Disposition' => 'attachment; filename="relatorio-admin.csv"',
             ]);
         } catch (\Throwable $e) {
-            Log::error('Erro ao exportar relatorio admin', ['error' => $e->getMessage()]);
+            Log::error('Erro ao exportar relatório admin', ['error' => $e->getMessage()]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel gerar o relatorio.',
+                'message' => 'Não foi possível gerar o relatório.',
             ], 500);
         }
     }
@@ -404,7 +404,7 @@ class AdminReportController extends Controller
     private function formatAction($action)
     {
         $actions = [
-            'user_registered' => 'Novo usuario registrado',
+            'user_registered' => 'Novo usuário registrado',
             'user_login' => 'Login realizado',
             'admin_login' => 'Login administrativo',
             'user_logout' => 'Logout realizado',

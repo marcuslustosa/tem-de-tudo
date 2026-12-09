@@ -79,21 +79,21 @@ class WalletController extends Controller
             if (!$cliente) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Cliente nao encontrado.',
+                    'message' => 'Cliente não encontrado.',
                 ], 404);
             }
 
             if (!$this->isCliente($cliente)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Pontos so podem ser creditados para usuarios com perfil cliente.',
+                    'message' => 'Pontos só podem ser creditados para usuários com perfil cliente.',
                 ], 422);
             }
 
             if (!$this->operadorAtendeCliente($operador, $cliente)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'O cliente nao esta vinculado a sua empresa.',
+                    'message' => 'O cliente não está vinculado a sua empresa.',
                 ], 403);
             }
 
@@ -170,7 +170,7 @@ class WalletController extends Controller
             if ($pontosSolicitados < $minimoResgate) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Resgate minimo de {$minimoResgate} pontos.",
+                    'message' => "Resgate mínimo de {$minimoResgate} pontos.",
                 ], 422);
             }
 
@@ -267,7 +267,7 @@ class WalletController extends Controller
         if (!$qrData) {
             return response()->json([
                 'success' => false,
-                'message' => 'QR Code invalido ou expirado.',
+                'message' => 'QR Code inválido ou expirado.',
             ], 400);
         }
 
@@ -275,7 +275,7 @@ class WalletController extends Controller
         if (!$cliente || !$this->isCliente($cliente)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cliente nao encontrado',
+                'message' => 'Cliente não encontrado',
             ], 404);
         }
 
@@ -307,7 +307,7 @@ class WalletController extends Controller
             'success' => !empty($addUrl),
             'message' => !empty($addUrl)
                 ? 'Link Google Wallet gerado com sucesso.'
-                : 'Google Wallet nao configurado. Defina GOOGLE_WALLET_ADD_URL no ambiente.',
+                : 'Google Wallet não configurado. Defina GOOGLE_WALLET_ADD_URL no ambiente.',
             'data' => [
                 'add_url' => $addUrl,
                 'card' => $this->buildWalletCard($user, $qrData),
@@ -329,7 +329,7 @@ class WalletController extends Controller
             'success' => !empty($downloadUrl),
             'message' => !empty($downloadUrl)
                 ? 'Link Apple Wallet gerado com sucesso.'
-                : 'Apple Wallet nao configurado. Defina APPLE_WALLET_DOWNLOAD_URL no ambiente.',
+                : 'Apple Wallet não configurado. Defina APPLE_WALLET_DOWNLOAD_URL no ambiente.',
             'data' => [
                 'download_url' => $downloadUrl,
                 'card' => $this->buildWalletCard($user, $qrData),
@@ -376,7 +376,7 @@ class WalletController extends Controller
         if ($proximoNivel['pontos'] === null) {
             return [
                 'nivel_atual' => 'platina',
-                'proximo_nivel' => 'Platina (Maximo)',
+                'proximo_nivel' => 'Platina (Máximo)',
                 'pontos_faltando' => 0,
                 'porcentagem' => 100,
             ];

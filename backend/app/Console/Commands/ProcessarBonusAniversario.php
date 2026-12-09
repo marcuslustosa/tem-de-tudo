@@ -13,7 +13,7 @@ class ProcessarBonusAniversario extends Command
 {
     protected $signature = 'bonus:aniversario';
 
-    protected $description = 'Envia o push do bonus de aniversario a quem faz aniversario hoje, uma vez por ano em cada loja';
+    protected $description = 'Envia o push do bônus de aniversário a quem faz aniversário hoje, uma vez por ano em cada loja';
 
     public function handle(BonusAniversarioService $servico): int
     {
@@ -36,7 +36,7 @@ class ProcessarBonusAniversario extends Command
             } catch (DomainException) {
                 continue;
             } catch (\Throwable $e) {
-                Log::warning('bonus aniversario falhou para a loja', ['empresa_id' => $empresa->id, 'erro' => $e->getMessage()]);
+                Log::warning('bônus aniversário falhou para a loja', ['empresa_id' => $empresa->id, 'erro' => $e->getMessage()]);
             }
         }
 

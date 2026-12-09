@@ -72,7 +72,7 @@ class BonusAniversario extends Model
 
     public function notificationBody(): string
     {
-        $value = trim((string) ($this->notification_body ?: $this->descricao ?: 'Parabens! Ha um beneficio especial esperando por voce.'));
+        $value = trim((string) ($this->notification_body ?: $this->descricao ?: 'Parabéns! Há um benefício especial esperando por você.'));
 
         return Str::limit($value, 120, '');
     }

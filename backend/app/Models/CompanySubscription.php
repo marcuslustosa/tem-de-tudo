@@ -125,7 +125,7 @@ class CompanySubscription extends Model
             return false;
         }
 
-        $daysSinceDue = Carbon::now()->diffInDays($latestInvoice->due_date);
+        $daysSinceDue = Carbon::parse($latestInvoice->due_date)->diffInDays(Carbon::now());
         return $daysSinceDue > $this->grace_period_days;
     }
 }

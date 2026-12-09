@@ -24,7 +24,7 @@ class LoyaltyPolicyController extends Controller
         if (!$company) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada para o usuario autenticado.',
+                'message' => 'Empresa não encontrada para o usuário autenticado.',
             ], 404);
         }
 
@@ -42,7 +42,7 @@ class LoyaltyPolicyController extends Controller
         if (!$company) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada para o usuario autenticado.',
+                'message' => 'Empresa não encontrada para o usuário autenticado.',
             ], 404);
         }
 
@@ -50,7 +50,7 @@ class LoyaltyPolicyController extends Controller
         if ($payload === []) {
             return response()->json([
                 'success' => false,
-                'message' => 'Nenhum campo valido enviado para atualizacao da politica.',
+                'message' => 'Nenhum campo válido enviado para atualização da política.',
             ], 422);
         }
 
@@ -58,7 +58,7 @@ class LoyaltyPolicyController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Politica de fidelidade atualizada com sucesso.',
+            'message' => 'Política de fidelidade atualizada com sucesso.',
             'data' => $this->buildPayload($company->fresh()),
         ]);
     }
@@ -71,7 +71,7 @@ class LoyaltyPolicyController extends Controller
         if (!$company) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada para o usuario autenticado.',
+                'message' => 'Empresa não encontrada para o usuário autenticado.',
             ], 404);
         }
 

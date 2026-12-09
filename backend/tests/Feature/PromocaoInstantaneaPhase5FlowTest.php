@@ -247,7 +247,7 @@ class PromocaoInstantaneaPhase5FlowTest extends TestCase
             ->assertJsonPath('success', false)
             ->assertJsonFragment([
                 'message' => sprintf(
-                    'Limite de envio atingido. Cada empresa pode enviar no maximo %d promocoes instantaneas a cada %d dias.',
+                    'Limite de envio atingido. Cada empresa pode enviar no máximo %d promoções instantâneas a cada %d dias.',
                     PromocaoInstantaneaService::WEEKLY_SEND_LIMIT,
                     PromocaoInstantaneaService::WEEKLY_SEND_WINDOW_DAYS
                 ),
@@ -258,6 +258,7 @@ class PromocaoInstantaneaPhase5FlowTest extends TestCase
     {
         [, $empresa, $token] = $this->makeActiveCompany();
         $empresa->update(['logo' => '/storage/empresas/logos/loja.jpg']);
+        $nomeDaLoja = $empresa->nome;
 
         $promocao = Promocao::query()->create([
             'empresa_id' => $empresa->id,
@@ -316,7 +317,7 @@ class PromocaoInstantaneaPhase5FlowTest extends TestCase
             'content_encoding' => 'aes128gcm',
         ]);
 
-        $this->mock(WebPushDeliveryService::class, function ($mock): void {
+        $this->mock(WebPushDeliveryService::class, function ($mock) use ($nomeDaLoja): void {
             $mock->shouldReceive('auth')->once()->andReturn([
                 'VAPID' => [
                     'subject' => 'mailto:test@example.com',
@@ -326,7 +327,7 @@ class PromocaoInstantaneaPhase5FlowTest extends TestCase
             ]);
             $mock->shouldReceive('deliverToSubscriptions')
                 ->once()
-                ->withArgs(fn (...$args) => collect($args)->contains(fn ($a) => is_array($a)
+                ->withArgs(fn (...$args) => str_starts_with($args[1], $nomeDaLoja . ': ') && collect($args)->contains(fn ($a) => is_array($a)
                     && ($a['icon'] ?? null) === '/storage/empresas/logos/loja.jpg'
                     && ($a['image'] ?? null) === 'https://example.com/menu.jpg'))
                 ->andReturn([

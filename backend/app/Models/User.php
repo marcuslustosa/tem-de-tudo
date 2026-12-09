@@ -87,7 +87,7 @@ class User extends Authenticatable
                 try {
                     \App\Models\Consentimento::query()->where('user_id', $user->id)->delete();
                 } catch (\Throwable $e) {
-                    \Illuminate\Support\Facades\Log::warning('nao foi possivel apagar os consentimentos: ' . $e->getMessage());
+                    \Illuminate\Support\Facades\Log::warning('não foi possível apagar os consentimentos: ' . $e->getMessage());
                 }
             }
         });

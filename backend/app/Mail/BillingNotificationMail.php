@@ -27,7 +27,7 @@ class BillingNotificationMail extends Mailable implements ShouldQueue
             'overdue_7_days' => 'Fatura em atraso ha 7 dias',
         ];
 
-        $subject = $typeMap[$this->notificationType] ?? 'Atualizacao da sua fatura';
+        $subject = $typeMap[$this->notificationType] ?? 'Atualização da sua fatura';
 
         return $this->subject("[Prime Clube] {$subject}")
             ->view('emails.billing-notification')

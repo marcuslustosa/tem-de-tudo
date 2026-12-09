@@ -198,8 +198,8 @@ class LoyaltyProgramService
                 'beneficios' => [
                     'definir campanhas',
                     'definir multiplicador de pontos',
-                    'acesso a dashboard e relatorio',
-                    'resgates e notificacoes em tempo real',
+                    'acesso a dashboard e relatório',
+                    'resgates e notificações em tempo real',
                 ],
                 'status' => $onboarding,
             ],
@@ -326,13 +326,13 @@ class LoyaltyProgramService
             ],
             [
                 'key' => 'usuario_responsavel',
-                'label' => 'Usuario responsavel ativo',
+                'label' => 'Usuário responsável ativo',
                 'ok' => $hasOwner,
                 'required' => true,
             ],
             [
                 'key' => 'politica_fidelidade',
-                'label' => 'Politica de fidelidade configurada',
+                'label' => 'Política de fidelidade configurada',
                 'ok' => $policyConfigured,
                 'required' => true,
             ],
@@ -344,13 +344,13 @@ class LoyaltyProgramService
             ],
             [
                 'key' => 'campanha_ativa',
-                'label' => 'Ao menos uma promocao ativa',
+                'label' => 'Ao menos uma promoção ativa',
                 'ok' => $hasActivePromotion,
                 'required' => true,
             ],
             [
                 'key' => 'primeira_transacao',
-                'label' => 'Primeira transacao registrada',
+                'label' => 'Primeira transação registrada',
                 'ok' => $hasFirstTransaction,
                 'required' => false,
             ],
@@ -359,7 +359,7 @@ class LoyaltyProgramService
         if ($subscription['available']) {
             $checks[] = [
                 'key' => 'assinatura',
-                'label' => 'Assinatura apta para operacao',
+                'label' => 'Assinatura apta para operação',
                 'ok' => !$subscription['blocked'],
                 'required' => true,
             ];

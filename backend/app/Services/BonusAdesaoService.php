@@ -111,7 +111,7 @@ class BonusAdesaoService
         if (!$inscricao) {
             return [
                 'status' => 'not_linked',
-                'message' => 'Cliente nao esta vinculado a esta empresa.',
+                'message' => 'Cliente não está vinculado a esta empresa.',
                 'bonus' => $latestBonus ? $this->serializeBonus($latestBonus) : null,
                 'can_present_qr' => false,
                 'can_validate' => false,
@@ -128,8 +128,8 @@ class BonusAdesaoService
             return [
                 'status' => $status,
                 'message' => $status === BonusAdesaoResgate::STATUS_EXPIRED
-                    ? 'Bonus de adesao expirado.'
-                    : 'Nenhum bonus de adesao ativo no momento.',
+                    ? 'Bônus de adesão expirado.'
+                    : 'Nenhum bônus de adesão ativo no momento.',
                 'bonus' => $latestBonus ? $this->serializeBonus($latestBonus) : null,
                 'can_present_qr' => false,
                 'can_validate' => false,
@@ -142,7 +142,7 @@ class BonusAdesaoService
         if ($resgate || $legacyFlagOnly) {
             return [
                 'status' => BonusAdesaoResgate::STATUS_REDEEMED,
-                'message' => 'Bonus de adesao ja utilizado por este cliente.',
+                'message' => 'Bônus de adesão já utilizado por este cliente.',
                 'bonus' => $this->serializeBonus($activeBonus),
                 'can_present_qr' => false,
                 'can_validate' => false,
@@ -153,7 +153,7 @@ class BonusAdesaoService
 
         return [
             'status' => BonusAdesaoResgate::STATUS_AVAILABLE,
-            'message' => 'Bonus de adesao disponivel para validacao no estabelecimento.',
+            'message' => 'Bônus de adesão disponível para validação no estabelecimento.',
             'bonus' => $this->serializeBonus($activeBonus),
             'can_present_qr' => true,
             'can_validate' => true,
@@ -165,12 +165,12 @@ class BonusAdesaoService
     {
         $decoded = app(ClienteQrCodeService::class)->decodificar($qrCode);
         if (!$decoded) {
-            throw new \DomainException('QR Code do cliente invalido.');
+            throw new \DomainException('QR Code do cliente inválido.');
         }
 
         $customer = User::query()->find((int) ($decoded['user_id'] ?? 0));
         if (!$customer || !$this->isCustomer($customer)) {
-            throw new \DomainException('Cliente nao encontrado para este QR Code.');
+            throw new \DomainException('Cliente não encontrado para este QR Code.');
         }
 
         return $this->lookupCustomer($empresa, $customer, $decoded);
@@ -208,24 +208,24 @@ class BonusAdesaoService
     public function validateBonus(Empresa $empresa, BonusAdesao $bonus, User $customer, User $validator): array
     {
         if ($bonus->empresa_id !== $empresa->id) {
-            throw new \DomainException('Empresa nao pode validar bonus de outra empresa.');
+            throw new \DomainException('Empresa não pode validar bônus de outra empresa.');
         }
 
         if (!$bonus->isOperationallyAvailable()) {
             throw new \DomainException($bonus->isExpired()
-                ? 'Bonus de adesao expirado.'
-                : 'Bonus de adesao inativo.');
+                ? 'Bônus de adesão expirado.'
+                : 'Bônus de adesão inativo.');
         }
 
         $inscricao = $this->findInscricao($empresa, $customer);
         if (!$inscricao) {
-            throw new \DomainException('Cliente nao esta vinculado a esta empresa.');
+            throw new \DomainException('Cliente não está vinculado a esta empresa.');
         }
 
         $existing = $this->findResgate($bonus, $customer);
         $legacyFlagOnly = $this->shouldTreatLegacyFlagAsRedeemed($empresa, $customer, $inscricao);
         if ($existing || $legacyFlagOnly) {
-            throw new \DomainException('Bonus de adesao ja foi validado para este cliente.');
+            throw new \DomainException('Bônus de adesão já foi validado para este cliente.');
         }
 
         $timestamp = now();
@@ -239,7 +239,7 @@ class BonusAdesaoService
                     ->exists();
 
                 if ($duplicate) {
-                    throw new \DomainException('Bonus de adesao ja foi validado para este cliente.');
+                    throw new \DomainException('Bônus de adesão já foi validado para este cliente.');
                 }
 
                 BonusAdesaoResgate::query()->create([
@@ -261,7 +261,7 @@ class BonusAdesaoService
             });
         } catch (QueryException $e) {
             if ($this->isDuplicateResgateConstraint($e)) {
-                throw new \DomainException('Bonus de adesao ja foi validado para este cliente.', 0, $e);
+                throw new \DomainException('Bônus de adesão já foi validado para este cliente.', 0, $e);
             }
 
             throw $e;

@@ -100,13 +100,13 @@ class PrivacyController extends Controller
         if ($privacyRequest->status === DataPrivacyRequest::STATUS_FAILED) {
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel gerar seu pacote de dados no momento.',
+                'message' => 'Não foi possível gerar seu pacote de dados no momento.',
             ], 500);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Exportacao de dados concluida.',
+            'message' => 'Exportação de dados concluída.',
             'data' => [
                 'request_id' => $privacyRequest->id,
                 'status' => $privacyRequest->status,
@@ -126,7 +126,7 @@ class PrivacyController extends Controller
         if (!$privacyRequest) {
             return response()->json([
                 'success' => false,
-                'message' => 'Solicitacao de exportacao nao encontrada.',
+                'message' => 'Solicitação de exportacao não encontrada.',
             ], 404);
         }
 
@@ -137,7 +137,7 @@ class PrivacyController extends Controller
         if ($privacyRequest->status !== DataPrivacyRequest::STATUS_COMPLETED || !$privacyRequest->file_path) {
             return response()->json([
                 'success' => false,
-                'message' => 'Sua exportacao ainda nao esta disponivel.',
+                'message' => 'Sua exportacao ainda não está disponível.',
                 'status' => $privacyRequest->status,
             ], 422);
         }
@@ -146,7 +146,7 @@ class PrivacyController extends Controller
         if (!Storage::disk($disk)->exists($privacyRequest->file_path)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Arquivo de exportacao nao encontrado.',
+                'message' => 'Arquivo de exportacao não encontrado.',
             ], 404);
         }
 
@@ -182,7 +182,7 @@ class PrivacyController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Sua conta foi excluida com sucesso. Os dados pessoais foram anonimizados.',
+            'message' => 'Sua conta foi excluída com sucesso. Os dados pessoais foram anonimizados.',
         ]);
     }
 }

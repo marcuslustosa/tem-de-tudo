@@ -36,7 +36,7 @@ class RedemptionController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dados invalidos',
+                'message' => 'Dados inválidos',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -73,7 +73,7 @@ class RedemptionController extends Controller
                     'points_reserved' => $intent->points_requested,
                     'status' => $intent->status,
                     'expires_at' => $intent->expires_at?->toIso8601String(),
-                    'expires_in_minutes' => $intent->expires_at?->diffInMinutes(now()),
+                    'expires_in_minutes' => $intent->expires_at ? max(0, (int) ceil(now()->diffInMinutes($intent->expires_at))) : null,
                 ],
             ], 201);
         } catch (\Exception $e) {
@@ -98,7 +98,7 @@ class RedemptionController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dados invalidos',
+                'message' => 'Dados inválidos',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -146,7 +146,7 @@ class RedemptionController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dados invalidos',
+                'message' => 'Dados inválidos',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -201,7 +201,7 @@ class RedemptionController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dados invalidos',
+                'message' => 'Dados inválidos',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -247,7 +247,7 @@ class RedemptionController extends Controller
         if (!$intent) {
             return response()->json([
                 'success' => false,
-                'message' => 'Resgate nao encontrado',
+                'message' => 'Resgate não encontrado',
             ], 404);
         }
 
@@ -299,7 +299,7 @@ class RedemptionController extends Controller
         if ($perfil === 'cliente' && $authUser && $authUser->id !== $userId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Acesso negado ao historico de outro usuario.',
+                'message' => 'Acesso negado ao histórico de outro usuário.',
             ], 403);
         }
 
@@ -309,7 +309,7 @@ class RedemptionController extends Controller
             if (!$companyFilter) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Usuario empresa sem estabelecimento vinculado.',
+                    'message' => 'Usuário empresa sem estabelecimento vinculado.',
                 ], 403);
             }
         } elseif ($perfil !== 'admin' && $perfil !== 'cliente') {
@@ -392,7 +392,7 @@ class RedemptionController extends Controller
                         'type' => $intent->redemption_type,
                         'requested_at' => $intent->requested_at?->toIso8601String(),
                         'expires_at' => $intent->expires_at?->toIso8601String(),
-                        'expires_in_minutes' => $intent->expires_at?->diffInMinutes(now()),
+                        'expires_in_minutes' => $intent->expires_at ? max(0, (int) ceil(now()->diffInMinutes($intent->expires_at))) : null,
                     ];
                 }),
             ]);
@@ -417,7 +417,7 @@ class RedemptionController extends Controller
             if ($payloadUserId === null || $payloadCompanyId === null) {
                 return [0, 0, response()->json([
                     'success' => false,
-                    'message' => 'user_id e company_id sao obrigatorios para administradores.',
+                    'message' => 'user_id e company_id são obrigatórios para administradores.',
                 ], 422)];
             }
 
@@ -429,21 +429,21 @@ class RedemptionController extends Controller
             if (!$myCompanyId) {
                 return [0, 0, response()->json([
                     'success' => false,
-                    'message' => 'Usuario empresa sem estabelecimento vinculado.',
+                    'message' => 'Usuário empresa sem estabelecimento vinculado.',
                 ], 403)];
             }
 
             if ($payloadCompanyId !== null && (int) $payloadCompanyId !== $myCompanyId) {
                 return [0, 0, response()->json([
                     'success' => false,
-                    'message' => 'Nao e permitido operar resgates de outra empresa.',
+                    'message' => 'Não e permitido operar resgates de outra empresa.',
                 ], 403)];
             }
 
             if ($payloadUserId === null) {
                 return [0, 0, response()->json([
                     'success' => false,
-                    'message' => 'user_id do cliente e obrigatorio para operacao PDV.',
+                    'message' => 'user_id do cliente é obrigatório para operação PDV.',
                 ], 422)];
             }
 
@@ -454,14 +454,14 @@ class RedemptionController extends Controller
             if ($payloadUserId !== null && (int) $payloadUserId !== (int) $authUser->id) {
                 return [0, 0, response()->json([
                     'success' => false,
-                    'message' => 'Cliente nao pode solicitar resgate para outro usuario.',
+                    'message' => 'Cliente não pode solicitar resgate para outro usuário.',
                 ], 403)];
             }
 
             if ($payloadCompanyId === null) {
                 return [0, 0, response()->json([
                     'success' => false,
-                    'message' => 'company_id e obrigatorio para cliente.',
+                    'message' => 'company_id é obrigatório para cliente.',
                 ], 422)];
             }
 
@@ -470,7 +470,7 @@ class RedemptionController extends Controller
 
         return [0, 0, response()->json([
             'success' => false,
-            'message' => 'Perfil sem permissao para operar resgates.',
+            'message' => 'Perfil sem permissão para operar resgates.',
         ], 403)];
     }
 
@@ -483,7 +483,7 @@ class RedemptionController extends Controller
         if (!$intent) {
             return [null, response()->json([
                 'success' => false,
-                'message' => 'Resgate nao encontrado',
+                'message' => 'Resgate não encontrado',
             ], 404)];
         }
 

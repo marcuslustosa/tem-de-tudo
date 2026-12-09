@@ -85,7 +85,7 @@ class WebPushDeliveryService
 
         $auth ??= $this->auth();
         if ($auth === null) {
-            Log::warning('Web push indisponivel: configuracao VAPID ausente.', [
+            Log::warning('Web push indisponível: configuração VAPID ausente.', [
                 'subscriptions_total' => $activeSubscriptions->count(),
             ]);
 
@@ -120,7 +120,7 @@ class WebPushDeliveryService
                 if (!$subscriptionModel->endpoint || !$publicKey || !$authToken) {
                     $subscriptionsFailed++;
                     $invalidated++;
-                    $errors[] = 'Subscription incompleta ou invalida.';
+                    $errors[] = 'Subscription incompleta ou inválida.';
                     $subscriptionModel->revoke();
                     continue;
                 }
@@ -142,7 +142,7 @@ class WebPushDeliveryService
                 return [
                     'status' => 'failed',
                     'sent' => false,
-                    'error' => $errors !== [] ? implode(' | ', array_unique($errors)) : 'Nenhuma subscription valida disponivel.',
+                    'error' => $errors !== [] ? implode(' | ', array_unique($errors)) : 'Nenhuma subscription válida disponível.',
                     'config_missing' => false,
                     'subscriptions_total' => $activeSubscriptions->count(),
                     'subscriptions_sent' => 0,
@@ -227,7 +227,7 @@ class WebPushDeliveryService
 
         return [
             'title' => trim($title) !== '' ? $title : 'Prime Clube',
-            'body' => trim($body) !== '' ? $body : 'Voce recebeu uma nova notificacao.',
+            'body' => trim($body) !== '' ? $body : 'Você recebeu uma nova notificação.',
             'icon' => $data['icon'] ?? '/img/icon-192.png',
             'badge' => $data['badge'] ?? '/img/icon-96.png',
             'image' => $image,

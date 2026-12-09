@@ -160,7 +160,7 @@ class Promocao extends Model
 
     public function notificationBody(): string
     {
-        $value = trim((string) ($this->notification_body ?: $this->descricao ?: 'Confira a promocao disponivel no aplicativo.'));
+        $value = trim((string) ($this->notification_body ?: $this->descricao ?: 'Confira a promoção disponível no aplicativo.'));
 
         return Str::limit($value, 120, '');
     }

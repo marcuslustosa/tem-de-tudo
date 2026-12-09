@@ -91,13 +91,13 @@ class PromocaoController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel salvar a promocao agora.',
+                'message' => 'Não foi possível salvar a promoção agora.',
             ], 500);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Promocao instantanea salva com sucesso.',
+            'message' => 'Promoção instantânea salva com sucesso.',
             'data' => $this->promocaoService->serializePromotion($promocao),
         ], 201);
     }
@@ -110,7 +110,7 @@ class PromocaoController extends Controller
         }
 
         if (!$this->canAccessPromotion(Auth::user(), $promocao)) {
-            return $this->forbidden('Voce nao pode visualizar esta promocao.');
+            return $this->forbidden('Você não pode visualizar esta promoção.');
         }
 
         return response()->json([
@@ -127,7 +127,7 @@ class PromocaoController extends Controller
         }
 
         if (!$this->canAccessPromotion(Auth::user(), $promocao)) {
-            return $this->forbidden('Voce nao pode alterar esta promocao.');
+            return $this->forbidden('Você não pode alterar esta promoção.');
         }
 
         $validated = $request->validate([
@@ -171,7 +171,7 @@ class PromocaoController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel atualizar a promocao agora.',
+                'message' => 'Não foi possível atualizar a promoção agora.',
             ], 500);
         }
 
@@ -181,7 +181,7 @@ class PromocaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Promocao instantanea atualizada com sucesso.',
+            'message' => 'Promoção instantânea atualizada com sucesso.',
             'data' => $this->promocaoService->serializePromotion($updated),
         ]);
     }
@@ -194,14 +194,14 @@ class PromocaoController extends Controller
         }
 
         if (!$this->canAccessPromotion(Auth::user(), $promocao)) {
-            return $this->forbidden('Voce nao pode remover esta promocao.');
+            return $this->forbidden('Você não pode remover esta promoção.');
         }
 
         $this->promocaoService->deletePromotion($promocao);
 
         return response()->json([
             'success' => true,
-            'message' => 'Promocao removida com sucesso.',
+            'message' => 'Promoção removida com sucesso.',
         ]);
     }
 
@@ -213,7 +213,7 @@ class PromocaoController extends Controller
         }
 
         if (!$this->canAccessPromotion(Auth::user(), $promocao)) {
-            return $this->forbidden('Voce nao pode alterar esta promocao.');
+            return $this->forbidden('Você não pode alterar esta promoção.');
         }
 
         $validated = $request->validate([
@@ -242,15 +242,15 @@ class PromocaoController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel alterar a promocao agora.',
+                'message' => 'Não foi possível alterar a promoção agora.',
             ], 500);
         }
 
         return response()->json([
             'success' => true,
             'message' => $updated->ativo
-                ? 'Promocao ativada com sucesso.'
-                : 'Promocao pausada com sucesso.',
+                ? 'Promoção ativada com sucesso.'
+                : 'Promoção pausada com sucesso.',
             'data' => $this->promocaoService->serializePromotion($updated),
         ]);
     }
@@ -292,7 +292,7 @@ class PromocaoController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'config_missing',
-                'message' => $result['delivery']['message'] ?? 'Configuracao de push pendente no servidor.',
+                'message' => $result['delivery']['message'] ?? 'Configuração de push pendente no servidor.',
                 'data' => $result['promocao'],
                 'meta' => [
                     'weekly_limit' => $result['weekly_limit'],
@@ -305,7 +305,7 @@ class PromocaoController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'delivery_failed',
-                'message' => $result['delivery']['message'] ?? 'Nao foi possivel entregar a promocao agora.',
+                'message' => $result['delivery']['message'] ?? 'Não foi possível entregar a promoção agora.',
                 'data' => $result['promocao'],
                 'meta' => [
                     'weekly_limit' => $result['weekly_limit'],
@@ -315,8 +315,8 @@ class PromocaoController extends Controller
         }
 
         $message = $deliveryStatus === 'no_subscription'
-            ? ($result['delivery']['message'] ?? 'A promocao esta pronta, mas nenhum cliente vinculado ativou notificacoes neste dispositivo ainda.')
-            : 'Promocao enviada para clientes vinculados com processamento individual por subscription.';
+            ? ($result['delivery']['message'] ?? 'A promoção esta pronta, mas nenhum cliente vinculado ativou notificações neste dispositivo ainda.')
+            : 'Promoção enviada para clientes vinculados com processamento individual por subscription.';
 
         return response()->json([
             'success' => true,
@@ -349,14 +349,14 @@ class PromocaoController extends Controller
         if (!$customer) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cliente nao encontrado.',
+                'message' => 'Cliente não encontrado.',
             ], 404);
         }
 
         if ($this->normalizePerfil($customer->perfil ?? $customer->role ?? $customer->tipo ?? null) !== 'cliente') {
             return response()->json([
                 'success' => false,
-                'message' => 'A promocao so pode ser validada para clientes.',
+                'message' => 'A promoção só pode ser validada para clientes.',
             ], 422);
         }
 
@@ -374,7 +374,7 @@ class PromocaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Promocao validada com sucesso.',
+            'message' => 'Promoção validada com sucesso.',
             'data' => $lookup,
         ]);
     }
@@ -387,7 +387,7 @@ class PromocaoController extends Controller
         }
 
         if (!$this->canAccessPromotion(Auth::user(), $promocao)) {
-            return $this->forbidden('Voce nao pode alterar esta promocao.');
+            return $this->forbidden('Você não pode alterar esta promoção.');
         }
 
         try {
@@ -403,7 +403,7 @@ class PromocaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $active ? 'Promocao ativada.' : 'Promocao pausada.',
+            'message' => $active ? 'Promoção ativada.' : 'Promoção pausada.',
             'data' => $this->promocaoService->serializePromotion($updated),
         ]);
     }
@@ -473,7 +473,7 @@ class PromocaoController extends Controller
         if ($customerId <= 0) {
             $lookup['cartao_fidelidade'] = [
                 'status' => 'unavailable',
-                'message' => 'Cliente nao identificado para consulta da fidelidade.',
+                'message' => 'Cliente não identificado para consulta da fidelidade.',
                 'card' => null,
                 'progress' => null,
                 'history_summary' => [],
@@ -488,7 +488,7 @@ class PromocaoController extends Controller
         if (!$customer) {
             $lookup['cartao_fidelidade'] = [
                 'status' => 'unavailable',
-                'message' => 'Cliente nao encontrado para consulta da fidelidade.',
+                'message' => 'Cliente não encontrado para consulta da fidelidade.',
                 'card' => null,
                 'progress' => null,
                 'history_summary' => [],
@@ -572,7 +572,7 @@ class PromocaoController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Empresa nao encontrada para este usuario.',
+            'message' => 'Empresa não encontrada para este usuário.',
         ], 404);
     }
 
@@ -580,7 +580,7 @@ class PromocaoController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Promocao nao encontrada.',
+            'message' => 'Promoção não encontrada.',
         ], 404);
     }
 }

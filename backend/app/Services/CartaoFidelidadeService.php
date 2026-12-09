@@ -116,7 +116,7 @@ class CartaoFidelidadeService
         if (!$latestCard) {
             return [
                 'status' => 'unavailable',
-                'message' => 'Nenhum cartao fidelidade ativo no momento.',
+                'message' => 'Nenhum cartão fidelidade ativo no momento.',
                 'cartoes' => [],
                 'card' => null,
                 'progress' => null,
@@ -130,7 +130,7 @@ class CartaoFidelidadeService
         if (!$inscricao) {
             return [
                 'status' => 'not_linked',
-                'message' => 'Cliente nao esta vinculado a esta empresa.',
+                'message' => 'Cliente não está vinculado a esta empresa.',
                 'cartoes' => $activeCards->map(fn (CartaoFidelidade $c) => [
                     'status' => 'not_linked',
                     'card' => $this->serializeCard($c),
@@ -151,8 +151,8 @@ class CartaoFidelidadeService
             return [
                 'status' => $card->isExpired() ? 'expired' : 'inactive',
                 'message' => $card->isExpired()
-                    ? 'Cartao fidelidade expirado.'
-                    : 'Cartao fidelidade inativo no momento.',
+                    ? 'Cartão fidelidade expirado.'
+                    : 'Cartão fidelidade inativo no momento.',
                 'cartoes' => [],
                 'card' => $this->serializeCard($card),
                 'progress' => $this->serializeProgress($card, $customer, false),
@@ -174,8 +174,8 @@ class CartaoFidelidadeService
         return [
             'status' => $progress['reward_available'] ? 'reward_available' : 'available',
             'message' => $progress['reward_available']
-                ? 'Cliente ja pode resgatar a recompensa do cartao fidelidade.'
-                : 'Cartao fidelidade disponivel para pontuacao por visita.',
+                ? 'Cliente já pode resgatar a recompensa do cartão fidelidade.'
+                : 'Cartão fidelidade disponível para pontuação por visita.',
             'card' => $this->serializeCard($card),
             'progress' => $progress,
             'history_summary' => $this->historySummary($card, $customer),
@@ -191,7 +191,7 @@ class CartaoFidelidadeService
 
         $inscricao = $this->findInscricao($empresa, $customer);
         if (!$inscricao) {
-            throw new DomainException('Cliente nao esta vinculado a esta empresa.');
+            throw new DomainException('Cliente não está vinculado a esta empresa.');
         }
 
         $timestamp = now();
@@ -207,7 +207,7 @@ class CartaoFidelidadeService
                 ->exists();
 
             if ($recentEarned) {
-                throw new DomainException('Este cliente acabou de receber um ponto. Aguarde alguns segundos antes de repetir a operacao.');
+                throw new DomainException('Este cliente acabou de receber um ponto. Aguarde alguns segundos antes de repetir a operação.');
             }
 
             $progress = CartaoFidelidadeProgresso::query()
@@ -259,7 +259,7 @@ class CartaoFidelidadeService
 
         $inscricao = $this->findInscricao($empresa, $customer);
         if (!$inscricao) {
-            throw new DomainException('Cliente nao esta vinculado a esta empresa.');
+            throw new DomainException('Cliente não está vinculado a esta empresa.');
         }
 
         $timestamp = now();
@@ -273,7 +273,7 @@ class CartaoFidelidadeService
                 ->first();
 
             if (!$progress || (int) $progress->pontos_atuais < $requiredPoints) {
-                throw new DomainException('Cliente ainda nao possui pontos suficientes para resgatar esta recompensa.');
+                throw new DomainException('Cliente ainda não possui pontos suficientes para resgatar esta recompensa.');
             }
 
             $progress->update([
@@ -385,7 +385,7 @@ class CartaoFidelidadeService
     private function guardCompanyCardOwnership(Empresa $empresa, CartaoFidelidade $card): void
     {
         if ($card->empresa_id !== $empresa->id) {
-            throw new DomainException('Empresa nao pode operar cartao fidelidade de outra empresa.');
+            throw new DomainException('Empresa não pode operar cartão fidelidade de outra empresa.');
         }
     }
 
@@ -393,8 +393,8 @@ class CartaoFidelidadeService
     {
         if (!$card->isOperationallyAvailable()) {
             throw new DomainException($card->isExpired()
-                ? 'Cartao fidelidade expirado.'
-                : 'Cartao fidelidade inativo.');
+                ? 'Cartão fidelidade expirado.'
+                : 'Cartão fidelidade inativo.');
         }
     }
 

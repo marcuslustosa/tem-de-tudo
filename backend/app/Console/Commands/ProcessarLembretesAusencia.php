@@ -76,7 +76,7 @@ class ProcessarLembretesAusencia extends Command
             }
 
             $this->info("Lembretes enviados: {$totalEnviados}");
-            Log::info("Processamento de lembretes de ausencia concluido", ['enviados' => $totalEnviados]);
+            Log::info("Processamento de lembretes de ausencia concluído", ['enviados' => $totalEnviados]);
 
             return Command::SUCCESS;
         } catch (\Throwable $e) {

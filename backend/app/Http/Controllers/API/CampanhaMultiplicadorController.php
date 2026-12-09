@@ -23,7 +23,7 @@ class CampanhaMultiplicadorController extends Controller
         if (!$empresaId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada para este login.',
+                'message' => 'Empresa não encontrada para este login.',
             ], 404);
         }
 
@@ -32,7 +32,7 @@ class CampanhaMultiplicadorController extends Controller
                 'success' => true,
                 'data' => [],
                 'total' => 0,
-                'message' => 'Campanhas temporarias nao estao disponiveis neste ambiente.',
+                'message' => 'Campanhas temporarias não estao disponíveis neste ambiente.',
                 'legacy_disabled' => true,
             ]);
         }
@@ -55,7 +55,7 @@ class CampanhaMultiplicadorController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel carregar campanhas temporarias agora.',
+                'message' => 'Não foi possível carregar campanhas temporárias agora.',
             ], 500);
         }
     }
@@ -86,7 +86,7 @@ class CampanhaMultiplicadorController extends Controller
         if (!$empresaId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada para este login.',
+                'message' => 'Empresa não encontrada para este login.',
             ], 404);
         }
 
@@ -119,7 +119,7 @@ class CampanhaMultiplicadorController extends Controller
         if (!$empresaId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada para este login.',
+                'message' => 'Empresa não encontrada para este login.',
             ], 404);
         }
 
@@ -162,7 +162,7 @@ class CampanhaMultiplicadorController extends Controller
         if (!$empresaId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada para este login.',
+                'message' => 'Empresa não encontrada para este login.',
             ], 404);
         }
 

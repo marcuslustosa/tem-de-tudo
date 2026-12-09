@@ -122,7 +122,7 @@ class EmpresaController extends Controller
                 'descricao' => 'Conta empresarial ativa na plataforma.',
                 'categoria' => 'geral',
                 'ramo' => 'geral',
-                'endereco' => 'Endereco nao informado',
+                'endereco' => 'Endereço não informado',
                 'telefone' => $this->cleanUtf8($u->telefone_usuario ?? '-'),
                 'email' => $this->cleanUtf8($u->email_usuario ?? '-'),
                 'logo' => $defaults[$idx % count($defaults)],
@@ -184,7 +184,7 @@ class EmpresaController extends Controller
             ],
             [
                 'nome' => 'Makoto Sushi',
-                'descricao' => 'Sushi bar com promocoes ativas, fidelidade e bonus de aniversario do mes.',
+                'descricao' => 'Sushi bar com promoções ativas, fidelidade e bônus de aniversário do mês.',
                 'categoria' => 'Japonesa',
                 'ramo' => 'japonesa',
                 'endereco' => 'Rua Harmonia, 55 - Vila Madalena, Sao Paulo - SP',
@@ -199,7 +199,7 @@ class EmpresaController extends Controller
             ],
             [
                 'nome' => 'Florenza Boutique',
-                'descricao' => 'Boutique com beneficios recorrentes, mimo de aniversario e campanhas sazonais.',
+                'descricao' => 'Boutique com benefícios recorrentes, mimo de aniversário e campanhas sazonais.',
                 'categoria' => 'Moda/Beleza',
                 'ramo' => 'moda',
                 'endereco' => 'Alameda das Flores, 210 - Jardins, Sao Paulo - SP',
@@ -213,7 +213,7 @@ class EmpresaController extends Controller
                 'total_avaliacoes' => 3,
             ],
             ['nome' => 'Padaria Pao Quentinho', 'categoria' => 'Padaria', 'ramo' => 'padaria'],
-            ['nome' => 'Mercado Bom Preco', 'categoria' => 'Mercado', 'ramo' => 'mercado'],
+            ['nome' => 'Mercado Bom Preço', 'categoria' => 'Mercado', 'ramo' => 'mercado'],
             ['nome' => 'Pet Shop Amigo Fiel', 'categoria' => 'Petshop', 'ramo' => 'pet_shop'],
             ['nome' => 'Farmacia Saude Mais', 'categoria' => 'Farmacia', 'ramo' => 'farmacia'],
         ];
@@ -316,7 +316,7 @@ class EmpresaController extends Controller
                         ? $loyaltyService->serializeCard($card)
                         : null;
                 } catch (\Throwable $e) {
-                    Log::warning('Falha ao serializar cartao fidelidade publico da empresa', [
+                    Log::warning('Falha ao serializar cartão fidelidade publico da empresa', [
                         'empresa_id' => $empresa->id,
                         'error' => $e->getMessage(),
                     ]);
@@ -334,7 +334,7 @@ class EmpresaController extends Controller
                         ? $bonusService->serializeBonus($birthdayBonus)
                         : null;
                 } catch (\Throwable $e) {
-                    Log::warning('Falha ao serializar bonus aniversario publico da empresa', [
+                    Log::warning('Falha ao serializar bônus aniversário publico da empresa', [
                         'empresa_id' => $empresa->id,
                         'error' => $e->getMessage(),
                     ]);
@@ -352,7 +352,7 @@ class EmpresaController extends Controller
                         ? $bonusAdesaoService->serializeBonus($adhesionBonus)
                         : null;
                 } catch (\Throwable $e) {
-                    Log::warning('Falha ao serializar bonus adesao publico da empresa', [
+                    Log::warning('Falha ao serializar bônus adesão publico da empresa', [
                         'empresa_id' => $empresa->id,
                         'error' => $e->getMessage(),
                     ]);
@@ -617,7 +617,7 @@ class EmpresaController extends Controller
             if (!$this->hasEmpresasTable() || !$this->hasColumn('empresas', 'nome')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Catalogo de empresas indisponivel.',
+                    'message' => 'Catalogo de empresas indisponível.',
                     'data' => [],
                 ], 503, ['Content-Type' => 'application/json; charset=UTF-8'], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             }
@@ -644,7 +644,7 @@ class EmpresaController extends Controller
             Log::error('Erro ao listar empresas: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel carregar o catalogo de empresas agora.',
+                'message' => 'Não foi possível carregar o catálogo de empresas agora.',
                 'data' => [],
             ], 500, ['Content-Type' => 'application/json; charset=UTF-8'], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         }
@@ -660,7 +660,7 @@ class EmpresaController extends Controller
             if (!$this->hasEmpresasTable() || !$this->hasColumn('empresas', 'nome')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Catalogo de empresas indisponivel.',
+                    'message' => 'Catalogo de empresas indisponível.',
                     'data' => [],
                 ], 503, ['Content-Type' => 'application/json; charset=UTF-8'], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             }
@@ -754,7 +754,7 @@ class EmpresaController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel carregar empresas agora.',
+                'message' => 'Não foi possível carregar empresas agora.',
                 'data' => [],
             ], 500, ['Content-Type' => 'application/json; charset=UTF-8'], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         }
@@ -766,7 +766,7 @@ class EmpresaController extends Controller
             if (!$this->hasEmpresasTable() || !$this->hasColumn('empresas', 'nome')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Catalogo de empresas indisponivel.',
+                    'message' => 'Catalogo de empresas indisponível.',
                 ], 503);
             }
 
@@ -777,7 +777,7 @@ class EmpresaController extends Controller
             if (!$empresa) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Estabelecimento nao encontrado.',
+                    'message' => 'Estabelecimento não encontrado.',
                 ], 404);
             }
 
@@ -818,7 +818,7 @@ class EmpresaController extends Controller
             if (!$qrCode || !$qrCode->empresa || !$qrCode->empresa->isPubliclyVisible()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Estabelecimento indisponivel para vinculacao.',
+                    'message' => 'Estabelecimento indisponível para vinculação.',
                 ], 404);
             }
 
@@ -839,7 +839,7 @@ class EmpresaController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel resolver o QR Code da empresa.',
+                'message' => 'Não foi possível resolver o QR Code da empresa.',
             ], 500);
         }
     }
@@ -858,7 +858,7 @@ class EmpresaController extends Controller
             if (!$empresa) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Empresa indisponivel publicamente.',
+                    'message' => 'Empresa indisponível publicamente.',
                     'data' => [],
                 ], 404);
             }
@@ -870,7 +870,7 @@ class EmpresaController extends Controller
                 'data' => $promocoes,
             ], 200, ['Content-Type' => 'application/json; charset=UTF-8'], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         } catch (\Throwable $e) {
-            Log::error('Erro ao carregar promocoes publicas da empresa', [
+            Log::error('Erro ao carregar promoções publicas da empresa', [
                 'empresa_id' => $id,
                 'error' => $e->getMessage(),
             ]);
@@ -885,7 +885,7 @@ class EmpresaController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel carregar as promocoes desta empresa.',
+                'message' => 'Não foi possível carregar as promoções desta empresa.',
                 'data' => [],
             ], 500, ['Content-Type' => 'application/json; charset=UTF-8'], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         }
@@ -896,7 +896,7 @@ class EmpresaController extends Controller
         if (!$this->hasEmpresasTable()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tabela de empresas indisponivel neste ambiente.',
+                'message' => 'Tabela de empresas indisponível neste ambiente.',
             ], 503);
         }
         $empresa = Empresa::findOrFail($id);
@@ -1308,7 +1308,7 @@ class EmpresaController extends Controller
         if (!$this->hasColumn('empresas', 'pagamento_confirmado')) {
             return response()->json([
                 'success' => false,
-                'message' => 'Controle de pagamento indisponivel neste ambiente.',
+                'message' => 'Controle de pagamento indisponível neste ambiente.',
             ], 503);
         }
 
@@ -1398,7 +1398,7 @@ class EmpresaController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel renovar a assinatura agora.',
+                'message' => 'Não foi possível renovar a assinatura agora.',
             ], 500);
         }
     }
@@ -1424,7 +1424,7 @@ class EmpresaController extends Controller
         if (User::whereRaw('LOWER(email) = ?', [$email])->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Este email ja esta cadastrado.',
+                'message' => 'Este email já está cadastrado.',
             ], 422);
         }
 
@@ -1485,7 +1485,7 @@ class EmpresaController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nao foi possivel criar a empresa agora.',
+                'message' => 'Não foi possível criar a empresa agora.',
             ], 500);
         }
     }
@@ -1614,7 +1614,7 @@ class EmpresaController extends Controller
             'tipo_conta' => $this->resolveAccountType($owner?->email, $empresa->nome),
             'categoria' => $this->cleanUtf8($empresa->categoria ?? $empresa->ramo ?? 'Sem categoria'),
             'ramo' => $this->cleanUtf8($empresa->ramo ?? $empresa->categoria ?? 'Sem categoria'),
-            'endereco' => $this->cleanUtf8($empresa->endereco ?? 'Endereco nao informado'),
+            'endereco' => $this->cleanUtf8($empresa->endereco ?? 'Endereço não informado'),
             'telefone' => $this->cleanUtf8($empresa->telefone ?? '-'),
             'whatsapp' => $this->cleanUtf8($empresa->whatsapp ?? ''),
             'email' => $this->cleanUtf8($owner->email ?? '-'),

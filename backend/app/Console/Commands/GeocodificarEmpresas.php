@@ -10,7 +10,7 @@ class GeocodificarEmpresas extends Command
 {
     protected $signature = 'empresas:geocodificar {--limite=500 : maximo de empresas enfileiradas}';
 
-    protected $description = 'Enfileira a geocodificacao das empresas que tem endereco e ainda nao tem coordenadas';
+    protected $description = 'Enfileira a geocodificacao das empresas que tem endereço e ainda não tem coordenadas';
 
     public function handle(): int
     {

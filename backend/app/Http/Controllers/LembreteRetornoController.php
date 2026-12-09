@@ -73,7 +73,7 @@ class LembreteRetornoController extends Controller
         }
 
         if (!$this->canAccessReminder(Auth::user(), $reminder)) {
-            return $this->forbidden('Voce nao pode visualizar este lembrete.');
+            return $this->forbidden('Você não pode visualizar este lembrete.');
         }
 
         return response()->json([
@@ -90,7 +90,7 @@ class LembreteRetornoController extends Controller
         }
 
         if (!$this->canAccessReminder(Auth::user(), $reminder)) {
-            return $this->forbidden('Voce nao pode alterar este lembrete.');
+            return $this->forbidden('Você não pode alterar este lembrete.');
         }
 
         $validated = $request->validate([
@@ -123,7 +123,7 @@ class LembreteRetornoController extends Controller
         }
 
         if (!$this->canAccessReminder(Auth::user(), $reminder)) {
-            return $this->forbidden('Voce nao pode alterar este lembrete.');
+            return $this->forbidden('Você não pode alterar este lembrete.');
         }
 
         $validated = $request->validate([
@@ -179,7 +179,7 @@ class LembreteRetornoController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'config_missing',
-                'message' => $result['delivery']['message'] ?? 'Configuracao de push pendente no servidor.',
+                'message' => $result['delivery']['message'] ?? 'Configuração de push pendente no servidor.',
                 'data' => $result['lembrete'],
                 'meta' => [
                     'delivery' => $result['delivery'],
@@ -191,7 +191,7 @@ class LembreteRetornoController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'delivery_failed',
-                'message' => $result['delivery']['message'] ?? 'Nao foi possivel entregar o lembrete agora.',
+                'message' => $result['delivery']['message'] ?? 'Não foi possível entregar o lembrete agora.',
                 'data' => $result['lembrete'],
                 'meta' => [
                     'delivery' => $result['delivery'],
@@ -202,8 +202,8 @@ class LembreteRetornoController extends Controller
         return response()->json([
             'success' => true,
             'message' => $deliveryStatus === 'no_subscription'
-                ? ($result['delivery']['message'] ?? 'O lembrete esta configurado, mas nenhum cliente inativo elegivel ativou notificacoes neste dispositivo ainda.')
-                : 'Lembretes de retorno processados para clientes vinculados elegiveis.',
+                ? ($result['delivery']['message'] ?? 'O lembrete esta configurado, mas nenhum cliente inativo elegível ativou notificações neste dispositivo ainda.')
+                : 'Lembretes de retorno processados para clientes vinculados elegíveis.',
             'data' => $result['lembrete'],
             'meta' => [
                 'delivery' => $result['delivery'],
@@ -315,7 +315,7 @@ class LembreteRetornoController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Empresa nao encontrada.',
+            'message' => 'Empresa não encontrada.',
         ], 404);
     }
 
@@ -323,7 +323,7 @@ class LembreteRetornoController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Lembrete de retorno nao encontrado.',
+            'message' => 'Lembrete de retorno não encontrado.',
         ], 404);
     }
 }

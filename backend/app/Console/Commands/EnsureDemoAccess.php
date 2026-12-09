@@ -68,7 +68,7 @@ class EnsureDemoAccess extends Command
         }
 
         if (!$syncPasswords) {
-            $this->warn('Senha nao foi forçada para usuarios preexistentes (--sync-passwords nao informado).');
+            $this->warn('Senha não foi forçada para usuários preexistentes (--sync-passwords não informado).');
         }
 
         return self::SUCCESS;

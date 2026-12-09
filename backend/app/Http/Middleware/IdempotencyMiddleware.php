@@ -30,7 +30,7 @@ class IdempotencyMiddleware
             if ($requiresKey) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'X-Idempotency-Key e obrigatorio para esta operacao em producao.',
+                    'message' => 'X-Idempotency-Key é obrigatório para esta operação em producao.',
                 ], 400)->header('X-Idempotency-Status', 'missing');
             }
 
@@ -42,7 +42,7 @@ class IdempotencyMiddleware
         if ($idempotencyKey === null) {
             return response()->json([
                 'success' => false,
-                'message' => 'X-Idempotency-Key invalido. Use 8-128 caracteres alfanumericos.',
+                'message' => 'X-Idempotency-Key inválido. Use 8-128 caracteres alfanumericos.',
             ], 422)->header('X-Idempotency-Status', 'invalid');
         }
 

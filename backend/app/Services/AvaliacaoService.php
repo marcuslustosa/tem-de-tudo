@@ -73,7 +73,7 @@ class AvaliacaoService
         $this->assertCustomerCanReview($empresa, $customer);
 
         if ($this->findCustomerReview($empresa, $customer)) {
-            throw new DomainException('Voce ja avaliou esta empresa. Edite a avaliacao existente.');
+            throw new DomainException('Você já avaliou esta empresa. Edite a avaliação existente.');
         }
 
         $avaliacao = Avaliacao::query()->create([
@@ -105,7 +105,7 @@ class AvaliacaoService
 
         $avaliacao = $this->findCustomerReview($empresa, $customer);
         if (!$avaliacao) {
-            throw new DomainException('Voce ainda nao avaliou esta empresa.');
+            throw new DomainException('Você ainda não avaliou esta empresa.');
         }
 
         $avaliacao->fill([
@@ -164,7 +164,7 @@ class AvaliacaoService
         }
 
         if (!$empresa->isPubliclyVisible()) {
-            throw new DomainException('A empresa nao esta apta para receber avaliacoes no momento.');
+            throw new DomainException('A empresa não está apta para receber avaliações no momento.');
         }
 
         $isLinked = InscricaoEmpresa::query()
@@ -173,7 +173,7 @@ class AvaliacaoService
             ->exists();
 
         if (!$isLinked) {
-            throw new DomainException('Voce precisa estar vinculado a empresa para avaliar.');
+            throw new DomainException('Você precisa estar vinculado a empresa para avaliar.');
         }
     }
 

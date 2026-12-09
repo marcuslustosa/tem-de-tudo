@@ -81,7 +81,7 @@ class PushSubscriptionController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Notificacoes ativadas neste dispositivo.',
+            'message' => 'Notificações ativadas neste dispositivo.',
             'data' => $sub,
         ]);
     }
@@ -105,7 +105,7 @@ class PushSubscriptionController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Notificacoes desativadas neste dispositivo.',
+            'message' => 'Notificações desativadas neste dispositivo.',
             'data' => [
                 'revoked' => $subscriptions->count(),
             ],
@@ -131,7 +131,7 @@ class PushSubscriptionController extends Controller
         if (!$user) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cliente nao encontrado.',
+                'message' => 'Cliente não encontrado.',
                 'error' => 'user_not_found',
             ], 404);
         }
@@ -188,7 +188,7 @@ class PushSubscriptionController extends Controller
         if (!$user || !$this->isCliente($user)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cliente nao encontrado.',
+                'message' => 'Cliente não encontrado.',
                 'error' => 'user_not_found',
             ], 404);
         }
@@ -198,18 +198,18 @@ class PushSubscriptionController extends Controller
             ->orderByDesc('last_seen_at')
             ->get();
 
-        $title = trim((string) $request->input('title', 'Teste de notificacao'));
-        $body = trim((string) $request->input('body', 'Se voce recebeu esta mensagem, o push esta funcionando.'));
+        $title = trim((string) $request->input('title', 'Teste de notificação'));
+        $body = trim((string) $request->input('body', 'Se você recebeu esta mensagem, o push está funcionando.'));
         $url = trim((string) $request->input('url', '/meus_pontos.html'));
         $attemptedAt = now();
 
         if ($subscriptions->isEmpty()) {
-            $this->logAdminPushAttempt($user, $title, $body, false, 'no_subscription', 'Cliente ainda nao ativou notificacoes neste dispositivo.', $attemptedAt);
+            $this->logAdminPushAttempt($user, $title, $body, false, 'no_subscription', 'Cliente ainda não ativou notificações neste dispositivo.', $attemptedAt);
 
             return response()->json([
                 'success' => false,
                 'error' => 'no_subscription',
-                'message' => 'Cliente ainda nao ativou notificacoes neste dispositivo.',
+                'message' => 'Cliente ainda não ativou notificações neste dispositivo.',
                 'meta' => [
                     'delivery' => $this->buildDeliveryMeta($subscriptions, [
                         'status' => 'no_subscription',
@@ -222,8 +222,8 @@ class PushSubscriptionController extends Controller
 
         $result = $this->pushDeliveryService->deliverToSubscriptions(
             $subscriptions,
-            $title !== '' ? $title : 'Teste de notificacao',
-            $body !== '' ? $body : 'Se voce recebeu esta mensagem, o push esta funcionando.',
+            $title !== '' ? $title : 'Teste de notificação',
+            $body !== '' ? $body : 'Se você recebeu esta mensagem, o push está funcionando.',
             [
                 'type' => 'admin_push_test',
                 'tipo' => self::ADMIN_PUSH_TEST_TYPE,
@@ -235,15 +235,15 @@ class PushSubscriptionController extends Controller
         $status = (string) ($result['status'] ?? '');
         $logStatus = ($result['sent'] ?? false) ? 'sent' : ($status === 'config_missing' ? 'config_missing' : 'failed');
         $message = match ($status) {
-            'config_missing' => 'Push nao configurado no servidor.',
-            'failed' => 'Nao foi possivel entregar o push teste para este cliente.',
+            'config_missing' => 'Push não configurado no servidor.',
+            'failed' => 'Não foi possível entregar o push teste para este cliente.',
             default => 'Push teste enviado para o cliente.',
         };
 
         $this->logAdminPushAttempt(
             $user,
-            $title !== '' ? $title : 'Teste de notificacao',
-            $body !== '' ? $body : 'Se voce recebeu esta mensagem, o push esta funcionando.',
+            $title !== '' ? $title : 'Teste de notificação',
+            $body !== '' ? $body : 'Se você recebeu esta mensagem, o push está funcionando.',
             (bool) ($result['sent'] ?? false),
             $logStatus,
             $result['error'] ?? null,
@@ -289,7 +289,7 @@ class PushSubscriptionController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'no_subscription',
-                'message' => 'Este dispositivo ainda nao ativou notificacoes push.',
+                'message' => 'Este dispositivo ainda não ativou notificações push.',
                 'meta' => [
                     'delivery' => [
                         'status' => 'no_subscription',
@@ -306,7 +306,7 @@ class PushSubscriptionController extends Controller
 
         $result = $this->pushDeliveryService->deliverToSubscriptions(
             $subscriptions,
-            'Teste de notificacao',
+            'Teste de notificação',
             'Push enviado com sucesso para este dispositivo.',
             [
                 'type' => 'test',
@@ -349,7 +349,7 @@ class PushSubscriptionController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Notificacao de teste enviada para este dispositivo.',
+            'message' => 'Notificação de teste enviada para este dispositivo.',
             'meta' => [
                 'delivery' => $delivery,
             ],

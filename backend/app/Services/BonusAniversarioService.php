@@ -118,7 +118,7 @@ class BonusAniversarioService
         if (!$inscricao) {
             return [
                 'status' => BonusAniversarioResgate::STATUS_NOT_LINKED,
-                'message' => 'Cliente nao esta vinculado a esta empresa.',
+                'message' => 'Cliente não está vinculado a esta empresa.',
                 'bonus' => $latestBonus ? $this->serializeBonus($latestBonus) : null,
                 'can_present_qr' => false,
                 'can_validate' => false,
@@ -249,12 +249,12 @@ class BonusAniversarioService
 
         $inscricao = $this->findInscricao($empresa, $customer);
         if (!$inscricao) {
-            throw new DomainException('Cliente nao esta vinculado a esta empresa.');
+            throw new DomainException('Cliente não está vinculado a esta empresa.');
         }
 
         $window = $this->resolveEligibilityWindow($customer, $bonus, now());
         if (($window['status'] ?? null) === BonusAniversarioResgate::STATUS_MISSING_BIRTH_DATE) {
-            throw new DomainException('Cliente nao possui data de nascimento cadastrada.');
+            throw new DomainException('Cliente não possui data de nascimento cadastrada.');
         }
 
         if (!($window['eligible'] ?? false)) {
@@ -344,7 +344,7 @@ class BonusAniversarioService
             ->groupBy('user_id');
 
         $sentAt = now();
-        $title = $bonus->notificationTitle();
+        $title = $empresa->tituloDoAviso($bonus->notificationTitle());
         $body = $bonus->notificationBody();
         $payload = [
             'type' => 'aniversario',
@@ -352,6 +352,7 @@ class BonusAniversarioService
             'bonus_aniversario_id' => $bonus->id,
             'url' => '/detalhe_do_parceiro.html?id=' . $empresa->id,
             'image' => $bonus->imageUrl(),
+            'icon' => $empresa->logo ?: null,
         ];
 
         $stats = [
@@ -441,10 +442,10 @@ class BonusAniversarioService
             $stats['status'] = 'config_missing';
         } elseif (($stats['total_com_subscription'] ?? 0) === 0) {
             $stats['status'] = 'no_subscription';
-            $stats['message'] = 'O bonus aniversario esta ativo, mas nenhum aniversariante elegivel ativou notificacoes neste dispositivo ainda.';
+            $stats['message'] = 'O bônus aniversário esta ativo, mas nenhum aniversariante elegível ativou notificações neste dispositivo ainda.';
         } else {
             $stats['status'] = 'failed';
-            $stats['message'] = 'Nao foi possivel entregar o bonus aniversario para os aniversariantes com notificacoes ativas.';
+            $stats['message'] = 'Não foi possível entregar o bônus aniversário para os aniversariantes com notificações ativas.';
         }
 
         return [

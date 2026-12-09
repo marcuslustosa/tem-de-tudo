@@ -49,7 +49,7 @@ class BonusAdesaoController extends Controller
         }
 
         if ($perfil !== 'admin') {
-            return $this->forbidden('Perfil sem permissao para consultar bonus de adesao.');
+            return $this->forbidden('Perfil sem permissão para consultar bônus de adesão.');
         }
 
         $query = BonusAdesao::query()->with('empresa')->orderByDesc('created_at');
@@ -108,7 +108,7 @@ class BonusAdesaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Bonus de adesao salvo com sucesso.',
+            'message' => 'Bônus de adesão salvo com sucesso.',
             'data' => $this->bonusService->serializeBonus($bonus),
         ], 201);
     }
@@ -121,7 +121,7 @@ class BonusAdesaoController extends Controller
         }
 
         if (!$this->canAccessBonus(Auth::user(), $bonus)) {
-            return $this->forbidden('Voce nao pode visualizar este bonus.');
+            return $this->forbidden('Você não pode visualizar este bônus.');
         }
 
         return response()->json([
@@ -138,7 +138,7 @@ class BonusAdesaoController extends Controller
         }
 
         if (!$this->canAccessBonus(Auth::user(), $bonus)) {
-            return $this->forbidden('Voce nao pode alterar este bonus.');
+            return $this->forbidden('Você não pode alterar este bônus.');
         }
 
         $validated = $request->validate([
@@ -160,7 +160,7 @@ class BonusAdesaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Bonus de adesao atualizado com sucesso.',
+            'message' => 'Bônus de adesão atualizado com sucesso.',
             'data' => $this->bonusService->serializeBonus($updated),
         ]);
     }
@@ -173,7 +173,7 @@ class BonusAdesaoController extends Controller
         }
 
         if (!$this->canAccessBonus(Auth::user(), $bonus)) {
-            return $this->forbidden('Voce nao pode remover este bonus.');
+            return $this->forbidden('Você não pode remover este bônus.');
         }
 
         $this->deleteStoredImageIfNeeded($bonus->imagem);
@@ -181,7 +181,7 @@ class BonusAdesaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Bonus de adesao removido com sucesso.',
+            'message' => 'Bônus de adesão removido com sucesso.',
         ]);
     }
 
@@ -193,7 +193,7 @@ class BonusAdesaoController extends Controller
         }
 
         if (!$this->canAccessBonus(Auth::user(), $bonus)) {
-            return $this->forbidden('Voce nao pode alterar este bonus.');
+            return $this->forbidden('Você não pode alterar este bônus.');
         }
 
         $validated = $request->validate([
@@ -209,8 +209,8 @@ class BonusAdesaoController extends Controller
         return response()->json([
             'success' => true,
             'message' => $updated->ativo
-                ? 'Bonus de adesao ativado com sucesso.'
-                : 'Bonus de adesao desativado com sucesso.',
+                ? 'Bônus de adesão ativado com sucesso.'
+                : 'Bônus de adesão desativado com sucesso.',
             'data' => $this->bonusService->serializeBonus($updated),
         ]);
     }
@@ -219,14 +219,14 @@ class BonusAdesaoController extends Controller
     {
         $user = Auth::user();
         if ($this->normalizePerfil($user->perfil ?? $user->role ?? $user->tipo ?? null) !== 'cliente') {
-            return $this->forbidden('Apenas clientes podem consultar bonus de adesao.');
+            return $this->forbidden('Apenas clientes podem consultar bônus de adesão.');
         }
 
         $empresa = Empresa::query()->publiclyVisible()->find($empresaId);
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa indisponivel para consulta do bonus.',
+                'message' => 'Empresa indisponível para consulta do bônus.',
             ], 404);
         }
 
@@ -250,14 +250,14 @@ class BonusAdesaoController extends Controller
     {
         $user = Auth::user();
         if ($this->normalizePerfil($user->perfil ?? $user->role ?? $user->tipo ?? null) !== 'cliente') {
-            return $this->forbidden('Apenas clientes podem apresentar bonus de adesao.');
+            return $this->forbidden('Apenas clientes podem apresentar bônus de adesão.');
         }
 
         $empresa = Empresa::query()->publiclyVisible()->find($empresaId);
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa indisponivel para apresentar bonus.',
+                'message' => 'Empresa indisponível para apresentar bônus.',
             ], 404);
         }
 
@@ -265,7 +265,7 @@ class BonusAdesaoController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => 'O bonus de adesao so pode ser validado pela empresa lendo o QR Code do cliente.',
+            'message' => 'O bônus de adesão só pode ser validado pela empresa lendo o QR Code do cliente.',
             'data' => $status,
         ], 409);
     }
@@ -320,14 +320,14 @@ class BonusAdesaoController extends Controller
         if (!$customer) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cliente nao encontrado.',
+                'message' => 'Cliente não encontrado.',
             ], 404);
         }
 
         if ($this->normalizePerfil($customer->perfil ?? $customer->role ?? $customer->tipo ?? null) !== 'cliente') {
             return response()->json([
                 'success' => false,
-                'message' => 'O bonus de adesao so pode ser validado para clientes.',
+                'message' => 'O bônus de adesão só pode ser validado para clientes.',
             ], 422);
         }
 
@@ -345,7 +345,7 @@ class BonusAdesaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Bonus de adesao validado com sucesso.',
+            'message' => 'Bônus de adesão validado com sucesso.',
             'data' => $lookup,
         ]);
     }
@@ -449,7 +449,7 @@ class BonusAdesaoController extends Controller
         if ($customerId <= 0) {
             $lookup['cartao_fidelidade'] = [
                 'status' => 'unavailable',
-                'message' => 'Cliente nao identificado para consulta da fidelidade.',
+                'message' => 'Cliente não identificado para consulta da fidelidade.',
                 'card' => null,
                 'progress' => null,
                 'history_summary' => [],
@@ -476,7 +476,7 @@ class BonusAdesaoController extends Controller
         if ($customerId <= 0) {
             $lookup['bonus_aniversario'] = [
                 'status' => 'unavailable',
-                'message' => 'Cliente nao identificado para consulta do bonus aniversario.',
+                'message' => 'Cliente não identificado para consulta do bônus aniversário.',
                 'bonus' => null,
                 'can_present_qr' => false,
                 'can_validate' => false,
@@ -493,7 +493,7 @@ class BonusAdesaoController extends Controller
         if (!$customer) {
             $lookup['bonus_aniversario'] = [
                 'status' => 'unavailable',
-                'message' => 'Cliente nao encontrado para consulta do bonus aniversario.',
+                'message' => 'Cliente não encontrado para consulta do bônus aniversário.',
                 'bonus' => null,
                 'can_present_qr' => false,
                 'can_validate' => false,
@@ -517,7 +517,7 @@ class BonusAdesaoController extends Controller
         if ($customerId <= 0) {
             $lookup['promocoes'] = [
                 'status' => 'unavailable',
-                'message' => 'Cliente nao identificado para consulta das promocoes.',
+                'message' => 'Cliente não identificado para consulta das promoções.',
                 'items' => [],
                 'available_count' => 0,
                 'redeemed_count' => 0,
@@ -531,7 +531,7 @@ class BonusAdesaoController extends Controller
         if (!$customer) {
             $lookup['promocoes'] = [
                 'status' => 'unavailable',
-                'message' => 'Cliente nao encontrado para consulta das promocoes.',
+                'message' => 'Cliente não encontrado para consulta das promoções.',
                 'items' => [],
                 'available_count' => 0,
                 'redeemed_count' => 0,
@@ -598,7 +598,7 @@ class BonusAdesaoController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Empresa nao encontrada.',
+            'message' => 'Empresa não encontrada.',
         ], 404);
     }
 
@@ -606,7 +606,7 @@ class BonusAdesaoController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Bonus de adesao nao encontrado.',
+            'message' => 'Bônus de adesão não encontrado.',
         ], 404);
     }
 }

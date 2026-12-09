@@ -33,7 +33,7 @@ class IndicacaoService
             });
         } catch (\Throwable $e) {
             // A compra ja foi validada no balcao: falha no bonus nao pode desfaze-la.
-            Log::error('Falha ao liberar bonus de indicacao', ['cliente_id' => $clienteId, 'error' => $e->getMessage()]);
+            Log::error('Falha ao liberar bônus de indicação', ['cliente_id' => $clienteId, 'error' => $e->getMessage()]);
         }
     }
 

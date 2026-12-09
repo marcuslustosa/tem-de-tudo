@@ -66,7 +66,7 @@ class PontosController extends Controller
             if (!$empresa->latitude || !$empresa->longitude) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Empresa sem coordenadas configuradas. Cadastre latitude/longitude para habilitar check-in com validacao de presenca.',
+                    'message' => 'Empresa sem coordenadas configuradas. Cadastre latitude/longitude para habilitar check-in com validação de presenca.',
                 ], 422);
             }
 
@@ -78,7 +78,7 @@ class PontosController extends Controller
             if (!$qrCode || $qrCode->empresa_id !== $empresa->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'QR Code invalido para este estabelecimento.',
+                    'message' => 'QR Code inválido para este estabelecimento.',
                 ], 400);
             }
 
@@ -93,7 +93,7 @@ class PontosController extends Controller
             if ($distanciaKm > self::MAX_CHECKIN_DISTANCE_KM) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Voce precisa estar no local para fazer check-in (raio maximo de ' . (self::MAX_CHECKIN_DISTANCE_KM * 1000) . 'm).',
+                    'message' => 'Você precisa estar no local para fazer check-in (raio máximo de ' . (self::MAX_CHECKIN_DISTANCE_KM * 1000) . 'm).',
                 ], 403);
             }
 
@@ -106,7 +106,7 @@ class PontosController extends Controller
             if ($checkinHoje) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Voce ja fez check-in neste estabelecimento hoje. Apenas um check-in por estabelecimento por dia e permitido.',
+                    'message' => 'Você já fez check-in neste estabelecimento hoje. Apenas um check-in por estabelecimento por dia é permitido.',
                 ], 400);
             }
 
@@ -150,7 +150,7 @@ class PontosController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Check-in registrado com sucesso! Seus pontos estao em validacao.',
+                'message' => 'Check-in registrado com sucesso! Seus pontos estao em validação.',
                 'data' => [
                     'checkin_id' => $checkin->id,
                     'pontos_calculados' => $pontosCalculados,
@@ -164,7 +164,7 @@ class PontosController extends Controller
         } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dados de check-in invalidos.',
+                'message' => 'Dados de check-in inválidos.',
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
@@ -328,14 +328,14 @@ class PontosController extends Controller
             if (!$cupom) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Cupom nao encontrado para este usuario.'
+                    'message' => 'Cupom não encontrado para este usuário.'
                 ], 404);
             }
 
             if ($cupom->status !== 'active') {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Este cupom nao esta mais valido.'
+                    'message' => 'Este cupom não está mais válido.'
                 ], 400);
             }
 

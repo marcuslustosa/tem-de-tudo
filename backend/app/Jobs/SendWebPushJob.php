@@ -43,7 +43,7 @@ class SendWebPushJob implements ShouldQueue
         );
 
         if (($result['status'] ?? null) === 'config_missing') {
-            Log::warning('SendWebPushJob ignorado por configuracao VAPID ausente.', [
+            Log::warning('SendWebPushJob ignorado por configuração VAPID ausente.', [
                 'subscriptions_total' => $subscriptions->count(),
             ]);
 

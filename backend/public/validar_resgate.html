@@ -144,7 +144,7 @@
   </div>
 </nav>
 
-<script src="/dist/stitch-app.min.js?v=20261208-app107"></script>
+<script src="/dist/stitch-app.min.js?v=20261209-app108"></script>
   <script src="/js/lib/jsQR.min.js?v=1.4.0"></script>
   <!-- Scanner de camera: este script existia na versao anterior e se perdeu na
        reescrita da tela. Sem ele a camera nunca liga. -->
@@ -214,7 +214,7 @@
     successIndicator.classList.add('hidden');
     statusText.classList.remove('text-primary', 'text-tertiary');
     statusText.classList.add('text-error');
-    statusText.textContent = result.message || 'Nao foi possivel validar este QR.';
+    statusText.textContent = result.message || 'Não foi possível validar este QR.';
     resumeScanning(2600);
   });
 
@@ -235,20 +235,20 @@
       stream = await navigator.mediaDevices.getUserMedia(constraints);
       video.srcObject = stream;
       placeholder.classList.add('hidden');
-      statusText.textContent = 'Camera ativa - escaneie o QR da empresa';
+      statusText.textContent = 'Câmera ativa - escaneie o QR da empresa';
 
       requestAnimationFrame(scanQRCode);
     } catch (error) {
       const unsupportedCamera = ['NotSupportedError', 'NotFoundError', 'OverconstrainedError'].includes(error?.name || '');
       if (unsupportedCamera) {
         console.warn('camera_unavailable', error?.name || error);
-        statusText.textContent = 'Camera indisponivel neste dispositivo ou navegador';
+        statusText.textContent = 'Câmera indisponível neste dispositivo ou navegador';
       } else if ((error?.name || '') === 'NotAllowedError') {
         console.warn('camera_permission_denied');
-        statusText.textContent = 'Permita o acesso a camera para continuar';
+        statusText.textContent = 'Permita o acesso a câmera para continuar';
       } else {
         console.warn('camera_start_failed', error?.name || error);
-        statusText.textContent = 'Nao foi possivel iniciar a camera agora';
+        statusText.textContent = 'Não foi possível iniciar a câmera agora';
       }
       statusText.classList.add('text-error');
     }
@@ -296,7 +296,7 @@
     }
 
     if (!appReady) {
-      statusText.textContent = 'Preparando validacao...';
+      statusText.textContent = 'Preparando validação...';
       statusText.classList.remove('text-error');
       statusText.classList.add('text-tertiary');
       resumeScanning(900);
@@ -383,8 +383,8 @@
   // para lancar. Os dois caminhos existem e usam a mesma camera.
   if (viewerIsEmpresa) {
     const dica = document.getElementById('scanCameraHint');
-    if (dica) dica.textContent = 'Aponte para o QR do cliente para lancar pontos ou validar um beneficio.';
-    if (instructionEl) instructionEl.textContent = 'Peca ao cliente para abrir "Meu cartao" no app.';
+    if (dica) dica.textContent = 'Aponte para o QR do cliente para lancar pontos ou validar um benefício.';
+    if (instructionEl) instructionEl.textContent = 'Peça ao cliente para abrir "Meu cartão" no app.';
     if (video) {
       if (appReady) { startCamera(); } else {
         window.addEventListener('tdt-app-ready', () => startCamera(), { once: true });
@@ -411,7 +411,7 @@
   /* BALCAO
      Uma leitura do QR do cliente traz tudo que o caixa precisa decidir:
      /empresa/clientes/qrcode/consultar ja devolve vinculo, cartao fidelidade com
-     progresso, bonus de adesao, bonus de aniversario e promocoes, cada um com o
+     progresso, bonus de adesao, bônus de aniversário e promocoes, cada um com o
      seu proprio can_validate. Entao a tela nao pergunta nada: mostra so os botoes
      que o servidor autorizou, com o carimbo da visita em primeiro lugar.
      O cliente nunca credita a si mesmo - por isso quem le e a loja. */
@@ -450,7 +450,7 @@
         partes.push(
           '<div class="erc-prog">' +
             '<div class="erc-prog__top">' +
-              '<span>' + esc(entrada.card.titulo || 'Cartao fidelidade') + '</span>' +
+              '<span>' + esc(entrada.card.titulo || 'Cartão fidelidade') + '</span>' +
               '<span id="ercProgressoTxt">' + esc(prog.progress_label || '') + '</span>' +
             '</div>' +
             '<div class="tdt-progress"><div id="ercProgresso" style="width:' +
@@ -531,7 +531,7 @@
           if (aoConcluir) aoConcluir(botao);
           return true;
         }
-        aviso((r.json && r.json.message) || 'Nao foi possivel concluir a operacao.', 'error');
+        aviso((r.json && r.json.message) || 'Não foi possível concluir a operação.', 'error');
       } catch (e) {
         aviso('Erro de rede. Confira a conexao e tente de novo.', 'error');
       }
@@ -578,7 +578,7 @@
         (vinculo.existe ? 'Cliente vinculado' : 'Primeira visita') + '</span>'];
       if (promosValidaveis.length) {
         selos.push('<span class="tdt-pill tdt-pill--info">' + promosValidaveis.length +
-          (promosValidaveis.length > 1 ? ' promocoes' : ' promocao') + '</span>');
+          (promosValidaveis.length > 1 ? ' promoções' : ' promoção') + '</span>');
       }
       partes.push('<div class="erc-pills">' + selos.join('') + '</div>');
 
@@ -602,12 +602,12 @@
       if (adesao.can_validate && adesao.bonus && adesao.bonus.id) {
         acoes.push('<button type="button" class="tdt-btn tdt-btn--ghost erc-acao" data-acao="adesao" ' +
           'data-id="' + adesao.bonus.id + '"><span class="material-symbols-outlined">redeem</span> ' +
-          'Validar ' + esc(adesao.bonus.titulo || 'bonus de adesao') + '</button>');
+          'Validar ' + esc(adesao.bonus.titulo || 'bônus de adesão') + '</button>');
       }
       if (aniversario.can_validate && aniversario.bonus && aniversario.bonus.id) {
         acoes.push('<button type="button" class="tdt-btn tdt-btn--ghost erc-acao" data-acao="aniversario" ' +
           'data-id="' + aniversario.bonus.id + '"><span class="material-symbols-outlined">cake</span> ' +
-          'Validar bonus de aniversario</button>');
+          'Validar bônus de aniversário</button>');
       }
       promosValidaveis.forEach(function (p) {
         acoes.push('<button type="button" class="tdt-btn tdt-btn--ghost erc-acao" data-acao="promocao" ' +
@@ -650,7 +650,7 @@
           acao(botao, function () {
             return api('/empresa/cartao-fidelidade/' + cartaoId + '/clientes/' + cli.id + '/resgatar',
               { method: 'POST' });
-          }, 'Recompensa entregue. O cartao recomeca do zero.');
+          }, 'Recompensa entregue. O cartão recomeça do zero.');
           return;
         }
 
@@ -692,7 +692,7 @@
         });
         if (!r.ok) {
           falha((r.json && r.json.message) ||
-            'QR invalido ou expirado. Peca ao cliente para tocar em atualizar no app.');
+            'QR inválido ou expirado. Peça ao cliente para tocar em atualizar no app.');
           return;
         }
         desenhar(r.json.data || {});

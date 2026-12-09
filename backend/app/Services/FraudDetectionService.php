@@ -163,7 +163,7 @@ class FraudDetectionService
             return [
                 'violated' => true,
                 'risk_score' => $rule->severity * 10,
-                'reason' => "Limite de {$maxTransactions} transacoes por dispositivo excedido",
+                'reason' => "Limite de {$maxTransactions} transações por dispositivo excedido",
             ];
         }
 
@@ -191,7 +191,7 @@ class FraudDetectionService
             return [
                 'violated' => true,
                 'risk_score' => $rule->severity * 10,
-                'reason' => "Limite de {$maxTransactions} transacoes por IP excedido",
+                'reason' => "Limite de {$maxTransactions} transações por IP excedido",
             ];
         }
 
@@ -223,7 +223,7 @@ class FraudDetectionService
         }
 
         $distance = $this->calculateDistance($lastLat, $lastLong, (float) $context['lat'], (float) $context['long']);
-        $secondsDiff = max(1, now()->diffInSeconds($lastTransaction->created_at));
+        $secondsDiff = max(1, $lastTransaction->created_at->diffInSeconds(now()));
         $hoursDiff = $secondsDiff / 3600;
         $speed = $distance / $hoursDiff;
 
@@ -231,7 +231,7 @@ class FraudDetectionService
             return [
                 'violated' => true,
                 'risk_score' => $rule->severity * 10,
-                'reason' => "Movimento geografico impossivel: {$distance}km em {$hoursDiff}h",
+                'reason' => "Movimento geográfico impossível: {$distance}km em {$hoursDiff}h",
             ];
         }
 
@@ -248,12 +248,12 @@ class FraudDetectionService
             ->first();
 
         if ($lastTransaction) {
-            $secondsSince = now()->diffInSeconds($lastTransaction->created_at);
+            $secondsSince = (int) $lastTransaction->created_at->diffInSeconds(now());
             if ($secondsSince < $minSeconds) {
                 return [
                     'violated' => true,
                     'risk_score' => $rule->severity * 10,
-                    'reason' => "Transacoes muito rapidas (intervalo: {$secondsSince}s)",
+                    'reason' => "Transações muito rápidas (intervalo: {$secondsSince}s)",
                 ];
             }
         }

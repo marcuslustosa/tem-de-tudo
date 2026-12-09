@@ -27,12 +27,12 @@ class ApiDocsController extends Controller
     {
         $normalizedVersion = strtolower(trim($version));
         if (!in_array($normalizedVersion, ['v1', 'v2'], true)) {
-            abort(404, 'Versao OpenAPI nao suportada');
+            abort(404, 'Versão OpenAPI não suportada');
         }
 
         $path = base_path(sprintf('openapi/%s.yaml', $normalizedVersion));
         if (!File::exists($path)) {
-            abort(404, 'Especificacao nao encontrada');
+            abort(404, 'Especificação não encontrada');
         }
 
         return response(File::get($path), 200, [

@@ -85,7 +85,7 @@ class FraudDetectionTest extends TestCase
         ]);
 
         $this->assertFalse($result['allowed']);
-        $this->assertStringContainsString('impossivel', mb_strtolower($result['reason']));
+        $this->assertStringContainsString('impossível', mb_strtolower($result['reason']));
     }
 
     public function test_velocity_rule_blocks_bot_behavior(): void
@@ -100,7 +100,7 @@ class FraudDetectionTest extends TestCase
         ]);
 
         $this->assertFalse($result['allowed']);
-        $this->assertStringContainsString('rapidas', mb_strtolower($result['reason']));
+        $this->assertStringContainsString('rápidas', mb_strtolower($result['reason']));
     }
 
     public function test_blacklist_blocks_device(): void

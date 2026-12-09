@@ -60,7 +60,7 @@ class AuthController extends Controller
             if ($loyaltySettings->isMaintenanceMode()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Cadastro temporariamente indisponivel em manutencao programada.',
+                    'message' => 'Cadastro temporariamente indisponível em manutencao programada.',
                 ], 503);
             }
 
@@ -90,7 +90,7 @@ class AuthController extends Controller
                 if ($emailExists) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Este email ja esta cadastrado. Tente fazer login ou use outro email.'
+                        'message' => 'Este email já está cadastrado. Tente fazer login ou use outro email.'
                     ], 422);
                 }
             }
@@ -139,7 +139,7 @@ class AuthController extends Controller
                 'errors' => $e->errors()
             ], 422);
         } catch (\Exception $e) {
-            Log::error('Erro CRITICO na validacao do registro', [
+            Log::error('Erro CRITICO na validação do registro', [
                 'error' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
@@ -148,7 +148,7 @@ class AuthController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erro na validacao dos dados.',
+                'message' => 'Erro na validação dos dados.',
             ], 400);
         }
 
@@ -215,19 +215,19 @@ class AuthController extends Controller
                             'user_id' => $user->id,
                             'pontos' => $welcomeBonus,
                             'tipo' => 'bonus_adesao',
-                            'descricao' => 'Bonus de boas-vindas Prime Clube',
+                            'descricao' => 'Bônus de boas-vindas Prime Clube',
                             'created_at' => now(),
                             'updated_at' => now(),
                         ]);
                         \App\Models\User::where('id', $user->id)->increment('pontos', $welcomeBonus);
 
-                        Log::info('Bonus de adesao creditado', [
+                        Log::info('Bônus de adesão creditado', [
                             'user_id' => $user->id,
                             'points' => $welcomeBonus,
                         ]);
                     }
                 } catch (\Exception $e) {
-                    Log::warning('Erro ao creditar bonus de adesao', [
+                    Log::warning('Erro ao creditar bônus de adesão', [
                         'user_id' => $user->id,
                         'error' => $e->getMessage()
                     ]);
@@ -324,7 +324,7 @@ class AuthController extends Controller
             if ($e->getCode() == 23000 || (($e->errorInfo[0] ?? null) === '23505')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Este email ja esta cadastrado. Tente fazer login ou use outro email.'
+                    'message' => 'Este email já está cadastrado. Tente fazer login ou use outro email.'
                 ], 422);
             }
 
@@ -787,7 +787,7 @@ class AuthController extends Controller
 
             return array_intersect_key($payload, array_flip($columns));
         } catch (\Throwable $e) {
-            Log::warning('Nao foi possivel filtrar colunas de users para cadastro', [
+            Log::warning('Não foi possível filtrar colunas de users para cadastro', [
                 'error' => $e->getMessage(),
             ]);
 
@@ -809,7 +809,7 @@ class AuthController extends Controller
 
             return array_intersect_key($payload, array_flip($columns));
         } catch (\Throwable $e) {
-            Log::warning('Nao foi possivel filtrar colunas da tabela', [
+            Log::warning('Não foi possível filtrar colunas da tabela', [
                 'table' => $table,
                 'error' => $e->getMessage(),
             ]);
@@ -853,7 +853,7 @@ class AuthController extends Controller
 
         $safePayload = $this->filterTableColumns('empresas', $payload);
         if (empty($safePayload)) {
-            throw new \RuntimeException('Tabela empresas indisponivel ou sem colunas compativeis.');
+            throw new \RuntimeException('Tabela empresas indisponível ou sem colunas compatíveis.');
         }
 
         $empresaId = DB::table('empresas')->insertGetId($safePayload);
@@ -884,7 +884,7 @@ class AuthController extends Controller
     private function getSuccessMessageForPerfil(string $perfil, ?Empresa $empresa = null): string
     {
         if ($perfil === 'empresa' && $empresa && $empresa->operationalStatus() === Empresa::STATUS_PENDING) {
-            return 'Solicitacao de cadastro recebida. Sua empresa ficara pendente ate a aprovacao administrativa.';
+            return 'Solicitação de cadastro recebida. Sua empresa ficará pendente até a aprovação administrativa.';
         }
 
         switch ($perfil) {
@@ -1602,7 +1602,7 @@ class AuthController extends Controller
 
             $safeUserPayload = $this->filterUsersColumns($userPayload);
             if (empty($safeUserPayload)) {
-                throw new \RuntimeException('Tabela users indisponivel ou sem colunas compativeis.');
+                throw new \RuntimeException('Tabela users indisponível ou sem colunas compatíveis.');
             }
 
             $user = User::create($safeUserPayload);
@@ -1614,8 +1614,8 @@ class AuthController extends Controller
                     'nome' => $payload['nome_fantasia'] ?? $payload['name'],
                     'ramo' => $payload['categoria'] ?? 'geral',
                     'categoria' => $payload['categoria'] ?? null,
-                    'endereco' => $payload['endereco'] ?? 'Nao informado',
-                    'telefone' => $payload['telefone'] ?? 'Nao informado',
+                    'endereco' => $payload['endereco'] ?? 'Não informado',
+                    'telefone' => $payload['telefone'] ?? 'Não informado',
                     'whatsapp' => $payload['whatsapp'] ?? null,
                     'cnpj' => $payload['cnpj'] ?? sprintf(
                         '%02d.%03d.%03d/%04d-%02d',
@@ -1635,7 +1635,7 @@ class AuthController extends Controller
 
                 $safeEmpresaPayload = $this->filterTableColumns('empresas', $empresaPayload);
                 if (empty($safeEmpresaPayload)) {
-                    throw new \RuntimeException('Tabela empresas indisponivel ou sem colunas compativeis.');
+                    throw new \RuntimeException('Tabela empresas indisponível ou sem colunas compatíveis.');
                 }
 
                 $empresaId = DB::table('empresas')->insertGetId($safeEmpresaPayload);

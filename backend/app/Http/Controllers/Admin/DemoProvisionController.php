@@ -78,7 +78,7 @@ class DemoProvisionController extends Controller
             'success' => $errors === [],
             'message' => $errors === []
                 ? 'Demo provisionada.'
-                : 'Provisionamento concluido com falhas. Veja "erros".',
+                : 'Provisionamento concluído com falhas. Veja "erros".',
             'saida' => $output,
             'erros' => $errors,
             'cliente_demo' => $this->demoClientState(),

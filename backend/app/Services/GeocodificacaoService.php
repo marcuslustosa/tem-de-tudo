@@ -52,7 +52,7 @@ class GeocodificacaoService
                     ->withHeaders(['User-Agent' => (string) config('services.geocoder.user_agent'), 'Accept-Language' => 'pt-BR'])
                     ->get((string) config('services.geocoder.url'), ['format' => 'jsonv2', 'limit' => 1, 'countrycodes' => 'br', 'q' => $consulta]);
             } catch (\Throwable $e) {
-                Log::warning('geocodificacao indisponivel: ' . $e->getMessage());
+                Log::warning('geocodificacao indisponível: ' . $e->getMessage());
 
                 return null;
             }

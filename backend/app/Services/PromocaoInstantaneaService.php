@@ -117,7 +117,7 @@ class PromocaoInstantaneaService
                     $this->serializePromotion($promocao),
                     [
                         'viewer_status' => 'not_linked',
-                        'message' => 'Vincule-se a empresa para ficar elegivel a esta promocao.',
+                        'message' => 'Vincule-se a empresa para ficar elegível a esta promoção.',
                         'can_self_redeem' => false,
                         'can_present_qr' => false,
                         'redeemed_at' => null,
@@ -190,7 +190,7 @@ class PromocaoInstantaneaService
         $tipoRecompensa = $this->normalizeNullableString($payload['tipo_recompensa'] ?? $payload['tipo'] ?? $promocao?->tipo_recompensa ?? null);
 
         if ($imagem === null) {
-            throw new DomainException('A promocao instantanea exige imagem.');
+            throw new DomainException('A promoção instantânea exige imagem.');
         }
 
         $inicioEm = array_key_exists('inicio_em', $payload) ? $this->parseHorarioLocal($payload['inicio_em']) : $promocao?->inicio_em;
@@ -337,17 +337,17 @@ class PromocaoInstantaneaService
 
         if (!$promocao->isOperationallyAvailable()) {
             throw new DomainException($promocao->isExpired()
-                ? 'Promocao expirada.'
-                : 'Promocao inativa ou indisponivel.');
+                ? 'Promoção expirada.'
+                : 'Promoção inativa ou indisponível.');
         }
 
         $inscricao = $this->findInscricao($empresa, $customer);
         if (!$inscricao) {
-            throw new DomainException('Cliente nao esta vinculado a esta empresa.');
+            throw new DomainException('Cliente não está vinculado a esta empresa.');
         }
 
         if ($this->findRedemption($promocao, $customer)) {
-            throw new DomainException('Promocao ja validada para este cliente.');
+            throw new DomainException('Promoção já validada para este cliente.');
         }
 
         $timestamp = now();
@@ -361,7 +361,7 @@ class PromocaoInstantaneaService
                     ->exists();
 
                 if ($duplicate) {
-                    throw new DomainException('Promocao ja validada para este cliente.');
+                    throw new DomainException('Promoção já validada para este cliente.');
                 }
 
                 PromocaoResgate::query()->create([
@@ -389,7 +389,7 @@ class PromocaoInstantaneaService
             });
         } catch (QueryException $e) {
             if ($this->isDuplicateRedemptionConstraint($e)) {
-                throw new DomainException('Promocao ja validada para este cliente.', 0, $e);
+                throw new DomainException('Promoção já validada para este cliente.', 0, $e);
             }
 
             throw $e;
@@ -426,18 +426,18 @@ class PromocaoInstantaneaService
 
         if (!$promocao->isOperationallyAvailable()) {
             throw new DomainException($promocao->isExpired()
-                ? 'Promocao expirada.'
-                : 'Promocao inativa ou indisponivel.');
+                ? 'Promoção expirada.'
+                : 'Promoção inativa ou indisponível.');
         }
 
         if ($promocao->foiEnviada()) {
-            throw new DomainException('Esta promocao ja foi enviada por push no MVP atual. Crie uma nova promocao para um novo disparo.');
+            throw new DomainException('Esta promoção já foi enviada por push no MVP atual. Crie uma nova promoção para um novo disparo.');
         }
 
         $weeklyStatus = $this->weeklySendStatus($empresa);
         if (empty($weeklyStatus['unlimited']) && $weeklyStatus['remaining'] <= 0) {
             throw new DomainException(sprintf(
-                'Limite de envio atingido. Cada empresa pode enviar no maximo %d promocoes instantaneas a cada %d dias.',
+                'Limite de envio atingido. Cada empresa pode enviar no máximo %d promoções instantâneas a cada %d dias.',
                 $weeklyStatus['limit'],
                 $weeklyStatus['window_days']
             ));
@@ -451,7 +451,7 @@ class PromocaoInstantaneaService
             ->values();
 
         if ($inscricoes->isEmpty()) {
-            throw new DomainException('Nenhum cliente vinculado a empresa para receber esta promocao.');
+            throw new DomainException('Nenhum cliente vinculado a empresa para receber esta promoção.');
         }
 
         $auth = $this->pushDeliveryService->auth();
@@ -464,7 +464,7 @@ class PromocaoInstantaneaService
             ->groupBy('user_id');
 
         $sentAt = now();
-        $title = $promocao->notificationTitle();
+        $title = $empresa->tituloDoAviso($promocao->notificationTitle());
         $body = $promocao->notificationBody();
         $payload = [
             'type' => 'promocao',
@@ -580,10 +580,10 @@ class PromocaoInstantaneaService
             $stats['status'] = 'config_missing';
         } elseif (($stats['total_com_subscription'] ?? 0) === 0) {
             $stats['status'] = 'no_subscription';
-            $stats['message'] = 'A promocao esta pronta, mas nenhum cliente vinculado ativou notificacoes neste dispositivo ainda. Peca para o cliente clicar em Ativar notificacoes no app.';
+            $stats['message'] = 'A promoção esta pronta, mas nenhum cliente vinculado ativou notificações neste dispositivo ainda. Peça para o cliente clicar em Ativar notificações no app.';
         } else {
             $stats['status'] = 'failed';
-            $stats['message'] = 'Nao foi possivel entregar a promocao para os clientes com notificacoes ativas.';
+            $stats['message'] = 'Não foi possível entregar a promoção para os clientes com notificações ativas.';
         }
 
         return [
@@ -653,7 +653,7 @@ class PromocaoInstantaneaService
         if (!$viewer || !$this->isCustomer($viewer)) {
             return array_merge($base, [
                 'viewer_status' => 'public',
-                'message' => 'Promocao publica disponivel. A validacao acontece no estabelecimento.',
+                'message' => 'Promoção publica disponível. A validação acontece no estabelecimento.',
                 'can_self_redeem' => false,
                 'can_present_qr' => false,
                 'redeemed_at' => null,
@@ -663,7 +663,7 @@ class PromocaoInstantaneaService
         if (!$inscricao) {
             return array_merge($base, [
                 'viewer_status' => 'not_linked',
-                'message' => 'Vincule-se a empresa para ficar elegivel a esta promocao.',
+                'message' => 'Vincule-se a empresa para ficar elegível a esta promoção.',
                 'can_self_redeem' => false,
                 'can_present_qr' => false,
                 'redeemed_at' => null,
@@ -674,7 +674,7 @@ class PromocaoInstantaneaService
         if ($resgate) {
             return array_merge($base, [
                 'viewer_status' => 'redeemed',
-                'message' => 'Promocao ja validada anteriormente para este cliente.',
+                'message' => 'Promoção já validada anteriormente para este cliente.',
                 'can_self_redeem' => false,
                 'can_present_qr' => false,
                 'redeemed_at' => optional($resgate->redeemed_at)->toIso8601String(),
@@ -693,30 +693,30 @@ class PromocaoInstantaneaService
     private function customerPromotionsMessage(array $items, bool $hasLink): string
     {
         if ($items === []) {
-            return 'Nenhuma promocao ativa no momento.';
+            return 'Nenhuma promoção ativa no momento.';
         }
 
         if (!$hasLink) {
-            return 'Promocoes visiveis, mas o cliente precisa estar vinculado para ficar elegivel.';
+            return 'Promoções visíveis, mas o cliente precisa estar vinculado para ficar elegível.';
         }
 
         $available = collect($items)->where('viewer_status', 'available')->count();
         if ($available > 0) {
-            return 'Cliente com promocao disponivel para validacao no estabelecimento.';
+            return 'Cliente com promoção disponível para validação no estabelecimento.';
         }
 
         $redeemed = collect($items)->where('viewer_status', 'redeemed')->count();
         if ($redeemed > 0) {
-            return 'Todas as promocoes atuais desta empresa ja foram utilizadas por este cliente.';
+            return 'Todas as promoções atuais desta empresa já foram utilizadas por este cliente.';
         }
 
-        return 'Nenhuma promocao elegivel para este cliente no momento.';
+        return 'Nenhuma promoção elegível para este cliente no momento.';
     }
 
     private function guardCompanyPromotionOwnership(Empresa $empresa, Promocao $promocao): void
     {
         if ($promocao->empresa_id !== $empresa->id) {
-            throw new DomainException('Empresa nao pode operar promocao de outra empresa.');
+            throw new DomainException('Empresa não pode operar promoção de outra empresa.');
         }
     }
 

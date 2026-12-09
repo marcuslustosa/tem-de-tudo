@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 class ProcessBilling extends Command
 {
     protected $signature = 'billing:process';
-    protected $description = 'Processa billing diario: faturas, retries, conciliacao e notificacoes';
+    protected $description = 'Processa billing diario: faturas, retries, conciliacao e notificações';
 
     public function __construct(
         private readonly BillingService $billingService
@@ -53,11 +53,11 @@ class ProcessBilling extends Command
             $reconciled['unchanged']
         ));
 
-        $this->info('5/5 Enviando notificacoes...');
+        $this->info('5/5 Enviando notificações...');
         $notifications = $this->billingService->sendBillingNotifications();
-        $this->info('OK: ' . array_sum($notifications) . ' notificacoes enviadas');
+        $this->info('OK: ' . array_sum($notifications) . ' notificações enviadas');
 
-        $this->info('Processamento de billing concluido.');
+        $this->info('Processamento de billing concluído.');
         return self::SUCCESS;
     }
 }

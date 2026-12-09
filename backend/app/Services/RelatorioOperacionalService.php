@@ -459,7 +459,7 @@ class RelatorioOperacionalService
                 ->values()
                 ->all();
         } catch (\Throwable $e) {
-            Log::warning('Falha ao carregar ultimos movimentos de fidelidade', [
+            Log::warning('Falha ao carregar últimos movimentos de fidelidade', [
                 'empresa_id' => $empresa->id,
                 'error' => $e->getMessage(),
             ]);
@@ -554,7 +554,7 @@ class RelatorioOperacionalService
                 $items[] = $row;
             }
         } catch (\Throwable $e) {
-            Log::warning('Falha ao carregar ultimos resgates operacionais', [
+            Log::warning('Falha ao carregar últimos resgates operacionais', [
                 'empresa_id' => $empresa->id,
                 'error' => $e->getMessage(),
             ]);

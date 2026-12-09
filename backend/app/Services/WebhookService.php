@@ -59,7 +59,7 @@ class WebhookService
     {
         // Revalida no envio: o DNS pode ter mudado desde o cadastro.
         if (!self::urlPublica($webhook->url)) {
-            Log::warning('Webhook ignorado: URL nao publica', ['webhook_id' => $webhook->id]);
+            Log::warning('Webhook ignorado: URL não publica', ['webhook_id' => $webhook->id]);
             return;
         }
 

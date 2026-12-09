@@ -39,7 +39,7 @@ class AuthController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dados invalidos.',
+                'message' => 'Dados inválidos.',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -71,7 +71,7 @@ class AuthController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erro ao criar usuario.',
+                'message' => 'Erro ao criar usuário.',
             ], 500);
         }
     }
@@ -94,7 +94,7 @@ class AuthController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dados invalidos.',
+                'message' => 'Dados inválidos.',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -112,7 +112,7 @@ class AuthController extends Controller
             if (($user->status ?? 'ativo') !== 'ativo') {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Usuario inativo. Entre em contato com o suporte.',
+                    'message' => 'Usuário inativo. Entre em contato com o suporte.',
                 ], 403);
             }
 
@@ -162,7 +162,7 @@ class AuthController extends Controller
         if (!$user) {
             return response()->json([
                 'success' => false,
-                'message' => 'Nao autenticado.',
+                'message' => 'Não autenticado.',
             ], 401);
         }
 
@@ -178,7 +178,7 @@ class AuthController extends Controller
         if (!$user) {
             return response()->json([
                 'success' => false,
-                'message' => 'Nao autenticado.',
+                'message' => 'Não autenticado.',
             ], 401);
         }
 
@@ -199,7 +199,7 @@ class AuthController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dados invalidos.',
+                'message' => 'Dados inválidos.',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -234,7 +234,7 @@ class AuthController extends Controller
         if (!$user) {
             return response()->json([
                 'success' => false,
-                'message' => 'Nao autenticado.',
+                'message' => 'Não autenticado.',
             ], 401);
         }
 
@@ -254,7 +254,7 @@ class AuthController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dados invalidos.',
+                'message' => 'Dados inválidos.',
                 'errors' => $validator->errors(),
             ], 422);
         }

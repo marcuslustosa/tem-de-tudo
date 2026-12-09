@@ -23,7 +23,7 @@ class AdminPermissionMiddleware
         $user = $request->get('authenticated_user') ?? $request->user();
 
         if (!$user) {
-            AuditLog::logEvent('permission_denied', null, $request, 'Acesso negado - usuario nao autenticado');
+            AuditLog::logEvent('permission_denied', null, $request, 'Acesso negado - usuário não autenticado');
             return response()->json(['success' => false, 'message' => 'Acesso negado'], 403);
         }
 
@@ -33,14 +33,14 @@ class AdminPermissionMiddleware
         }
 
         if (!method_exists($user, 'hasPermission')) {
-            AuditLog::logEvent('permission_denied', $user->id ?? null, $request, 'Acesso negado - metodo hasPermission indisponivel');
+            AuditLog::logEvent('permission_denied', $user->id ?? null, $request, 'Acesso negado - metodo hasPermission indisponível');
             return response()->json(['success' => false, 'message' => 'Acesso negado'], 403);
         }
 
         foreach ($permissions as $permission) {
             if (!$user->hasPermission($permission)) {
-                AuditLog::logEvent('permission_denied', $user->id, $request, "Permissao negada: {$permission}");
-                return response()->json(['success' => false, 'message' => "Permissao negada para: {$permission}"], 403);
+                AuditLog::logEvent('permission_denied', $user->id, $request, "Permissão negada: {$permission}");
+                return response()->json(['success' => false, 'message' => "Permissão negada para: {$permission}"], 403);
             }
         }
 

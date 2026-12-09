@@ -24,7 +24,7 @@ class ProdutoController extends Controller
             if (!Schema::hasTable('empresas')) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Catalogo indisponivel neste ambiente.',
+                    'message' => 'Catálogo indisponível neste ambiente.',
                     'data' => [],
                     'produtos' => [],
                     'empresa' => null,
@@ -35,14 +35,14 @@ class ProdutoController extends Controller
             if (!$empresa) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Empresa nao encontrada.',
+                    'message' => 'Empresa não encontrada.',
                 ], 404);
             }
 
             if (!Schema::hasTable('produtos')) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Catalogo indisponivel neste ambiente.',
+                    'message' => 'Catálogo indisponível neste ambiente.',
                     'data' => [],
                     'produtos' => [],
                     'empresa' => [
@@ -113,7 +113,7 @@ class ProdutoController extends Controller
             if (!Schema::hasTable('produtos')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Catalogo indisponivel neste ambiente.',
+                    'message' => 'Catálogo indisponível neste ambiente.',
                 ], 404);
             }
 
@@ -137,7 +137,7 @@ class ProdutoController extends Controller
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Produto nao encontrado',
+                'message' => 'Produto não encontrado',
             ], 404);
         } catch (ValidationException $e) {
             throw $e;
@@ -165,7 +165,7 @@ class ProdutoController extends Controller
             if (!$user) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Nao autenticado.',
+                    'message' => 'Não autenticado.',
                 ], 401);
             }
 
@@ -173,7 +173,7 @@ class ProdutoController extends Controller
             if (!$resolvedEmpresaId) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Empresa nao encontrada para este usuario.',
+                    'message' => 'Empresa não encontrada para este usuário.',
                 ], 404);
             }
 
@@ -205,7 +205,7 @@ class ProdutoController extends Controller
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada para este usuario.',
+                'message' => 'Empresa não encontrada para este usuário.',
             ], 404);
         } catch (ValidationException $e) {
             throw $e;
@@ -237,7 +237,7 @@ class ProdutoController extends Controller
             if (!$user) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Nao autenticado.',
+                    'message' => 'Não autenticado.',
                 ], 401);
             }
 
@@ -245,7 +245,7 @@ class ProdutoController extends Controller
             if (!$resolvedEmpresaId) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Empresa nao encontrada para este usuario.',
+                    'message' => 'Empresa não encontrada para este usuário.',
                 ], 404);
             }
 
@@ -280,7 +280,7 @@ class ProdutoController extends Controller
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Produto ou empresa nao encontrado para este usuario.',
+                'message' => 'Produto ou empresa não encontrado para este usuário.',
             ], 404);
         } catch (ValidationException $e) {
             throw $e;
@@ -313,7 +313,7 @@ class ProdutoController extends Controller
             if (!$user) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Nao autenticado.',
+                    'message' => 'Não autenticado.',
                 ], 401);
             }
 
@@ -321,7 +321,7 @@ class ProdutoController extends Controller
             if (!$resolvedEmpresaId) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Empresa nao encontrada para este usuario.',
+                    'message' => 'Empresa não encontrada para este usuário.',
                 ], 404);
             }
 
@@ -342,7 +342,7 @@ class ProdutoController extends Controller
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Produto ou empresa nao encontrado para este usuario.',
+                'message' => 'Produto ou empresa não encontrado para este usuário.',
             ], 404);
         } catch (ValidationException $e) {
             throw $e;
@@ -367,7 +367,7 @@ class ProdutoController extends Controller
     {
         $empresaId = $this->resolveOwnedEmpresaId(null, (int) $request->user()->id);
         if (!$empresaId) {
-            return response()->json(['success' => false, 'message' => 'Empresa nao encontrada para este usuario.'], 404);
+            return response()->json(['success' => false, 'message' => 'Empresa não encontrada para este usuário.'], 404);
         }
 
         $produtos = Produto::query()
@@ -388,7 +388,7 @@ class ProdutoController extends Controller
         $empresaId = $this->resolveOwnedEmpresaId(null, (int) $request->user()->id);
         $produto = $empresaId ? Produto::where('empresa_id', $empresaId)->find($id) : null;
         if (!$produto) {
-            return response()->json(['success' => false, 'message' => 'Produto nao encontrado.'], 404);
+            return response()->json(['success' => false, 'message' => 'Produto não encontrado.'], 404);
         }
 
         $request->validate(['image' => 'required|image|mimes:jpeg,jpg,png,webp|max:4096']);

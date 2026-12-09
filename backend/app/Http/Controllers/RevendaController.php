@@ -64,7 +64,7 @@ class RevendaController extends Controller
             return response()->json(['success' => true, 'data' => $revendas]);
         } catch (\Throwable $e) {
             Log::error('Erro ao listar revendas', ['error' => $e->getMessage()]);
-            return response()->json(['success' => false, 'message' => 'Nao foi possivel carregar as revendas.'], 500);
+            return response()->json(['success' => false, 'message' => 'Não foi possível carregar as revendas.'], 500);
         }
     }
 
@@ -82,7 +82,7 @@ class RevendaController extends Controller
 
         $email = strtolower(trim($validated['email']));
         if (User::whereRaw('LOWER(email) = ?', [$email])->exists()) {
-            return response()->json(['success' => false, 'message' => 'Este email ja esta cadastrado.'], 422);
+            return response()->json(['success' => false, 'message' => 'Este email já está cadastrado.'], 422);
         }
 
         try {
@@ -111,7 +111,7 @@ class RevendaController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             Log::error('Erro ao criar revenda', ['error' => $e->getMessage()]);
-            return response()->json(['success' => false, 'message' => 'Nao foi possivel criar a revenda agora.'], 500);
+            return response()->json(['success' => false, 'message' => 'Não foi possível criar a revenda agora.'], 500);
         }
     }
 
@@ -149,7 +149,7 @@ class RevendaController extends Controller
             ]);
         } catch (\Throwable $e) {
             Log::error('Erro ao renovar revenda', ['revenda_id' => $id, 'error' => $e->getMessage()]);
-            return response()->json(['success' => false, 'message' => 'Nao foi possivel atualizar a revenda agora.'], 500);
+            return response()->json(['success' => false, 'message' => 'Não foi possível atualizar a revenda agora.'], 500);
         }
     }
 
@@ -226,7 +226,7 @@ class RevendaController extends Controller
             return response()->json(['success' => true, 'data' => $empresas]);
         } catch (\Throwable $e) {
             Log::error('Erro ao listar empresas da revenda', ['error' => $e->getMessage()]);
-            return response()->json(['success' => false, 'message' => 'Nao foi possivel carregar seus estabelecimentos.'], 500);
+            return response()->json(['success' => false, 'message' => 'Não foi possível carregar seus estabelecimentos.'], 500);
         }
     }
 }

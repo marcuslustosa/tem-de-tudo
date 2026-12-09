@@ -18,7 +18,7 @@ class SetupController extends Controller
         if (!$this->isSetupAllowed()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Endpoint indisponivel neste ambiente.',
+                'message' => 'Endpoint indisponível neste ambiente.',
             ], 403);
         }
 
@@ -30,7 +30,7 @@ class SetupController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Token invalido.',
+                'message' => 'Token inválido.',
             ], 403);
         }
 
@@ -80,7 +80,7 @@ class SetupController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Setup concluido com sucesso.',
+                'message' => 'Setup concluído com sucesso.',
                 'total_users' => $totalUsers,
                 'output' => array_values(array_filter($output)),
             ]);

@@ -19,7 +19,7 @@ class ConsentimentoService
     public function registrar(User $usuario, string $tipo, string $versao = self::VERSAO_ATUAL): Consentimento
     {
         if (! in_array($tipo, self::TIPOS, true)) {
-            throw new InvalidArgumentException("Tipo de consentimento invalido: {$tipo}");
+            throw new InvalidArgumentException("Tipo de consentimento inválido: {$tipo}");
         }
 
         return Consentimento::query()->firstOrCreate(

@@ -12,7 +12,7 @@ class EnviarPromocoesAgendadas extends Command
 {
     protected $signature = 'promocoes:enviar-agendadas';
 
-    protected $description = 'Envia o push das campanhas agendadas cujo inicio chegou, uma unica vez';
+    protected $description = 'Envia o push das campanhas agendadas cujo inicio chegou, uma única vez';
 
     public function handle(PromocaoInstantaneaService $servico): int
     {
@@ -45,7 +45,7 @@ class EnviarPromocoesAgendadas extends Command
                 $servico->sendPromotion($promocao->empresa, $promocao, $promocao->empresa->owner);
                 $enviadas++;
             } catch (DomainException $e) {
-                Log::info('push agendado nao enviado', ['promocao_id' => $id, 'motivo' => $e->getMessage()]);
+                Log::info('push agendado não enviado', ['promocao_id' => $id, 'motivo' => $e->getMessage()]);
             } catch (\Throwable $e) {
                 Log::warning('push agendado falhou', ['promocao_id' => $id, 'erro' => $e->getMessage()]);
             }

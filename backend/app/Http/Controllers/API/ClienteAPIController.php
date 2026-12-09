@@ -150,7 +150,7 @@ class ClienteAPIController extends Controller
                     ->limit(10)
                     ->get();
             } catch (\Throwable $e) {
-                Log::warning('Falha ao carregar transacoes no dashboard do cliente', [
+                Log::warning('Falha ao carregar transações no dashboard do cliente', [
                     'user_id' => $user->id,
                     'error' => $e->getMessage(),
                 ]);
@@ -180,7 +180,7 @@ class ClienteAPIController extends Controller
 
                 $promocoes = $query->limit(6)->get();
             } catch (\Throwable $e) {
-                Log::warning('Falha ao carregar promocoes no dashboard do cliente', [
+                Log::warning('Falha ao carregar promoções no dashboard do cliente', [
                     'user_id' => $user->id,
                     'error' => $e->getMessage(),
                 ]);
@@ -400,7 +400,7 @@ class ClienteAPIController extends Controller
         if (!$empresa || $empresa->operationalStatus() !== Empresa::STATUS_ACTIVE) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa indisponivel para vinculacao.',
+                'message' => 'Empresa indisponível para vinculação.',
             ], 404);
         }
 
@@ -412,8 +412,8 @@ class ClienteAPIController extends Controller
         return response()->json([
             'success' => true,
             'message' => $inscricao->wasRecentlyCreated
-                ? 'Voce se vinculou a esta empresa!'
-                : 'Voce ja estava vinculado a esta empresa.',
+                ? 'Você se vinculou a esta empresa!'
+                : 'Você já estava vinculado a esta empresa.',
             'data' => [
                 'empresa' => $this->serializeCompanyCard($empresa, ['vinculada' => true]),
                 'ja_vinculado' => !$inscricao->wasRecentlyCreated,
@@ -433,7 +433,7 @@ class ClienteAPIController extends Controller
         if (!$resolved) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa indisponivel para vinculacao.',
+                'message' => 'Empresa indisponível para vinculação.',
             ], 404);
         }
 
@@ -461,7 +461,7 @@ class ClienteAPIController extends Controller
             'success' => true,
             'message' => $inscricao->wasRecentlyCreated
                 ? 'Cliente vinculado a empresa com sucesso.'
-                : 'Cliente ja estava vinculado a empresa.',
+                : 'Cliente já estava vinculado a empresa.',
             'data' => [
                 'empresa' => $this->serializeCompanyCard($empresa, [
                     'vinculada' => true,
@@ -487,7 +487,7 @@ class ClienteAPIController extends Controller
         if (!$promocao) {
             return response()->json([
                 'success' => false,
-                'message' => 'Promocao nao encontrada.',
+                'message' => 'Promoção não encontrada.',
             ], 404);
         }
 
@@ -495,7 +495,7 @@ class ClienteAPIController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'A empresa desta promocao nao esta disponivel publicamente.',
+                'message' => 'A empresa desta promoção não está disponível publicamente.',
             ], 409);
         }
 
@@ -506,11 +506,11 @@ class ClienteAPIController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => 'A promocao instantanea so pode ser validada pela empresa lendo o QR Code do cliente.',
+            'message' => 'A promoção instantânea só pode ser validada pela empresa lendo o QR Code do cliente.',
             'data' => [
                 'promocao' => $promotionItem ?: $promocaoService->serializePromotion($promocao, [
                     'viewer_status' => 'not_linked',
-                    'message' => 'A validacao acontece somente no estabelecimento.',
+                    'message' => 'A validação acontece somente no estabelecimento.',
                     'can_self_redeem' => false,
                     'can_present_qr' => false,
                     'redeemed_at' => null,
@@ -521,7 +521,7 @@ class ClienteAPIController extends Controller
                     'public_page_url' => '/detalhe_do_parceiro.html?id=' . $empresa->id,
                 ],
                 'promotions_snapshot' => $snapshot,
-                'next_step' => 'Apresente seu QR Code no estabelecimento para validar esta promocao.',
+                'next_step' => 'Apresente seu QR Code no estabelecimento para validar esta promoção.',
             ],
         ], 409);
         
@@ -629,7 +629,7 @@ class ClienteAPIController extends Controller
             Notification::create([
                 'user_id' => $user->id,
                 'title' => 'Resgate confirmado',
-                'message' => "Voce resgatou \"{$promocao->titulo}\" em {$empresaNome}.",
+                'message' => "Você resgatou \"{$promocao->titulo}\" em {$empresaNome}.",
                 'type' => 'resgate',
                 'payload' => [
                     'kind' => 'resgate_cliente',
@@ -663,7 +663,7 @@ class ClienteAPIController extends Controller
 
             SendWebPushJob::dispatch(
                 title: 'Resgate realizado com sucesso',
-                body: "Voce trocou {$pontosCusto} pontos por {$promocao->titulo}.",
+                body: "Você trocou {$pontosCusto} pontos por {$promocao->titulo}.",
                 data: [
                     'type' => 'resgate',
                     'promocao' => $promocao->titulo,
@@ -687,7 +687,7 @@ class ClienteAPIController extends Controller
                 );
             }
         } catch (\Throwable $notifyError) {
-            \Log::warning('Falha ao disparar notificacoes de resgate do cliente', [
+            \Log::warning('Falha ao disparar notificações de resgate do cliente', [
                 'promocao_id' => $promocaoId,
                 'cliente_id' => $user->id,
                 'error' => $notifyError->getMessage(),

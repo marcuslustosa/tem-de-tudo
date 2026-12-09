@@ -124,7 +124,7 @@ class QRCodeService
         if (!$qrCode) {
             return [
                 'valido' => false,
-                'mensagem' => 'QR Code invalido ou inativo',
+                'mensagem' => 'QR Code inválido ou inativo',
             ];
         }
 

@@ -133,7 +133,7 @@ class AdminContentController extends Controller
         $fallback = $this->readFallback();
         return response()->json([
             'success' => true,
-            'message' => 'Conteudo carregado via fallback local (sem tabelas de banners/categorias).',
+            'message' => 'Conteúdo carregado via fallback local (sem tabelas de banners/categorias).',
             'data' => [
                 'banners' => $fallback['banners'],
                 'categorias' => $fallback['categorias'],
@@ -209,7 +209,7 @@ class AdminContentController extends Controller
         if ($this->hasContentTables()) {
             $banner = Banner::find($bannerId);
             if (!$banner) {
-                return response()->json(['success' => false, 'message' => 'Banner nao encontrado.'], 404);
+                return response()->json(['success' => false, 'message' => 'Banner não encontrado.'], 404);
             }
 
             $banner->update($validated);
@@ -223,7 +223,7 @@ class AdminContentController extends Controller
         $fallback = $this->readFallback();
         $index = collect($fallback['banners'])->search(fn($item) => (string) ($item['id'] ?? '') === (string) $bannerId);
         if ($index === false) {
-            return response()->json(['success' => false, 'message' => 'Banner nao encontrado.'], 404);
+            return response()->json(['success' => false, 'message' => 'Banner não encontrado.'], 404);
         }
 
         $current = $fallback['banners'][$index];
@@ -247,7 +247,7 @@ class AdminContentController extends Controller
         if ($this->hasContentTables()) {
             $banner = Banner::find($bannerId);
             if (!$banner) {
-                return response()->json(['success' => false, 'message' => 'Banner nao encontrado.'], 404);
+                return response()->json(['success' => false, 'message' => 'Banner não encontrado.'], 404);
             }
 
             $banner->delete();
@@ -264,7 +264,7 @@ class AdminContentController extends Controller
         ));
 
         if (count($remaining) === count($fallback['banners'])) {
-            return response()->json(['success' => false, 'message' => 'Banner nao encontrado.'], 404);
+            return response()->json(['success' => false, 'message' => 'Banner não encontrado.'], 404);
         }
 
         $fallback['banners'] = $remaining;
@@ -288,7 +288,7 @@ class AdminContentController extends Controller
         if ($this->hasContentTables()) {
             $slug = $validated['slug'] ?? Str::slug($validated['name']);
             if (Categoria::where('slug', $slug)->exists()) {
-                return response()->json(['success' => false, 'message' => 'Slug ja existe.'], 422);
+                return response()->json(['success' => false, 'message' => 'Slug já existe.'], 422);
             }
 
             $categoria = Categoria::create([
@@ -308,7 +308,7 @@ class AdminContentController extends Controller
         $fallback = $this->readFallback();
         $slug = trim($validated['slug'] ?? '') ?: Str::slug($validated['name']);
         if (collect($fallback['categorias'])->contains(fn($item) => ($item['slug'] ?? '') === $slug)) {
-            return response()->json(['success' => false, 'message' => 'Slug ja existe.'], 422);
+            return response()->json(['success' => false, 'message' => 'Slug já existe.'], 422);
         }
 
         $categoria = [
@@ -343,12 +343,12 @@ class AdminContentController extends Controller
         if ($this->hasContentTables()) {
             $categoria = Categoria::find($categoriaId);
             if (!$categoria) {
-                return response()->json(['success' => false, 'message' => 'Categoria nao encontrada.'], 404);
+                return response()->json(['success' => false, 'message' => 'Categoria não encontrada.'], 404);
             }
 
             $slug = $validated['slug'] ?? ($validated['name'] ?? null ? Str::slug($validated['name']) : null);
             if ($slug && Categoria::where('slug', $slug)->where('id', '!=', $categoria->id)->exists()) {
-                return response()->json(['success' => false, 'message' => 'Slug ja existe.'], 422);
+                return response()->json(['success' => false, 'message' => 'Slug já existe.'], 422);
             }
 
             if ($slug) {
@@ -367,7 +367,7 @@ class AdminContentController extends Controller
         $fallback = $this->readFallback();
         $index = collect($fallback['categorias'])->search(fn($item) => (string) ($item['id'] ?? '') === (string) $categoriaId);
         if ($index === false) {
-            return response()->json(['success' => false, 'message' => 'Categoria nao encontrada.'], 404);
+            return response()->json(['success' => false, 'message' => 'Categoria não encontrada.'], 404);
         }
 
         $current = $fallback['categorias'][$index];
@@ -378,7 +378,7 @@ class AdminContentController extends Controller
         if ($candidateSlug && collect($fallback['categorias'])->contains(function ($item) use ($candidateSlug, $categoriaId) {
             return (string) ($item['id'] ?? '') !== (string) $categoriaId && ($item['slug'] ?? '') === $candidateSlug;
         })) {
-            return response()->json(['success' => false, 'message' => 'Slug ja existe.'], 422);
+            return response()->json(['success' => false, 'message' => 'Slug já existe.'], 422);
         }
 
         if ($candidateSlug) {
@@ -405,7 +405,7 @@ class AdminContentController extends Controller
         if ($this->hasContentTables()) {
             $categoria = Categoria::find($categoriaId);
             if (!$categoria) {
-                return response()->json(['success' => false, 'message' => 'Categoria nao encontrada.'], 404);
+                return response()->json(['success' => false, 'message' => 'Categoria não encontrada.'], 404);
             }
 
             $categoria->delete();
@@ -422,7 +422,7 @@ class AdminContentController extends Controller
         ));
 
         if (count($remaining) === count($fallback['categorias'])) {
-            return response()->json(['success' => false, 'message' => 'Categoria nao encontrada.'], 404);
+            return response()->json(['success' => false, 'message' => 'Categoria não encontrada.'], 404);
         }
 
         $fallback['categorias'] = $remaining;

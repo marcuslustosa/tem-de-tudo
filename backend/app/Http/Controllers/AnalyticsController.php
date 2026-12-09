@@ -172,7 +172,7 @@ class AnalyticsController extends Controller
         if (!$user) {
             return [null, response()->json([
                 'success' => false,
-                'message' => 'Nao autenticado.',
+                'message' => 'Não autenticado.',
             ], 401)];
         }
 
@@ -181,7 +181,7 @@ class AnalyticsController extends Controller
         if ($perfil === 'cliente') {
             return [null, response()->json([
                 'success' => false,
-                'message' => 'Clientes nao possuem acesso aos analytics.',
+                'message' => 'Clientes não possuem acesso aos analytics.',
             ], 403)];
         }
 
@@ -190,7 +190,7 @@ class AnalyticsController extends Controller
             if (!$empresaId) {
                 return [null, response()->json([
                     'success' => false,
-                    'message' => 'Usuario empresa sem estabelecimento vinculado.',
+                    'message' => 'Usuário empresa sem estabelecimento vinculado.',
                 ], 403)];
             }
 

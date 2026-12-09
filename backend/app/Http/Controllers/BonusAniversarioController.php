@@ -165,7 +165,7 @@ class BonusAniversarioController extends Controller
         if (!$customer) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cliente nao encontrado.',
+                'message' => 'Cliente não encontrado.',
             ], 404);
         }
 
@@ -221,7 +221,7 @@ class BonusAniversarioController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'config_missing',
-                'message' => $result['delivery']['message'] ?? 'Configuracao de push pendente no servidor.',
+                'message' => $result['delivery']['message'] ?? 'Configuração de push pendente no servidor.',
                 'data' => $result['bonus'],
                 'meta' => [
                     'delivery' => $result['delivery'],
@@ -233,7 +233,7 @@ class BonusAniversarioController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'delivery_failed',
-                'message' => $result['delivery']['message'] ?? 'Nao foi possivel entregar o bonus aniversario agora.',
+                'message' => $result['delivery']['message'] ?? 'Não foi possível entregar o bônus aniversário agora.',
                 'data' => $result['bonus'],
                 'meta' => [
                     'delivery' => $result['delivery'],
@@ -244,8 +244,8 @@ class BonusAniversarioController extends Controller
         return response()->json([
             'success' => true,
             'message' => $deliveryStatus === 'no_subscription'
-                ? ($result['delivery']['message'] ?? 'O bonus aniversario esta ativo, mas nenhum aniversariante elegivel ativou notificacoes neste dispositivo ainda.')
-                : 'Envio de aniversario processado para clientes vinculados elegiveis.',
+                ? ($result['delivery']['message'] ?? 'O bônus aniversário esta ativo, mas nenhum aniversariante elegível ativou notificações neste dispositivo ainda.')
+                : 'Envio de aniversário processado para clientes vinculados elegíveis.',
             'data' => $result['bonus'],
             'meta' => [
                 'delivery' => $result['delivery'],
@@ -397,7 +397,7 @@ class BonusAniversarioController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Empresa nao encontrada.',
+            'message' => 'Empresa não encontrada.',
         ], 404);
     }
 

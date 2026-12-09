@@ -30,7 +30,7 @@ class AvaliacaoController extends Controller
             if (!$empresa) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Empresa nao encontrada para avaliacoes.',
+                    'message' => 'Empresa não encontrada para avaliações.',
                 ], 404);
             }
 
@@ -42,7 +42,7 @@ class AvaliacaoController extends Controller
                 ),
             ]);
         } catch (\Throwable $e) {
-            Log::warning('Falha ao carregar avaliacoes publicas da empresa', [
+            Log::warning('Falha ao carregar avaliações publicas da empresa', [
                 'empresa_id' => $empresaId,
                 'error' => $e->getMessage(),
             ]);
@@ -51,14 +51,14 @@ class AvaliacaoController extends Controller
             if ($fallback === null) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Empresa nao encontrada para avaliacoes.',
+                    'message' => 'Empresa não encontrada para avaliações.',
                 ], 404);
             }
 
             return response()->json([
                 'success' => true,
                 'data' => $fallback,
-                'warning' => 'Falha parcial ao carregar avaliacoes.',
+                'warning' => 'Falha parcial ao carregar avaliações.',
             ]);
         }
     }
@@ -81,7 +81,7 @@ class AvaliacaoController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada.',
+                'message' => 'Empresa não encontrada.',
             ], 404);
         }
 
@@ -93,7 +93,7 @@ class AvaliacaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Avaliacao registrada com sucesso.',
+            'message' => 'Avaliação registrada com sucesso.',
             'data' => [
                 'avaliacao' => $this->avaliacaoService->serializeReview($avaliacao, includeCompany: true),
                 'summary' => $this->avaliacaoService->summary($empresa->fresh()),
@@ -105,7 +105,7 @@ class AvaliacaoController extends Controller
     {
         $customer = Auth::user();
         if (!$customer instanceof User || $this->normalizePerfil($customer) !== 'cliente') {
-            return $this->forbidden('Apenas clientes podem editar avaliacoes.');
+            return $this->forbidden('Apenas clientes podem editar avaliações.');
         }
 
         $validated = $request->validate([
@@ -117,7 +117,7 @@ class AvaliacaoController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada.',
+                'message' => 'Empresa não encontrada.',
             ], 404);
         }
 
@@ -129,7 +129,7 @@ class AvaliacaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Avaliacao atualizada com sucesso.',
+            'message' => 'Avaliação atualizada com sucesso.',
             'data' => [
                 'avaliacao' => $this->avaliacaoService->serializeReview($avaliacao, includeCompany: true),
                 'summary' => $this->avaliacaoService->summary($empresa->fresh()),
@@ -141,7 +141,7 @@ class AvaliacaoController extends Controller
     {
         $customer = Auth::user();
         if (!$customer instanceof User || $this->normalizePerfil($customer) !== 'cliente') {
-            return $this->forbidden('Apenas clientes podem consultar suas avaliacoes.');
+            return $this->forbidden('Apenas clientes podem consultar suas avaliações.');
         }
 
         return response()->json([
@@ -157,14 +157,14 @@ class AvaliacaoController extends Controller
     {
         $user = Auth::user();
         if (!$user instanceof User || $this->normalizePerfil($user) !== 'empresa') {
-            return $this->forbidden('Apenas empresas podem consultar avaliacoes recebidas.');
+            return $this->forbidden('Apenas empresas podem consultar avaliações recebidas.');
         }
 
         $empresa = $this->resolveOwnedEmpresa($user);
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada.',
+                'message' => 'Empresa não encontrada.',
             ], 404);
         }
 
@@ -181,14 +181,14 @@ class AvaliacaoController extends Controller
     {
         $customer = Auth::user();
         if (!$customer instanceof User || $this->normalizePerfil($customer) !== 'cliente') {
-            return $this->forbidden('Apenas clientes podem consultar sua avaliacao.');
+            return $this->forbidden('Apenas clientes podem consultar sua avaliação.');
         }
 
         $empresa = Empresa::query()->find($empresaId);
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada.',
+                'message' => 'Empresa não encontrada.',
             ], 404);
         }
 
@@ -208,7 +208,7 @@ class AvaliacaoController extends Controller
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa nao encontrada.',
+                'message' => 'Empresa não encontrada.',
             ], 404);
         }
 
@@ -232,14 +232,14 @@ class AvaliacaoController extends Controller
         $normalized = strtolower(trim($message));
         $status = 422;
 
-        if (str_contains($normalized, 'ja avaliou')) {
+        if (str_contains($normalized, 'já avaliou')) {
             $status = 409;
-        } elseif (str_contains($normalized, 'ainda nao avaliou')) {
+        } elseif (str_contains($normalized, 'ainda não avaliou')) {
             $status = 404;
         } elseif (
             str_contains($normalized, 'apenas clientes') ||
             str_contains($normalized, 'precisa estar vinculado') ||
-            str_contains($normalized, 'nao esta apta')
+            str_contains($normalized, 'não está apta')
         ) {
             $status = 403;
         }
@@ -329,7 +329,7 @@ class AvaliacaoController extends Controller
                     ];
                 })->values()->all();
             } catch (\Throwable $nested) {
-                Log::warning('Fallback de avaliacoes publicas reduziu payload para resumo vazio', [
+                Log::warning('Fallback de avaliações publicas reduziu payload para resumo vazio', [
                     'empresa_id' => $empresaId,
                     'error' => $nested->getMessage(),
                 ]);

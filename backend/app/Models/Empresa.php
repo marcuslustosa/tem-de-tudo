@@ -103,7 +103,7 @@ class Empresa extends Model
         try {
             GeocodificarEmpresa::dispatch($empresa->id);
         } catch (\Throwable $e) {
-            Log::warning('nao foi possivel enfileirar a geocodificacao: ' . $e->getMessage());
+            Log::warning('não foi possível enfileirar a geocodificacao: ' . $e->getMessage());
         }
     }
 
@@ -427,5 +427,11 @@ class Empresa extends Model
             ? $this->avaliacoes()->avg('estrelas') 
             : 0;
         $this->save();
+    }
+
+    // No iPhone o aviso sempre mostra o ícone do app: o nome no título é o que identifica a loja.
+    public function tituloDoAviso(string $titulo): string
+    {
+        return str_contains(mb_strtolower($titulo), mb_strtolower($this->nome)) ? $titulo : "{$this->nome}: {$titulo}";
     }
 }

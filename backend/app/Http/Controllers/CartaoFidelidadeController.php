@@ -49,7 +49,7 @@ class CartaoFidelidadeController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Cartao fidelidade salvo com sucesso.',
+            'message' => 'Cartão fidelidade salvo com sucesso.',
             'data' => $this->cartaoService->serializeCard($card),
         ], 201);
     }
@@ -62,7 +62,7 @@ class CartaoFidelidadeController extends Controller
         }
 
         if (!$this->canAccessCard(Auth::user(), $card)) {
-            return $this->forbidden('Voce nao pode visualizar este cartao fidelidade.');
+            return $this->forbidden('Você não pode visualizar este cartão fidelidade.');
         }
 
         return response()->json([
@@ -79,7 +79,7 @@ class CartaoFidelidadeController extends Controller
         }
 
         if (!$this->canAccessCard(Auth::user(), $card)) {
-            return $this->forbidden('Voce nao pode alterar este cartao fidelidade.');
+            return $this->forbidden('Você não pode alterar este cartão fidelidade.');
         }
 
         $payload = $this->validatePayload($request, true);
@@ -87,7 +87,7 @@ class CartaoFidelidadeController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Cartao fidelidade atualizado com sucesso.',
+            'message' => 'Cartão fidelidade atualizado com sucesso.',
             'data' => $this->cartaoService->serializeCard($updated),
         ]);
     }
@@ -100,7 +100,7 @@ class CartaoFidelidadeController extends Controller
         }
 
         if (!$this->canAccessCard(Auth::user(), $card)) {
-            return $this->forbidden('Voce nao pode remover este cartao fidelidade.');
+            return $this->forbidden('Você não pode remover este cartão fidelidade.');
         }
 
         $this->cartaoService->saveCard($card->empresa, ['ativo' => false], $card);
@@ -117,7 +117,7 @@ class CartaoFidelidadeController extends Controller
         }
 
         if (!$this->canAccessCard(Auth::user(), $card)) {
-            return $this->forbidden('Voce nao pode alterar este cartao fidelidade.');
+            return $this->forbidden('Você não pode alterar este cartão fidelidade.');
         }
 
         $validated = $request->validate([
@@ -133,8 +133,8 @@ class CartaoFidelidadeController extends Controller
         return response()->json([
             'success' => true,
             'message' => $updated->ativo
-                ? 'Cartao fidelidade ativado com sucesso.'
-                : 'Cartao fidelidade desativado com sucesso.',
+                ? 'Cartão fidelidade ativado com sucesso.'
+                : 'Cartão fidelidade desativado com sucesso.',
             'data' => $this->cartaoService->serializeCard($updated),
         ]);
     }
@@ -144,7 +144,7 @@ class CartaoFidelidadeController extends Controller
     {
         $user = Auth::user();
         if ($this->normalizePerfil($user->perfil ?? $user->role ?? $user->tipo ?? null) !== 'cliente') {
-            return $this->forbidden('Apenas clientes podem consultar o progresso do cartao fidelidade.');
+            return $this->forbidden('Apenas clientes podem consultar o progresso do cartão fidelidade.');
         }
 
         $empresas = Empresa::query()
@@ -168,14 +168,14 @@ class CartaoFidelidadeController extends Controller
     {
         $user = Auth::user();
         if ($this->normalizePerfil($user->perfil ?? $user->role ?? $user->tipo ?? null) !== 'cliente') {
-            return $this->forbidden('Apenas clientes podem consultar o progresso do cartao fidelidade.');
+            return $this->forbidden('Apenas clientes podem consultar o progresso do cartão fidelidade.');
         }
 
         $empresa = Empresa::query()->publiclyVisible()->find($empresaId);
         if (!$empresa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Empresa indisponivel para consulta do cartao fidelidade.',
+                'message' => 'Empresa indisponível para consulta do cartão fidelidade.',
             ], 404);
         }
 
@@ -211,14 +211,14 @@ class CartaoFidelidadeController extends Controller
         if (!$customer) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cliente nao encontrado.',
+                'message' => 'Cliente não encontrado.',
             ], 404);
         }
 
         if ($this->normalizePerfil($customer->perfil ?? $customer->role ?? $customer->tipo ?? null) !== 'cliente') {
             return response()->json([
                 'success' => false,
-                'message' => 'A fidelidade so pode ser operada para clientes.',
+                'message' => 'A fidelidade só pode ser operada para clientes.',
             ], 422);
         }
 
@@ -261,14 +261,14 @@ class CartaoFidelidadeController extends Controller
         if (!$customer) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cliente nao encontrado.',
+                'message' => 'Cliente não encontrado.',
             ], 404);
         }
 
         if ($this->normalizePerfil($customer->perfil ?? $customer->role ?? $customer->tipo ?? null) !== 'cliente') {
             return response()->json([
                 'success' => false,
-                'message' => 'A fidelidade so pode ser operada para clientes.',
+                'message' => 'A fidelidade só pode ser operada para clientes.',
             ], 422);
         }
 
@@ -390,7 +390,7 @@ class CartaoFidelidadeController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Empresa nao encontrada.',
+            'message' => 'Empresa não encontrada.',
         ], 404);
     }
 
@@ -398,7 +398,7 @@ class CartaoFidelidadeController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Cartao fidelidade nao encontrado.',
+            'message' => 'Cartão fidelidade não encontrado.',
         ], 404);
     }
 }

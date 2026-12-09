@@ -158,6 +158,59 @@ V.busca = () => {
 
 const enderecoDe = (p) => (/^n[aã]o informado$/i.test(p.endereco || '') ? '' : p.endereco || '');
 
+const hojeIso = (mais = 0) => new Date(Date.now() + mais * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const quandoBr = (iso) => new Date(iso).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+
+function agendarHtml(p, servicos) {
+  if (!S.ag || S.ag.loja !== p.id) { S.ag = { loja: p.id, servico: servicos[0].id, data: hojeIso(), hora: '', horarios: null, automatico: true }; carregarHorarios(); }
+  const a = S.ag;
+  const horarios = a.horarios === null ? '<p class="carregando">Buscando horários…</p>'
+    : a.horarios.map((h) => `<button class="chip ${h === a.hora ? 'o' : ''}" data-hora="${esc(h)}" style="font-size:14px;padding:10px 14px">${esc(h)}</button>`).join('') || '<small>Sem horários livres neste dia.</small>';
+  return `<div style="padding:12px 16px">${servicos.map((x) => `<button class="prod" data-servico="${Number(x.id)}" style="width:100%;text-align:left;${Number(x.id) === Number(a.servico) ? 'outline:2px solid var(--r);border-radius:14px' : ''}"><span class="tx"><b>${esc(x.nome)}</b><small>${esc(x.duracao_min ? x.duracao_min + ' min' : '')}</small><span class="pr">${brl(x.preco)}</span></span></button>`).join('')}
+  <label class="fl" style="margin-top:12px">Dia<input type="date" id="agData" min="${hojeIso()}" max="${hojeIso(60)}" value="${esc(a.data)}"></label>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px">${horarios}</div>
+  <button class="btn" data-act="agendar" ${a.hora ? '' : 'disabled style="opacity:.5"'}>Confirmar agendamento</button></div>`;
+}
+
+async function carregarHorarios(tentativas = 0) {
+  const a = S.ag;
+  a.horarios = null; a.hora = '';
+  const marca = (a.marca = (a.marca || 0) + 1);
+  const { ok, d } = await api(`/empresas/${a.loja}/horarios-livres?${new URLSearchParams({ data: a.data, servico_id: a.servico })}`);
+  if (S.ag !== a || a.marca !== marca) return;
+  const livres = ok ? d.data || [] : [];
+  if (!livres.length && ok && a.automatico && tentativas < 14) {
+    const proximo = new Date(a.data + 'T12:00:00'); proximo.setDate(proximo.getDate() + 1);
+    a.data = proximo.toLocaleDateString('en-CA');
+    carregarHorarios(tentativas + 1);
+    return;
+  }
+  a.horarios = livres;
+  if (S.view === 'loja') render(true);
+}
+
+async function agendar() {
+  const a = S.ag;
+  if (!a?.hora) return;
+  const { ok, d } = await api('/cliente/agendamentos', { method: 'POST', body: { empresa_id: a.loja, servico_id: a.servico, inicio: `${a.data}T${a.hora}:00-03:00` } });
+  if (!ok) { toast(esc(d?.message || 'Não foi possível agendar agora.')); carregarHorarios(); render(true); return; }
+  S.ag = null; S.agendamentos = null;
+  go('agendamentos');
+  toast('Agendado! Veja os detalhes abaixo.');
+}
+
+async function baixarCalendario(url) {
+  const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token() } });
+  if (!r.ok) { toast('Não foi possível gerar o arquivo agora.'); return; }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(await r.blob());
+  link.download = 'agendamento.ics';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+}
+
+V.agendamentos = () => `<div class="ptop"><button class="kb" data-go="perfil" aria-label="Voltar">${ic('back')}</button><b style="font:600 16px Fredoka">Meus agendamentos</b><span style="width:40px"></span></div><div class="body">${(S.agendamentos || []).map((a) => `<div class="card" style="margin:12px 16px"><h4>${esc(a.empresa?.nome || 'Loja')}</h4><small>${esc(a.servico?.nome || '')} · ${esc(quandoBr(a.inicio))}</small><div style="display:flex;gap:8px;margin-top:10px">${a.ics_url ? `<button class="chip" data-ics="${esc(a.ics_url)}">Adicionar ao calendário</button>` : ''}<button class="chip o" data-desmarcar="${Number(a.id)}">Cancelar</button></div></div>`).join('') || (S.agendamentos ? '<p class="empty">Você não tem horários marcados.</p>' : '<p class="carregando">Carregando…</p>')}</div>` + nav();
+
 V.loja = () => {
   const L = S.loja[S.arg];
   if (!L) return `<div class="body"><p class="carregando">Carregando loja…</p></div>` + nav();
@@ -191,8 +244,7 @@ V.loja = () => {
   <div style="display:flex;justify-content:space-between"><b style="font-size:13px">Avaliações dos usuários</b><small style="color:light-dark(#a69fb9,#9a90b4)">Mais recentes ▾</small></div>
   ${r.items.filter((x) => x !== mine).map((x, i) => `<div class="ritem"><span class="a" style="background:${['#FF6500', '#7022E8', '#3A0E8C', '#E8590C'][i % 4]}">${esc((x.cliente?.nome || 'C')[0])}</span><div><b style="font-size:13px">${esc(x.cliente?.nome || 'Cliente')}</b> ${stars(x.estrelas)}<small>${esc(x.comentario || '')}</small></div></div>`).join('') || '<p class="empty" style="padding:20px">Ainda sem avaliações.</p>'}</div>`;
   } else if (t === 'Agendar') {
-    inner = servicos.map((s) => `<div class="prod"><span class="ph">${quadro(slug)}</span><span class="tx"><b>${esc(s.nome)}</b><small>${esc(s.duracao_min ? s.duracao_min + ' min' : '')}</small><span class="pr">${brl(s.preco)}</span></span></div>`).join('')
-      + `<div style="padding:12px 16px"><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="/detalhe_do_parceiro.html?id=${Number(p.id)}&agendar=1">Escolher dia e horário</a></div>`;
+    inner = agendarHtml(p, servicos);
   } else {
     inner = grupos[t].map((x) => { const k = 'p' + x.id; return `<div class="prod"><button class="ph" data-add="${Number(x.id)}" aria-label="Adicionar ${esc(x.nome)}">${imagem(x.imagem, quadro(slug))}</button><button class="tx" data-add="${Number(x.id)}" style="text-align:left"><b>${esc(x.nome)}</b><small>${esc(x.descricao || '')}</small><span class="pr">${brl(x.preco)}</span></button><button class="hrt ${S.fav.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favoritar">${ic('heart')}</button></div>`; }).join('')
       + `<p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);padding:10px 16px">Toque no produto para adicionar ao carrinho.</p>`;
@@ -231,7 +283,7 @@ V.perfil = () => {
   return `<div class="pfh"><span class="a">${esc((u.name || 'C')[0].toUpperCase())}</span><div><h3 style="font-size:20px">${esc(u.name || '')}</h3><small>${esc(u.email || '')}</small></div></div>
  <div class="body"><div class="card o"><h4>${ic('gift')} Bônus de aniversário</h4><small>${niver ? `Seu aniversário: ${niver.split('-').reverse().slice(0, 2).join('/')}. No mês, os parceiros liberam presentes.` : 'Informe sua data de nascimento para ganhar presentes no seu mês.'}</small></div>
  <div class="card"><h4>Meus pontos</h4>${S.lojas.map((p) => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px"><span>${esc(p.nome)}</span><b>${pontosDe(p.id)?.current_points ?? p.meus_pontos ?? 0} pts</b></div>`).join('') || '<small>Entre no clube de uma loja para começar.</small>'}</div>
- <button class="mi" data-act="myqr">${ic('qr')}Meu QR Code</button><button class="mi" data-go="msgs">${ic('bell')}Notificações</button><button class="mi" data-go="pedidos">${ic('cart')}Meus pedidos</button><button class="mi" data-go="hist">${ic('chart')}Histórico de pontos</button><button class="mi" data-act="favs">${ic('heart')}Favoritos (${S.fav.length})</button>
+ <button class="mi" data-act="myqr">${ic('qr')}Meu QR Code</button><button class="mi" data-go="msgs">${ic('bell')}Notificações</button><button class="mi" data-go="pedidos">${ic('cart')}Meus pedidos</button><button class="mi" data-go="agendamentos">${ic('cake')}Meus agendamentos</button><button class="mi" data-go="hist">${ic('chart')}Histórico de pontos</button><button class="mi" data-act="favs">${ic('heart')}Favoritos (${S.fav.length})</button>
  <label class="mi" style="cursor:default">${ic('cake')}<span style="flex:1">Aniversário</span><input type="date" id="niv" value="${esc(niver)}" ${niver ? 'disabled' : ''} style="font:14px Poppins;border:1px solid light-dark(#ebe6f4,#2e2738);border-radius:8px;padding:4px"></label>
  <button class="mi" data-act="passos">${ic('bell')}Notificações, localização e tela inicial</button>
  <button class="mi" data-tdt-theme-toggle>${ic('user')}Tema claro ou escuro</button>
@@ -418,6 +470,7 @@ async function rota() {
   if (['home', 'lojas', 'loja', 'msgs'].includes(S.view)) atualizarSeAntigo();
   if (S.view === 'busca' && !S.cats) api('/categorias').then(({ d }) => { S.cats = d?.data || []; if (S.view === 'busca') render(true); });
   if (S.view === 'pedidos') api('/cliente/pedidos').then(({ d }) => { S.pedidos = d?.data || []; if (S.view === 'pedidos') render(true); });
+  if (S.view === 'agendamentos') api('/cliente/agendamentos').then(({ d }) => { S.agendamentos = d?.data || []; if (S.view === 'agendamentos') render(true); });
   if (S.view === 'hist') api('/pontos/historico').then(({ d }) => { S.hist = d?.data?.data || d?.data || []; if (S.view === 'hist') render(true); });
 }
 async function abrirLoja(id) {
@@ -506,6 +559,7 @@ scr.addEventListener('submit', async (e) => {
 
 scr.addEventListener('keydown', (e) => { if (e.target.id === 'q' && e.key === 'Enter') { S.q = e.target.value.trim(); S.cat = ''; S.catNome = ''; buscar(); } });
 scr.addEventListener('change', async (e) => {
+  if (e.target.id === 'agData' && e.target.value) { S.ag.data = e.target.value; S.ag.automatico = false; carregarHorarios(); render(true); return; }
   if (e.target.id === 'niv' && e.target.value) {
     const { ok, d } = await api('/perfil', { method: 'PUT', body: { data_nascimento: e.target.value } });
     toast(ok ? 'Aniversário salvo!' : esc(d?.message || 'Não foi possível salvar.'));
@@ -514,7 +568,7 @@ scr.addEventListener('change', async (e) => {
 });
 
 scr.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-go],[data-open],[data-act],[data-cat],[data-tab],[data-promo],[data-add],[data-fav],[data-ntf],[data-link],[data-cancelar]');
+  const t = e.target.closest('[data-go],[data-open],[data-act],[data-cat],[data-tab],[data-promo],[data-add],[data-fav],[data-ntf],[data-link],[data-cancelar],[data-servico],[data-hora],[data-ics],[data-desmarcar]');
   if (!t) return;
   const D = t.dataset;
   if (D.go) { go(D.go); return; }
@@ -530,6 +584,16 @@ scr.addEventListener('click', async (e) => {
     const m = url.match(/detalhe_do_parceiro\.html\?id=(\d+)/);
     if (m) { go('loja', m[1]); return; }
     if (url.startsWith('/') && !url.startsWith('//')) location.href = url;
+    return;
+  }
+  if (D.servico) { S.ag.servico = Number(D.servico); S.ag.automatico = true; carregarHorarios(); render(true); return; }
+  if (D.hora) { S.ag.hora = D.hora; render(true); return; }
+  if (D.ics) { baixarCalendario(D.ics); return; }
+  if (D.desmarcar) {
+    if (!confirm('Cancelar este horário?')) return;
+    const { ok, d } = await api(`/cliente/agendamentos/${D.desmarcar}`, { method: 'DELETE' });
+    toast(ok ? 'Horário cancelado.' : esc(d?.message || 'Não foi possível cancelar.'));
+    const r = await api('/cliente/agendamentos'); S.agendamentos = r.d?.data || []; render(true);
     return;
   }
   if (D.cancelar) {
@@ -562,6 +626,7 @@ scr.addEventListener('click', async (e) => {
     case 'sair': sair(); break;
     case 'push': ativarPush(true); break;
     case 'passos': passosSheet(); break;
+    case 'agendar': agendar(); break;
     case 'perto': carregarPerto(); break;
     case 'tel': if (L.telefone) location.href = 'tel:' + so(L.telefone); else toast('Telefone não informado.'); break;
     case 'map': if (enderecoDe(L)) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(enderecoDe(L)), '_blank', 'noopener'); else toast('Endereço não informado.'); break;

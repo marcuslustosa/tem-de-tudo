@@ -559,7 +559,7 @@
       overlay.remove();
       document.body.style.overflow = prevOverflow;
     };
-    // "Nao ver mais": nunca mais mostra o popup desta empresa.
+    // "Não ver mais": nunca mais mostra o popup desta empresa.
     // Em celebracao de cadastro novo, apenas fecha (sem silenciar para sempre).
     const nevermore = () => {
       if (empresaId && !celebrar) {
@@ -1802,7 +1802,7 @@
         bindOnce(btn, 'emailToggleBound', (ev) => {
           ev.preventDefault();
           btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-          ui.message('Preferencia de e-mail atualizada nesta sessao.', 'info');
+          ui.message('Preferencia de e-mail atualizada nesta sessão.', 'info');
         });
         return;
       }
@@ -1812,7 +1812,7 @@
           ev.preventDefault();
           const previousDisabled = btn.disabled;
           btn.disabled = true;
-          ui.message('Carregando notificacoes...', 'info');
+          ui.message('Carregando notificações...', 'info');
           try {
             await notifications.load('Notificações');
             await notifications.markAllRead().catch(() => null);
@@ -2096,11 +2096,11 @@
         </div>
         <div class="app-status-chip">
           <span class="app-status-chip__label">Push real</span>
-          <span class="app-status-chip__value">Notificações chegam mesmo deslogado se este aparelho continuar com permissao ativa.</span>
+          <span class="app-status-chip__value">Notificações chegam mesmo deslogado se este aparelho continuar com permissão ativa.</span>
         </div>
         <div class="app-status-chip">
-          <span class="app-status-chip__label">Validacao presencial</span>
-          <span class="app-status-chip__value">Leia o QR da empresa no balcao para resgatar bônus, fidelidade e promocoes.</span>
+          <span class="app-status-chip__label">Validação presencial</span>
+          <span class="app-status-chip__value">Leia o QR da empresa no balcão para resgatar bônus, fidelidade e promoções.</span>
         </div>
       </div>
     `;
@@ -2320,7 +2320,7 @@
         <div class="flex items-start justify-between gap-3 mb-4">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-on-surface-variant">Atalhos</p>
-            <h2 class="mt-2 font-headline text-xl font-extrabold text-on-surface">Mais opcoes deste perfil</h2>
+            <h2 class="mt-2 font-headline text-xl font-extrabold text-on-surface">Mais opções deste perfil</h2>
           </div>
           <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant/30 text-on-surface" data-mobile-sheet-close>
             <span class="material-symbols-outlined">close</span>
@@ -2547,7 +2547,7 @@
               <div class="space-y-2">
                 <span class="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em]" data-push-prompt-kicker>Bem-vindo</span>
                 <h2 class="text-2xl font-extrabold leading-tight" data-push-prompt-title>Ative as notificações neste dispositivo</h2>
-                <p class="max-w-lg text-sm leading-6 text-white/82" data-push-prompt-body>Receba promoções e beneficios das empresas vinculadas a sua conta.</p>
+                <p class="max-w-lg text-sm leading-6 text-white/82" data-push-prompt-body>Receba promoções e benefícios das empresas vinculadas a sua conta.</p>
               </div>
               <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/15" data-push-prompt-close aria-label="Fechar">
                 <span class="material-symbols-outlined">close</span>
@@ -2558,7 +2558,7 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Status deste dispositivo</p>
-                <p class="mt-2 text-base font-bold text-[#111B3F]" data-push-prompt-status>Verificando suporte e permissao...</p>
+                <p class="mt-2 text-base font-bold text-[#111B3F]" data-push-prompt-status>Verificando suporte e permissão...</p>
               </div>
               <span class="inline-flex rounded-full bg-slate-100 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500" data-push-prompt-badge>Verificando</span>
             </div>
@@ -2645,7 +2645,7 @@
       if (title) title.textContent = copy.title;
       if (body) body.textContent = copy.body;
       if (badge) badge.textContent = state?.badge || 'Verificando';
-      if (status) status.textContent = state?.status || 'Verificando suporte e permissao...';
+      if (status) status.textContent = state?.status || 'Verificando suporte e permissão...';
       if (helper) helper.textContent = state?.helper || 'Toque no botao abaixo para concluir a ativacao real das notificações neste aparelho.';
 
       const actionable = canTriggerPermissionPrompt(state);
@@ -4955,7 +4955,7 @@
 
         let companyInfo = data?.data || data || {};
         if (!res.ok || data?.success === false) {
-          ui.setPageState('empty', data?.message || 'Empresa indisponivel no momento.');
+          ui.setPageState('empty', data?.message || 'Empresa indisponível no momento.');
           return;
         }
         registrarEventoLoja(selectedCompanyId, 'visualizacao');
@@ -6353,7 +6353,7 @@
         });
       };
 
-      ui.setPageState('loading', 'Carregando historico...');
+      ui.setPageState('loading', 'Carregando histórico...');
       const [{ data }, dadosResp] = await Promise.all([
         api.request('/pontos/historico'),
         api.request('/pontos/meus-dados', {}, { notify: false }).catch(() => null),
@@ -6821,7 +6821,7 @@
             refSection.innerHTML = `
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Indicacao</p>
+                  <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Indicação</p>
                   <h3 class="mt-2 font-headline text-2xl font-extrabold text-on-surface flex items-center gap-2">
                     <span class="material-symbols-outlined text-primary text-xl">group_add</span>
                     Indique e ganhe
@@ -6934,7 +6934,7 @@
           if (!container) return;
           const { res, data } = await api.request('/empresa/qrcodes');
           if (handleCompanyAccessFailure(res, data, 'Não foi possível carregar o QR Code operacional desta empresa.')) {
-            container.innerHTML = '<p class="text-sm text-outline">QR Code indisponivel enquanto o acesso operacional da empresa não for liberado.</p>';
+            container.innerHTML = '<p class="text-sm text-outline">QR Code indisponível enquanto o acesso operacional da empresa não for liberado.</p>';
             return;
           }
           const qrList = data?.data || [];
@@ -7135,7 +7135,7 @@
       document.getElementById('cfgExcluirContaBtn')?.addEventListener('click', async () => {
         const senha = prompt('Para confirmar a exclusão, digite sua senha atual:');
         if (!senha) return;
-        if (!confirm('ATENCAO: Esta acao e IRREVERSIVEL.\nTodos os seus dados pessoais serao removidos permanentemente.\n\nDeseja continuar?')) return;
+        if (!confirm('ATENÇÃO: esta ação é IRREVERSÍVEL.\nTodos os seus dados pessoais serão removidos permanentemente.\n\nDeseja continuar?')) return;
         ui.setPageState('loading', 'Excluindo conta...');
         const { res, data } = await api.request('/auth/delete-account', {
           method: 'DELETE',
@@ -7733,7 +7733,7 @@
       if (movClientes) movClientes.textContent = Number(cards.clientes_inativos || 0).toLocaleString('pt-BR');
       if (movMsg) movMsg.textContent = totalAvaliacoes > 0
         ? `Média de avaliação atual: ${mediaAvaliacao.toFixed(1).replace('.', ',')}`
-        : 'Sem avaliacoes registradas ate o momento.';
+        : 'Sem avaliações registradas até o momento.';
 
       if (campanhasBox) {
         campanhasBox.innerHTML = '';
@@ -9221,7 +9221,7 @@
     // ----- Campanhas de multiplicador temporário -----
     async campanhas() {
       if (!(await auth.guard(['empresa']))) return;
-      ui.setPageState('loading', 'Carregando relatorio operacional...');
+      ui.setPageState('loading', 'Carregando relatório operacional...');
 
       const [summaryResponse, promotionsResponse, customersResponse, pushConfigResponse] = await Promise.all([
         api.request('/empresa/relatorios/resumo', {}, { notify: false }),
@@ -9438,7 +9438,7 @@
       return {
         ok: false,
         list: [],
-        message: fallback.data?.message || primary.data?.message || 'Não foi possível carregar a base de usuarios.',
+        message: fallback.data?.message || primary.data?.message || 'Não foi possível carregar a base de usuários.',
       };
     },
 
@@ -9455,7 +9455,7 @@
       ]);
       ui.clearPageState();
       if (!stats.res.ok || !recent.res.ok || !ticketsStatsResp.res.ok || !adminSummaryResp.res.ok || !usersDataset.ok) {
-        ui.message('Parte dos indicadores administrativos não respondeu. A tela esta exibindo apenas dados reais disponiveis agora.', 'warning');
+        ui.message('Parte dos indicadores administrativos não respondeu. A tela esta exibindo apenas dados reais disponíveis agora.', 'warning');
       }
 
       const ids = (id) => document.getElementById(id);
@@ -9585,7 +9585,7 @@
           { label: 'Empresas rejeitadas', value: Number(dashboardSummary.rejected || 0).toLocaleString('pt-BR'), subtitle: 'Cadastros que não entraram na vitrine' },
         ],
         'text-secondary',
-        'Resumo de status indisponivel.'
+        'Resumo de status indisponível.'
       );
 
       const topCompaniesByClients = toArray(adminSummary.empresas_com_mais_clientes).length
@@ -9722,7 +9722,7 @@
         const target = resolveDashboardSearchTarget(term);
 
         if (!target) {
-          setDashboardSearchHint('Busque por clientes, parceiros, relatórios, conteudo, crescimento ou atividade.', 'warning');
+          setDashboardSearchHint('Busque por clientes, parceiros, relatórios, conteúdo, crescimento ou atividade.', 'warning');
           dashboardSearchUi.input?.focus();
           return;
         }
@@ -9749,7 +9749,7 @@
         });
         dashboardSearchUi.input.addEventListener('input', () => {
           if (!dashboardSearchUi.input?.value?.trim()) {
-            setDashboardSearchHint('Busque por clientes, parceiros, relatórios ou conteudo.');
+            setDashboardSearchHint('Busque por clientes, parceiros, relatórios ou conteúdo.');
           }
         });
       }
@@ -9783,7 +9783,7 @@
             anchor.click();
             anchor.remove();
             URL.revokeObjectURL(url);
-            ui.message('Relatorio gerado com sucesso.', 'success');
+            ui.message('Relatório gerado com sucesso.', 'success');
             return;
           }
 
@@ -10395,10 +10395,10 @@
     },
     async usuarios() {
       if (!(await auth.guard(['admin']))) return;
-      ui.setPageState('loading', 'Carregando usuarios...');
+      ui.setPageState('loading', 'Carregando usuários...');
 
       const usersDataset = await admin.loadUsersDataset();
-      if (!usersDataset.ok) return ui.setPageState('error', 'Endpoint de usuários indisponivel.');
+      if (!usersDataset.ok) return ui.setPageState('error', 'Endpoint de usuários indisponível.');
       const lista = usersDataset.list;
 
       const isCliente = (u) => (u.perfil || u.role || '').toString().toLowerCase().includes('cliente');
@@ -10729,7 +10729,7 @@
       }
 
       document.getElementById('btnNovoAdmin')?.addEventListener('click', () =>
-        ui.message('Criacao de admin via painel: use /admin/create-user com permissoes adequadas.', 'info')
+        ui.message('Criação de admin via painel: use /admin/create-user com permissoes adequadas.', 'info')
       );
       document.getElementById('btnCreateCompany')?.addEventListener('click', () => {
         window.location.href = '/gest_o_de_estabelecimentos.html?novo=1';
@@ -10817,8 +10817,8 @@
         if (pushUi.subscription) pushUi.subscription.textContent = 'Não verificado';
         if (pushUi.devices) pushUi.devices.textContent = '0 dispositivo(s)';
         if (pushUi.lastSeen) pushUi.lastSeen.textContent = '--';
-        if (pushUi.hint) pushUi.hint.textContent = 'Peca para o cliente abrir o app instalado, fazer login e tocar em Ativar notificacoes.';
-        if (pushUi.summaryTitle) pushUi.summaryTitle.textContent = 'Nenhum envio realizado nesta sessao.';
+        if (pushUi.hint) pushUi.hint.textContent = 'Peça para o cliente abrir o app instalado, fazer login e tocar em Ativar notificações.';
+        if (pushUi.summaryTitle) pushUi.summaryTitle.textContent = 'Nenhum envio realizado nesta sessão.';
         if (pushUi.summaryDetail) pushUi.summaryDetail.textContent = 'Confirme se existe ao menos uma subscription ativa antes de disparar o teste.';
         syncAdminPushSendState();
         setInlineFeedback(pushUi.feedback, message, tone);
@@ -10841,7 +10841,7 @@
         if (pushUi.hint) {
           pushUi.hint.textContent = push?.has_active_subscription
             ? 'Cliente apto para receber push neste(s) dispositivo(s).'
-            : 'Cliente ainda não ativou notificacoes. Peça para abrir o app no iPhone instalado e tocar em Ativar notificacoes.';
+            : 'Cliente ainda não ativou notificações. Peça para abrir o app no iPhone instalado e tocar em Ativar notificações.';
         }
         if (pushUi.summaryTitle) {
           pushUi.summaryTitle.textContent = push?.has_active_subscription
@@ -10851,7 +10851,7 @@
         if (pushUi.summaryDetail) {
           pushUi.summaryDetail.textContent = push?.has_active_subscription
             ? 'Use Enviar para validar o recebimento neste dispositivo.'
-            : 'Sem subscription real, o admin recebera um aviso amigavel e nenhum envio sera marcado como entregue.';
+            : 'Sem subscription real, o admin recebera um aviso amigavel e nenhum envio será marcado como entregue.';
         }
         syncAdminPushSendState();
         setInlineFeedback(pushUi.feedback, 'Cliente localizado. O status exibido reflete a subscription real salva pelo navegador.', push?.has_active_subscription ? 'success' : 'warning');
@@ -10912,7 +10912,7 @@
         }, { notify: false });
 
         const summary = formatPushDeliverySummary(data?.meta?.delivery || {}, 'cliente selecionado');
-        if (pushUi.summaryTitle) pushUi.summaryTitle.textContent = summary.short || (data?.message || 'Resumo do envio indisponivel.');
+        if (pushUi.summaryTitle) pushUi.summaryTitle.textContent = summary.short || (data?.message || 'Resumo do envio indisponível.');
         if (pushUi.summaryDetail) pushUi.summaryDetail.textContent = summary.detail || '';
 
         if (res.ok && data?.success !== false) {
@@ -11066,7 +11066,7 @@
 
     async relatorios() {
       if (!(await auth.guard(['admin']))) return;
-      ui.setPageState('loading', 'Carregando relatorios...');
+      ui.setPageState('loading', 'Carregando relatórios...');
 
       const usersDataset = await admin.loadUsersDataset();
       const [stats, checkins, empresasResp, adminSummaryResp] = await Promise.all([
@@ -11077,7 +11077,7 @@
       ]);
       ui.clearPageState();
       if (!stats.res.ok || !checkins.res.ok || !adminSummaryResp.res.ok || !usersDataset.ok) {
-        ui.message('Parte dos dados de relatórios não respondeu. Apenas informações reais disponiveis estao sendo exibidas.', 'warning');
+        ui.message('Parte dos dados de relatórios não respondeu. Apenas informações reais disponíveis estao sendo exibidas.', 'warning');
       }
 
       const statsData = stats.data?.data || stats.data || {};
@@ -11121,7 +11121,7 @@
         safeText(
           statsData.crescimento_texto,
           summaryCards.media_geral_avaliacoes !== undefined
-            ? `Média geral das avaliacoes: ${mediaGeralAvaliacoes}`
+            ? `Média geral das avaliações: ${mediaGeralAvaliacoes}`
             : 'Dados consolidados dos últimos 30 dias'
         )
       );
@@ -11186,7 +11186,7 @@
           { label: 'Rejeitadas', value: Number(summaryCards.empresas_rejected || 0).toLocaleString('pt-BR') },
         ],
         'text-secondary',
-        'Resumo de status indisponivel.'
+        'Resumo de status indisponível.'
       );
 
       renderMetricRows(
@@ -11221,7 +11221,7 @@
         const entries = Object.entries(checkData || {}).filter(([, value]) => Number.isFinite(Number(value)));
         const statsEntries = entries;
         if (!statsEntries.length) {
-          relCheckinsList.innerHTML = '<p class="text-sm text-on-surface-variant">Sem estatisticas de pontos disponiveis.</p>';
+          relCheckinsList.innerHTML = '<p class="text-sm text-on-surface-variant">Sem estatisticas de pontos disponíveis.</p>';
         } else {
           statsEntries.forEach(([k, v]) => {
             const row = document.createElement('div');
@@ -11253,7 +11253,7 @@
             anchor.click();
             anchor.remove();
             URL.revokeObjectURL(url);
-            ui.message('Relatorio gerado com sucesso.', 'success');
+            ui.message('Relatório gerado com sucesso.', 'success');
           } else {
             ui.message('Não foi possível gerar o relatório agora.', 'error');
           }
@@ -11508,7 +11508,7 @@
         const token = payload?.token || payload?.access_token || payload?.data?.token || null;
         const user = auth.normalizeUser(payload?.user || payload?.data?.user || payload?.usuario || null);
         if (!res.ok || !token || !user) {
-          ui.message(data?.message || payload?.message || 'Credenciais invalidas.', 'error');
+          ui.message(data?.message || payload?.message || 'Credenciais inválidas.', 'error');
           return;
         }
         auth.save(token, user);
@@ -11543,7 +11543,7 @@
         // QR invalido/expirado: NUNCA prender o cliente num loop de vinculo->login.
         // Limpa o codigo pendente para a home nao redirecionar de novo.
         clearPendingCompanyQr();
-        if (statusEl) statusEl.textContent = 'QR indisponivel';
+        if (statusEl) statusEl.textContent = 'QR indisponível';
         if (messageEl) messageEl.textContent = data?.message || 'Não foi possível identificar esta empresa. Verifique o QR e tente de novo.';
         const storedNow = auth.getStored();
         const perfilNow = auth.normalizePerfil(auth.normalizeUser(storedNow?.user)?.perfil || storedNow?.user?.perfil || storedNow?.user?.role);
@@ -11745,7 +11745,7 @@
         const { res, data } = await api.request('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }, { requireAuth: false });
         ui.clearPageState();
         if (res.ok && data?.success !== false) ui.message('Se o e-mail existir, enviaremos um link.', 'success');
-        else ui.message(data?.message || 'Erro ao solicitar recuperacao.', 'error');
+        else ui.message(data?.message || 'Erro ao solicitar recuperação.', 'error');
       });
     },
     reset_password: async () => {
@@ -11833,7 +11833,7 @@
         referralField?.classList.toggle('hidden', isEmpresa);
         empresaRestricao?.classList.toggle('hidden', !isEmpresa || isAdminCompanyFlow);
         if (nomeLabel) nomeLabel.textContent = isEmpresa ? 'Responsável' : 'Nome';
-        if (nomeInput) nomeInput.placeholder = isEmpresa ? 'Nome do responsavel' : 'Seu nome completo';
+        if (nomeInput) nomeInput.placeholder = isEmpresa ? 'Nome do responsável' : 'Seu nome completo';
         if (isEmpresa) await loadCategorias();
       };
 
@@ -12135,7 +12135,7 @@
 
           bannersSection.querySelector('#novoBannerBtn')?.addEventListener('click', () => {
             if (isReadOnly) {
-              ui.message(payload?.message || 'Conteudo em modo somente leitura no momento.', 'warning');
+              ui.message(payload?.message || 'Conteúdo em modo somente leitura no momento.', 'warning');
               return;
             }
             if (list.querySelector('[data-banner-editor="draft"]')) return;
@@ -12144,7 +12144,7 @@
 
           list?.addEventListener('click', async (event) => {
             if (isReadOnly) {
-              ui.message(payload?.message || 'Conteudo em modo somente leitura no momento.', 'warning');
+              ui.message(payload?.message || 'Conteúdo em modo somente leitura no momento.', 'warning');
               return;
             }
             const trigger = event.target.closest('[data-banner-action]');
@@ -12218,7 +12218,7 @@
 
           categoriasSection.querySelector('#novaCategoriaBtn')?.addEventListener('click', () => {
             if (isReadOnly) {
-              ui.message(payload?.message || 'Conteudo em modo somente leitura no momento.', 'warning');
+              ui.message(payload?.message || 'Conteúdo em modo somente leitura no momento.', 'warning');
               return;
             }
             if (list.querySelector('[data-category-editor="draft"]')) return;
@@ -12227,7 +12227,7 @@
 
           list?.addEventListener('click', async (event) => {
             if (isReadOnly) {
-              ui.message(payload?.message || 'Conteudo em modo somente leitura no momento.', 'warning');
+              ui.message(payload?.message || 'Conteúdo em modo somente leitura no momento.', 'warning');
               return;
             }
             const trigger = event.target.closest('[data-category-action]');
@@ -12286,7 +12286,7 @@
         await renderContent();
       } catch (err) {
         console.error('admin_content_render_fail', err);
-        if (status) status.textContent = 'Conteudo administrativo indisponivel no momento.';
+        if (status) status.textContent = 'Conteúdo administrativo indisponível no momento.';
         if (bannersSection) {
           bannersSection.innerHTML = '<p class="text-sm text-on-surface-variant">Não foi possível carregar os banners agora.</p>';
         }
@@ -12406,7 +12406,7 @@
         normalizePageEncodingArtifacts();
       } catch (err) {
         console.error(err);
-        ui.message('Erro ao carregar pagina.', 'error');
+        ui.message('Erro ao carregar página.', 'error');
       }
     }
     verificarNovoAceite();

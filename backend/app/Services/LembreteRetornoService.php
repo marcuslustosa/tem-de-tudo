@@ -115,7 +115,7 @@ class LembreteRetornoService
 
         $targets = $this->eligibleTargets($empresa, $reminder);
         if ($targets->isEmpty()) {
-            throw new DomainException('Nenhum cliente vinculado esta elegivel ao lembrete de retorno agora.');
+            throw new DomainException('Nenhum cliente vinculado esta elegível ao lembrete de retorno agora.');
         }
 
         $auth = $this->pushDeliveryService->auth();
@@ -225,7 +225,7 @@ class LembreteRetornoService
                 ]
                 : $this->pushDeliveryService->deliverToSubscriptions(
                     $subscriptions,
-                    trim((string) ($reminder->notification_title ?: $reminder->titulo)),
+                    $empresa->tituloDoAviso(trim((string) ($reminder->notification_title ?: $reminder->titulo))),
                     trim((string) ($reminder->notification_body ?: $reminder->mensagem)),
                     [
                         'type' => 'lembrete',
@@ -233,6 +233,7 @@ class LembreteRetornoService
                         'lembrete_id' => $reminder->id,
                         'url' => '/detalhe_do_parceiro.html?id=' . $empresa->id,
                         'image' => $reminder->imagem_url ?: null,
+                        'icon' => $empresa->logo ?: null,
                     ],
                     $auth
                 );
@@ -272,10 +273,10 @@ class LembreteRetornoService
             $stats['status'] = 'config_missing';
         } elseif (($stats['total_com_subscription'] ?? 0) === 0) {
             $stats['status'] = 'no_subscription';
-            $stats['message'] = 'O lembrete esta configurado, mas nenhum cliente inativo elegivel ativou notificacoes neste dispositivo ainda.';
+            $stats['message'] = 'O lembrete esta configurado, mas nenhum cliente inativo elegível ativou notificações neste dispositivo ainda.';
         } else {
             $stats['status'] = 'failed';
-            $stats['message'] = 'Nao foi possivel entregar o lembrete para os clientes com notificacoes ativas.';
+            $stats['message'] = 'Não foi possível entregar o lembrete para os clientes com notificações ativas.';
         }
 
         return [
@@ -463,7 +464,7 @@ class LembreteRetornoService
     private function guardReminderOwnership(Empresa $empresa, LembreteAusencia $reminder): void
     {
         if ($reminder->empresa_id !== $empresa->id) {
-            throw new DomainException('Empresa nao pode operar lembrete de outra empresa.');
+            throw new DomainException('Empresa não pode operar lembrete de outra empresa.');
         }
     }
 
