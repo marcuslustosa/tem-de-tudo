@@ -35,7 +35,7 @@
   function ptoast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
 
   const ITENS = [
-    ['dash', 'chart', 'Painel'], ['camp', 'send', 'Campanhas'], ['fid', 'card', 'Fidelidade'], ['menu', 'menu', 'Cardápio'], ['ped', 'cart', 'Pedidos'],
+    ['dash', 'chart', 'Painel'], ['ler', 'qr', 'Ler QR do cliente'], ['camp', 'send', 'Campanhas'], ['fid', 'card', 'Cartão fidelidade'], ['adesao', 'gift', 'Bônus de adesão'], ['menu', 'menu', 'Cardápio'], ['ped', 'cart', 'Pedidos'],
     ['cli', 'users', 'Clientes'], ['aniv', 'cake', 'Aniversariantes'], ['aval', 'star', 'Avaliações'], ['agenda', 'bell', 'Agenda e serviços'], ['loja', 'store', 'Minha loja'], ['qr', 'qr', 'QR do balcão'],
   ];
   const catalogo = () => S.empresa?.vitrine?.catalogo || 'Cardápio';
@@ -139,17 +139,28 @@
   <div class="box"><h3>Enviadas</h3><table class="tb"><thead><tr><th>Campanha</th><th>Status</th><th></th></tr></thead><tbody>${promos.map((p) => `<tr><td>${esc(p.titulo)}</td><td><span class="chip ${p.status === 'active' ? '' : 'o'}">${p.enviada_em || p.data_envio ? 'Enviada' : (p.status === 'scheduled' ? 'Agendada' : (p.ativo ? 'Ativa' : 'Pausada'))}</span></td><td class="n">${p.enviada_em || p.data_envio || p.status === 'scheduled' ? '' : `<button class="mini-btn" data-enviar="${Number(p.id)}">Enviar</button>`} <button class="mini-btn" data-excluir-promo="${Number(p.id)}">Excluir</button></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--mut)">Nenhuma ainda.</td></tr>'}</tbody></table><p style="font-size:12.5px;color:var(--mut)">A notificação chega no celular de quem ativou os avisos.</p></div></div>`;
     },
 
-    async fid() {
+    async ler() {
       const cartoes = (await carregar('cartoes', '/empresa/cartao-fidelidade')) || [];
-      const b = ((await carregar('adesao', '/empresa/bonus-adesao')) || [])[0];
       limpar('cli');
       const cli = await carregar('cli', '/empresa/clientes?per_page=200');
-      return `<h2>Programa de fidelidade</h2><p class="lead">Regras de pontos e prêmios da sua loja. Cada visita registrada = 1 ponto.</p>
-  ${cartoes.length ? boxPontos(cartoes, cli?.data || []) : ''}
+      if (!cartoes.length) return `<h2>Ler QR do cliente</h2><p class="lead">Para dar pontos, crie primeiro o seu cartão fidelidade.</p><a class="btn" href="#fid" style="display:inline-grid;place-items:center;text-decoration:none;max-width:280px">Criar cartão fidelidade</a>`;
+      return `<h2>Ler QR do cliente</h2><p class="lead">Leia o "Meu QR Code" do cliente para dar o ponto da visita.</p>
+  ${boxPontos(cartoes, cli?.data || [])}
+  <form id="fR" class="box"><h3>Sem câmera?</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Cole o código que aparece no "Meu QR Code" do cliente.</p><label class="fl">Código do cliente<input id="r1" required autocomplete="off"></label><button class="btn w">Dar 1 ponto</button></form>`;
+    },
+
+    async fid() {
+      const cartoes = (await carregar('cartoes', '/empresa/cartao-fidelidade')) || [];
+      return `<h2>Cartão fidelidade</h2><p class="lead">Prêmios da sua loja. Cada visita registrada vale 1 ponto; ao completar os pontos, o cliente ganha o prêmio.</p>
   ${cartoes.map((c) => `<form class="box fP" data-id="${Number(c.id)}"><div class="g2" style="gap:10px"><label class="fl">Nome do prêmio<input name="r" value="${esc(c.recompensa_descricao)}" maxlength="80" required></label><label class="fl">Destaque<input name="t" value="${esc(c.titulo)}" maxlength="80" required></label></div>
   <div class="g2" style="gap:10px"><label class="fl">Pontos necessários<input name="m" type="number" min="1" max="500" value="${Number(c.pontos_necessarios || 10)}"></label><label class="fl">Descrição<input name="d" value="${esc(c.descricao)}" maxlength="280"></label></div><button class="btn">Salvar</button> <span class="chip ${c.ativo ? '' : 'o'}" style="margin-left:8px">${c.ativo ? 'Ativo' : 'Pausado'}</span><button type="button" class="btn w" data-excluir-cartao="${Number(c.id)}">Excluir cartão</button></form>`).join('') || '<p class="vazio">Nenhum prêmio ainda.</p>'}
-  <button class="btn w" id="addP" style="margin-top:14px">+ Novo prêmio</button>
-  <form id="fB" class="box" data-id="${b ? Number(b.id) : ''}" style="margin-top:20px"><h3>Bônus de adesão</h3><p class="lead">Presente para quem entra no seu clube. Aparece quando o cliente abre a sua loja pela primeira vez e vale uma vez por pessoa.</p><label class="fl">O que o cliente ganha<input id="b1" value="${esc(b?.titulo)}" maxlength="80" placeholder="Ex.: Sobremesa grátis" required></label><label class="fl">Regras<input id="b2" value="${esc(b?.descricao)}" maxlength="280" placeholder="Ex.: Na primeira compra"></label>${campoFoto('b4', b?.imagem_url)}<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="b3" ${!b || b.ativo ? 'checked' : ''}> Bônus ativo</label><button class="btn">Salvar bônus</button></form>`;
+  <button class="btn w" id="addP" style="margin-top:14px">+ Novo prêmio</button>`;
+    },
+
+    async adesao() {
+      const b = ((await carregar('adesao', '/empresa/bonus-adesao')) || [])[0];
+      return `<h2>Bônus de adesão</h2><p class="lead">Presente para quem entra no seu clube. Aparece quando o cliente abre a sua loja pela primeira vez e vale uma vez por pessoa.</p>
+  <form id="fB" class="box" data-id="${b ? Number(b.id) : ''}"><label class="fl">O que o cliente ganha<input id="b1" value="${esc(b?.titulo)}" maxlength="80" placeholder="Ex.: Sobremesa grátis" required></label><label class="fl">Regras<input id="b2" value="${esc(b?.descricao)}" maxlength="280" placeholder="Ex.: Na primeira compra"></label>${campoFoto('b4', b?.imagem_url)}<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="b3" ${!b || b.ativo ? 'checked' : ''}> Bônus ativo</label><button class="btn">Salvar bônus</button></form>`;
     },
 
     async menu() {
@@ -218,7 +229,7 @@
       const qrs = (await carregar('qrs', '/empresa/qrcodes')) || [];
       const q = qrs[0];
       return `<h2>QR Code do balcão</h2><p class="lead">Imprima e deixe no caixa. O cliente lê com o app e entra no clube.</p><div class="g2"><div class="stand"><img src="/img/winvo-anel.svg?v=pt2" alt="" style="width:56px;border-radius:14px"><b>Ganhe pontos aqui!</b><span style="font-size:13px">Baixe o Prime Clube e leia o QR Code</span><div class="q">${q?.qr_image ? `<img class="qr" src="${esc(q.qr_image)}" alt="QR Code da loja">` : 'QR indisponível'}</div><span style="font-size:12px;opacity:.85">${esc(S.empresa.nome)} · QR exclusivo deste local</span></div>
-  <div class="box"><h3>Registrar visita</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Leia o QR do cliente com a câmera ou cole o código que aparece no "Meu QR Code" dele.</p><a class="btn" href="/validar_resgate.html?modo=beneficios" style="display:grid;place-items:center;text-decoration:none;margin-bottom:12px">Abrir leitor com câmera</a><form id="fR"><label class="fl">Código do cliente<input id="r1" required autocomplete="off"></label><button class="btn w">Dar 1 ponto</button></form><a href="/cartaz_loja.html" style="display:block;margin-top:14px;color:var(--r);font-weight:600">Imprimir cartaz do balcão</a></div></div>`;
+  <div class="box"><h3>Como usar</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Deixe o cartaz no caixa. O cliente lê o QR com o app e entra no clube. Para dar pontos, use "Ler QR do cliente".</p><a class="btn" href="/cartaz_loja.html" style="display:grid;place-items:center;text-decoration:none">Imprimir cartaz do balcão</a></div></div>`;
     },
   };
 
@@ -235,8 +246,8 @@
   <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="/minha_conta.html">E-mail e senha</a><a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
     const rotulo = (itens().find(([k]) => k === v) || ITENS.find(([k]) => k === v) || ITENS[0])[2];
     const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pt2" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
-    const atalhos = [['dash', 'chart', 'Painel'], semPedidos() ? ['agenda', 'bell', 'Agenda'] : ['ped', 'cart', 'Pedidos'], ['qr', 'qr', 'QR'], ['cli', 'users', 'Clientes']];
-    const barra = `<nav class="pnav">${atalhos.map(([k, i, l]) => `<a href="#${k}" class="${k === 'qr' ? 'centro' : ''}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button type="button" data-menu ${atalhos.some(([k]) => k === v) ? '' : 'aria-current="page"'}>${ic('menu')}<span>Menu</span></button></nav>`;
+    const atalhos = [['dash', 'chart', 'Painel'], semPedidos() ? ['agenda', 'bell', 'Agenda'] : ['ped', 'cart', 'Pedidos'], ['ler', 'qr', 'Ler QR'], ['cli', 'users', 'Clientes']];
+    const barra = `<nav class="pnav">${atalhos.map(([k, i, l]) => `<a href="#${k}" class="${k === 'ler' ? 'centro' : ''}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button type="button" data-menu ${atalhos.some(([k]) => k === v) ? '' : 'aria-current="page"'}>${ic('menu')}<span>Menu</span></button></nav>`;
     pn.innerHTML = menu + topo + '<div class="pm"><p class="carregando">Carregando…</p></div>' + barra;
     const html = await SECOES[v]();
     if (S.view === v || (!SECOES[S.view] && v === 'dash')) pn.querySelector('.pm').innerHTML = html;
@@ -448,7 +459,7 @@
       const dados = consulta.d?.data;
       const cartao = dados?.cartao_fidelidade?.card;
       if (!consulta.ok || !dados?.cliente?.id) { fim(); ptoast(erroDe(consulta.d, 'Código inválido ou expirado.')); return; }
-      if (!cartao?.id) { fim(); ptoast('Crie um prêmio em Fidelidade para registrar pontos.'); return; }
+      if (!cartao?.id) { fim(); ptoast('Crie um prêmio em Cartão fidelidade para registrar pontos.'); return; }
       const ok = await darPonto(cartao.id, dados.cliente.id, dados.cliente.nome);
       fim();
       if (ok) f.reset();
