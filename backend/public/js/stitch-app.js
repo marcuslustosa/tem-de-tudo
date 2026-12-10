@@ -7403,7 +7403,7 @@
           <div class="tdt-cell">
             <div class="tdt-cell__body">
               <p class="tdt-cell__nome">${escapeHtml(s.nome)}</p>
-              <p class="tdt-cell__sub">${escapeHtml(s.duracao_min)} min · ${escapeHtml(brl(s.preco))}</p>
+              <p class="tdt-cell__sub">${Number(s.duracao_min) > 0 ? `${escapeHtml(s.duracao_min)} min` : 'Sem hora marcada'} · ${escapeHtml(brl(s.preco))}</p>
             </div>
             <button type="button" class="tdt-icon-btn" data-remover="${escapeHtml(s.id)}" aria-label="Remover ${escapeHtml(s.nome)}"><span class="material-symbols-outlined">delete</span></button>
           </div>`).join('');
@@ -7418,8 +7418,8 @@
 
       $('agendaNovoServico').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const corpo = { nome: $('servicoNome').value.trim(), preco: Number($('servicoPreco').value || 0), tipo: 'servico', duracao_min: Number($('servicoDuracao').value || 0) };
-        if (!corpo.nome || !corpo.duracao_min) { ui.message('Informe o nome e a duração.', 'error'); return; }
+        const corpo = { nome: $('servicoNome').value.trim(), preco: Number($('servicoPreco').value || 0), tipo: 'servico', duracao_min: Number($('servicoDuracao').value || 0) || null };
+        if (!corpo.nome) { ui.message('Informe o nome do serviço.', 'error'); return; }
         const { res, data } = await api.request('/empresa/produtos', { method: 'POST', body: JSON.stringify(corpo) }, { notify: false });
         if (!res?.ok) { ui.message(data?.message || 'Não foi possível salvar o serviço.', 'error'); return; }
         e.target.reset();

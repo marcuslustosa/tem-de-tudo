@@ -36,8 +36,20 @@
 
   const ITENS = [
     ['dash', 'chart', 'Painel'], ['camp', 'send', 'Campanhas'], ['fid', 'card', 'Fidelidade'], ['menu', 'menu', 'Cardápio'], ['ped', 'cart', 'Pedidos'],
-    ['cli', 'users', 'Clientes'], ['aniv', 'cake', 'Aniversariantes'], ['aval', 'star', 'Avaliações'], ['agenda', 'bell', 'Agenda'], ['loja', 'store', 'Minha loja'], ['qr', 'qr', 'QR do balcão'],
+    ['cli', 'users', 'Clientes'], ['aniv', 'cake', 'Aniversariantes'], ['aval', 'star', 'Avaliações'], ['agenda', 'bell', 'Agenda e serviços'], ['loja', 'store', 'Minha loja'], ['qr', 'qr', 'QR do balcão'],
   ];
+  const catalogo = () => S.empresa?.vitrine?.catalogo || 'Cardápio';
+  const soServico = () => S.empresa?.vitrine?.tipo === 'servico';
+  // Loja só de serviço não vê Pedidos até cadastrar algum produto.
+  const semPedidos = () => soServico() && !S.empresa?.tem_produtos;
+  function itens() {
+    const lista = ITENS.filter(([k]) => !(k === 'ped' && semPedidos())).map(([k, i, l]) => [k, i, k === 'menu' ? catalogo() : l]);
+    if (!soServico()) return lista;
+    const agenda = lista.find(([k]) => k === 'agenda');
+    const resto = lista.filter((x) => x !== agenda);
+    resto.splice(resto.findIndex(([k]) => k === 'menu'), 0, agenda);
+    return resto;
+  }
 
   const carregar = async (chave, caminho) => {
     if (!S.cache[chave]) { const { d } = await api(caminho); S.cache[chave] = d?.data ?? null; }
@@ -69,7 +81,7 @@
   }
   function secoesDoCardapio(produtos, ordem = []) {
     const grupos = new Map((ordem || []).map((nome) => [nome, []]));
-    produtos.forEach((x) => { const nome = x.categoria || 'Cardápio'; if (!grupos.has(nome)) grupos.set(nome, []); grupos.get(nome).push(x); });
+    produtos.forEach((x) => { const nome = x.categoria || catalogo(); if (!grupos.has(nome)) grupos.set(nome, []); grupos.get(nome).push(x); });
     return [...grupos];
   }
 
@@ -110,7 +122,7 @@
   <div class="kp"><div><small>Visitas na semana</small><b>${vis?.visitas_semana ?? 0}</b></div><div><small>Clientes no clube</small><b>${cli?.total ?? clientes.length}</b></div><div><small>Prêmios resgatados</small><b>${resgatados}</b></div><div><small>Nota média</small><b>${avg} ★</b></div></div>
   <div class="g2"><div class="box"><h3>Visitas por dia</h3><div class="vb">${dias.map((d) => `<div><small>${d.visitas}</small><i style="height:${(d.visitas / mx) * 110}px"></i>${nomes[new Date(d.data + 'T12:00:00').getDay()]}</div>`).join('')}</div></div>
   <div class="box"><h3>Últimas avaliações</h3>${itens.slice(0, 4).map((x) => `<div style="padding:6px 0;border-bottom:1px solid light-dark(#f4f1f9,#251f2e);font-size:13.5px"><b>${esc(x.cliente?.nome || 'Cliente')}</b> <span style="color:var(--o)">${'★'.repeat(x.estrelas || 0)}</span><br><span style="color:var(--mut)">${esc(x.comentario || '')}</span></div>`).join('') || '<p class="vazio">Nenhuma avaliação ainda.</p>'}</div></div>
-  <a class="box" href="#ped" style="display:block;background:var(--g);color:#fff;border:0;text-decoration:none"><h3>${abertos ? `${abertos} pedido(s) em andamento` : 'Pedidos pelo cardápio'}</h3><p style="margin:0;font-size:14px;opacity:.9">${abertos ? 'Toque para preparar e avisar o cliente quando estiver pronto.' : 'Quando um cliente pedir pelo app, o pedido aparece aqui.'}</p></a>`;
+  ${semPedidos() ? `<a class="box" href="#agenda" style="display:block;background:var(--g);color:#fff;border:0;text-decoration:none"><h3>Agenda e serviços</h3><p style="margin:0;font-size:14px;opacity:.9">Cadastre seus serviços e veja os próximos agendamentos.</p></a>` : `<a class="box" href="#ped" style="display:block;background:var(--g);color:#fff;border:0;text-decoration:none"><h3>${abertos ? `${abertos} pedido(s) em andamento` : `Pedidos pelo app`}</h3><p style="margin:0;font-size:14px;opacity:.9">${abertos ? 'Toque para preparar e avisar o cliente quando estiver pronto.' : 'Quando um cliente pedir pelo app, o pedido aparece aqui.'}</p></a>`}`;
     },
 
     async camp() {
@@ -146,17 +158,22 @@
       const grupos = secoesDoCardapio(itens, secoes);
       S.secoes = grupos.map(([t]) => t);
       const ult = grupos.length - 1;
-      return `<h2>Cardápio e produtos</h2><p class="lead">Crie as seções (Refeições, Bebidas, Drinks, Sobremesas…) e coloque os produtos em cada uma. No app, tudo aparece numa aba só, na ordem que você escolher aqui.</p>
-  <form id="fS" class="box"><h3>Nova seção</h3><div style="display:flex;gap:10px;align-items:end"><label class="fl" style="flex:1;margin:0">Nome da seção<input id="s1" required maxlength="60" placeholder="Ex.: Sobremesas"></label><button class="btn" style="width:auto">Criar</button></div></form>
+      const comida = catalogo() === 'Cardápio';
+      const exemplo = comida ? 'Sobremesas' : soServico() ? 'Produtos de cabelo' : 'Acessórios';
+      const lead = comida ? 'Crie as seções (Refeições, Bebidas, Drinks, Sobremesas…) e coloque os produtos em cada uma. No app, tudo aparece numa aba só, na ordem que você escolher aqui.'
+        : soServico() ? 'Opcional: produtos que você vende além dos serviços. Os serviços ficam em "Agenda e serviços". No app, os produtos aparecem na aba "Produtos".'
+          : 'Crie as seções (Camisetas, Calçados, Acessórios…) e coloque os produtos em cada uma. No app, tudo aparece na aba "Produtos", na ordem que você escolher aqui.';
+      return `<h2>${comida ? 'Cardápio' : 'Produtos'}</h2><p class="lead">${lead}</p>
+  <form id="fS" class="box"><h3>Nova seção</h3><div style="display:flex;gap:10px;align-items:end"><label class="fl" style="flex:1;margin:0">Nome da seção<input id="s1" required maxlength="60" placeholder="Ex.: ${esc(exemplo)}"></label><button class="btn" style="width:auto">Criar</button></div></form>
   ${grupos.map(([t, l], i) => `<div class="box"><div class="sechd"><h3>${esc(t)}</h3><div class="acoes"><button class="mini-btn" data-sobe="${i}" ${i ? '' : 'disabled'} aria-label="Subir seção">▲</button><button class="mini-btn" data-desce="${i}" ${i < ult ? '' : 'disabled'} aria-label="Descer seção">▼</button><button class="mini-btn" data-renomear="${i}">Renomear</button>${l.length ? '' : `<button class="mini-btn o" data-tirar-secao="${i}">Excluir</button>`}</div></div>${l.length ? `<table class="tb"><thead><tr><th>Produto</th><th>Descrição</th><th style="text-align:right">Preço</th><th></th></tr></thead><tbody>${l.map((x) => `<tr style="${x.ativo ? '' : 'opacity:.55'}"><td>${esc(x.nome)}</td><td style="color:var(--mut)">${esc(x.descricao || '')}</td><td class="n">${brl(x.preco)}</td><td><div class="acoes"><button class="mini-btn" data-pausar="${Number(x.id)}" data-ativo="${x.ativo ? 1 : 0}">${x.ativo ? 'Pausar' : 'Reativar'}</button><button class="mini-btn o" data-excluir="${Number(x.id)}">Excluir</button></div></td></tr>`).join('')}</tbody></table>` : '<p class="vazio">Nenhum produto nesta seção ainda.</p>'}<button class="mini-btn" data-nasecao="${i}" style="margin-top:10px">+ Produto em ${esc(t)}</button></div>`).join('') || '<p class="vazio">Nenhuma seção ainda. Crie a primeira acima.</p>'}
-  <form id="fM" class="box"><h3>Adicionar produto</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="m1" required maxlength="60"></label><label class="fl">Preço (R$)<input id="m2" required inputmode="decimal" placeholder="19,90"></label></div><div class="g2" style="gap:10px"><label class="fl">Descrição<input id="m3" maxlength="120"></label><label class="fl">Seção<select id="m4">${S.secoes.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}<option value="">+ Nova seção…</option></select></label></div><label class="fl" id="m6w" style="${S.secoes.length ? 'display:none' : ''}">Nome da nova seção<input id="m6" maxlength="60" placeholder="Ex.: Refeições"></label><label class="fl">Foto (opcional)<input id="m5" type="file" data-recorte="1:800" accept="image/jpeg,image/png,image/webp"></label><button class="btn">Adicionar</button></form>`;
+  <form id="fM" class="box"><h3>Adicionar produto</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="m1" required maxlength="60"></label><label class="fl">Preço (R$)<input id="m2" required inputmode="decimal" placeholder="19,90"></label></div><div class="g2" style="gap:10px"><label class="fl">Descrição<input id="m3" maxlength="120"></label><label class="fl">Seção<select id="m4">${S.secoes.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}<option value="">+ Nova seção…</option></select></label></div><label class="fl" id="m6w" style="${S.secoes.length ? 'display:none' : ''}">Nome da nova seção<input id="m6" maxlength="60" placeholder="Ex.: ${esc(comida ? 'Refeições' : exemplo)}"></label><label class="fl">Foto (opcional)<input id="m5" type="file" data-recorte="1:800" accept="image/jpeg,image/png,image/webp"></label><button class="btn">Adicionar</button></form>`;
     },
 
     async ped() {
       const lista = (await carregar('ped', '/empresa/pedidos?filtro=abertos')) || [];
       const feitos = (await carregar('pedFeitos', '/empresa/pedidos?filtro=concluidos')) || [];
       const linha = (p) => `<tr><td><b>${esc(p.cliente?.nome || 'Cliente')}</b><br><small style="color:var(--mut)">#${Number(p.id)} · ${relativo(p.criado_em)}${p.cliente?.telefone ? ' · ' + esc(p.cliente.telefone) : ''}</small></td><td>${(p.itens || []).map((i) => `${Number(i.quantidade)}× ${esc(i.nome)}`).join('<br>')}${p.observacao ? `<br><small style="color:var(--mut)">“${esc(p.observacao)}”</small>` : ''}</td><td class="n">${brl(p.total_centavos / 100)}</td><td><span class="chip ${p.status === 'cancelado' ? 'o' : ''}">${STATUS_PEDIDO[p.status] || esc(p.status)}</span></td><td><div class="acoes">${(p.proximos || []).map((s) => `<button class="mini-btn ${s === 'cancelado' ? 'o' : ''}" data-pedido="${Number(p.id)}" data-status="${esc(s)}">${ACAO_PEDIDO[s] || esc(s)}</button>`).join('')}</div></td></tr>`;
-      return `<h2>Pedidos</h2><p class="lead">Pedidos feitos pelo cardápio no app. A lista atualiza sozinha.</p>
+      return `<h2>Pedidos</h2><p class="lead">Pedidos feitos pelo app. A lista atualiza sozinha.</p>
   <div class="box"><h3>Em andamento</h3><table class="tb"><thead><tr><th>Cliente</th><th>Itens</th><th style="text-align:right">Total</th><th>Status</th><th></th></tr></thead><tbody>${lista.map(linha).join('') || '<tr><td colspan="5" style="color:var(--mut)">Nenhum pedido em andamento.</td></tr>'}</tbody></table></div>
   <div class="box"><h3>Concluídos</h3><table class="tb"><tbody>${feitos.slice(0, 20).map(linha).join('') || '<tr><td style="color:var(--mut)">Nenhum ainda.</td></tr>'}</tbody></table></div>`;
     },
@@ -185,7 +202,7 @@
     },
 
     async agenda() {
-      return `<h2>Agenda</h2><p class="lead">Horários de funcionamento, serviços com hora marcada e próximos agendamentos.</p><div class="box"><p style="margin-top:0;color:var(--mut)">Configure os dias em que a loja abre e os serviços que o cliente agenda pelo app.</p><a class="btn" href="/agenda_loja.html" style="display:inline-grid;place-items:center;text-decoration:none;max-width:280px">Abrir agenda</a></div>`;
+      return `<h2>Agenda e serviços</h2><p class="lead">Horários de funcionamento, serviços e próximos agendamentos.</p><div class="box"><p style="margin-top:0;color:var(--mut)">Cadastre seus serviços. Com duração, o cliente agenda pelo app; sem duração (ex.: avaliação de imóvel, matrícula), aparece só o preço na aba "Serviços".</p><a class="btn" href="/agenda_loja.html" style="display:inline-grid;place-items:center;text-decoration:none;max-width:280px">Abrir agenda</a></div>`;
     },
 
     async loja() {
@@ -214,11 +231,11 @@
 
   async function renderPanel() {
     const v = SECOES[S.view] ? S.view : 'dash';
-    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube" style="width:150px"><span>Painel do lojista</span></div>${ITENS.map(([k, i, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
+    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube" style="width:150px"><span>Painel do lojista</span></div>${itens().map(([k, i, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
   <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="/minha_conta.html">E-mail e senha</a><a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
-    const rotulo = (ITENS.find(([k]) => k === v) || ITENS[0])[2];
+    const rotulo = (itens().find(([k]) => k === v) || ITENS.find(([k]) => k === v) || ITENS[0])[2];
     const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pt2" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
-    const atalhos = [['dash', 'chart', 'Painel'], ['ped', 'cart', 'Pedidos'], ['qr', 'qr', 'QR'], ['cli', 'users', 'Clientes']];
+    const atalhos = [['dash', 'chart', 'Painel'], semPedidos() ? ['agenda', 'bell', 'Agenda'] : ['ped', 'cart', 'Pedidos'], ['qr', 'qr', 'QR'], ['cli', 'users', 'Clientes']];
     const barra = `<nav class="pnav">${atalhos.map(([k, i, l]) => `<a href="#${k}" class="${k === 'qr' ? 'centro' : ''}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button type="button" data-menu ${atalhos.some(([k]) => k === v) ? '' : 'aria-current="page"'}>${ic('menu')}<span>Menu</span></button></nav>`;
     pn.innerHTML = menu + topo + '<div class="pm"><p class="carregando">Carregando…</p></div>' + barra;
     const html = await SECOES[v]();
@@ -228,7 +245,7 @@
   function abrirMenu() {
     const d = document.createElement('div');
     d.className = 'pmenu';
-    d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Menu da loja"><h3>Menu da loja</h3><div class="pgrade">${ITENS.map(([k, i, l]) => `<a href="#${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<a href="/minha_conta.html">${ic('users')}<span>E-mail e senha</span></a><a href="#" data-tdt-theme-toggle>${ic('star')}<span>Mudar tema</span></a><a href="#sair">${ic('out')}<span>Sair</span></a></div><button type="button" class="btn w" data-fechar>Fechar</button></div>`;
+    d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Menu da loja"><h3>Menu da loja</h3><div class="pgrade">${itens().map(([k, i, l]) => `<a href="#${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<a href="/minha_conta.html">${ic('users')}<span>E-mail e senha</span></a><a href="#" data-tdt-theme-toggle>${ic('star')}<span>Mudar tema</span></a><a href="#sair">${ic('out')}<span>Sair</span></a></div><button type="button" class="btn w" data-fechar>Fechar</button></div>`;
     d.addEventListener('click', (ev) => { if (ev.target === d || ev.target.closest('[data-fechar]') || ev.target.closest('a')) d.remove(); });
     document.body.appendChild(d);
   }
@@ -320,7 +337,7 @@
       await api(`/empresa/produtos/${b.dataset.pausar}`, { method: 'PUT', body: { ativo: b.dataset.ativo !== '1' } });
       limpar('produtos'); renderPanel();
     }
-    if (b.dataset.excluir && confirm('Excluir este produto do cardápio?')) {
+    if (b.dataset.excluir && confirm('Excluir este produto?')) {
       await api(`/empresa/produtos/${b.dataset.excluir}`, { method: 'DELETE' });
       limpar('produtos'); renderPanel();
     }
@@ -398,7 +415,8 @@
       if (!ok) { fim(); ptoast(erroDe(d, 'Não foi possível adicionar.')); return; }
       const foto = f.querySelector('#m5').files[0];
       if (foto && d?.produto?.id) { const fd = new FormData(); fd.append('image', foto); await api(`/empresa/produtos/${d.produto.id}/imagem`, { method: 'POST', body: fd }); }
-      ptoast('Produto adicionado ao cardápio.'); limpar('produtos'); renderPanel();
+      S.empresa.tem_produtos = true;
+      ptoast(`Produto adicionado em ${secao}.`); limpar('produtos'); renderPanel();
       return;
     }
     if (f.id === 'fB') {

@@ -243,13 +243,13 @@ class AgendamentoTest extends TestCase
         $this->withHeaders($h)->putJson('/api/empresa/horarios', ['horarios' => [['dia_semana' => 1, 'abre' => '09:00', 'fecha' => '09:00']]])->assertStatus(422);
     }
 
-    public function test_cadastro_de_servico_exige_duracao(): void
+    public function test_cadastro_de_servico_valida_a_duracao_quando_informada(): void
     {
         $dono = User::factory()->create(['perfil' => 'empresa', 'status' => 'ativo']);
         $empresa = Empresa::factory()->create(['owner_id' => $dono->id, 'ativo' => true, 'status' => Empresa::STATUS_ACTIVE]);
         $h = $this->headers($dono);
 
-        $this->withHeaders($h)->postJson('/api/empresa/produtos', ['nome' => 'Escova', 'preco' => 40, 'tipo' => 'servico'])->assertStatus(422);
+        $this->withHeaders($h)->postJson('/api/empresa/produtos', ['nome' => 'Escova', 'preco' => 40, 'tipo' => 'servico', 'duracao_min' => 3])->assertStatus(422);
         $this->withHeaders($h)->postJson('/api/empresa/produtos', ['nome' => 'Escova', 'preco' => 40, 'tipo' => 'servico', 'duracao_min' => 45])->assertSuccessful();
 
         $this->assertSame(45, (int) Produto::query()->where('empresa_id', $empresa->id)->where('nome', 'Escova')->value('duracao_min'));

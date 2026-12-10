@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\SendWebPushJob;
 use App\Models\Empresa;
 use App\Models\Notification;
+use App\Services\CardapioService;
 use App\Services\LoyaltyProgramService;
 use App\Services\ClienteQrCodeService;
 use App\Services\RelatorioOperacionalService;
@@ -31,6 +32,7 @@ class EmpresaAPIController extends Controller
         }
 
         $empresa = $empresaRow;
+        $modelo = Empresa::find($empresa->id);
 
         return response()->json([
             'success' => true,
@@ -61,6 +63,8 @@ class EmpresaAPIController extends Controller
                     'descricao' => $empresa->descricao ?? '',
                     'points_multiplier' => $empresa->points_multiplier ?? 1.0,
                     'ativo'     => $empresa->ativo ?? true,
+                    'vitrine'   => $modelo ? app(CardapioService::class)->vitrine($modelo) : null,
+                    'tem_produtos' => $modelo ? app(CardapioService::class)->temProdutos($modelo) : false,
                 ],
             ],
         ]);

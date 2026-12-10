@@ -57,12 +57,12 @@
     </section>
 
     <section class="tdt-panel">
-      <h2 class="tdt-section__title">Serviços com agendamento</h2>
+      <h2 class="tdt-section__title">Serviços</h2>
       <div id="agendaServicos" class="tdt-cells" style="margin:12px 0"></div>
-      <p id="agendaServicosVazio" class="tdt-k__d">Nenhum serviço ainda. Cadastre abaixo para liberar a reserva de horários.</p>
+      <p id="agendaServicosVazio" class="tdt-k__d">Nenhum serviço ainda. Com duração, o cliente agenda pelo app; sem duração, o serviço aparece só com o preço.</p>
       <form id="agendaNovoServico" class="tdt-agenda__form">
         <input id="servicoNome" class="tdt-input" type="text" placeholder="Nome (ex.: Corte de cabelo)" maxlength="120" aria-label="Nome do serviço" />
-        <input id="servicoDuracao" class="tdt-input" type="number" inputmode="numeric" min="5" max="480" step="5" placeholder="Duração (min)" aria-label="Duração em minutos" />
+        <input id="servicoDuracao" class="tdt-input" type="number" inputmode="numeric" min="5" max="480" step="5" placeholder="Duração (min) — vazio se não marca horário" aria-label="Duração em minutos; deixe vazio para serviço sem hora marcada" />
         <input id="servicoPreco" class="tdt-input" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Preço (R$)" aria-label="Preço em reais" />
         <button type="submit" class="tdt-btn tdt-btn--block">Adicionar serviço</button>
       </form>
@@ -81,6 +81,6 @@
     </section>
   </main>
 
-  <script src="/dist/stitch-app.min.js?v=20261209-app108"></script>
+  <script src="/dist/stitch-app.min.js?v=20261210-app109"></script>
 </body>
 </html>

@@ -83,6 +83,7 @@ class ProdutoController extends Controller
                 'data' => $produtos,
                 'produtos' => $produtos,
                 'secoes' => app(CardapioService::class)->secoes($empresa),
+                'vitrine' => app(CardapioService::class)->vitrine($empresa),
                 'empresa' => [
                     'id' => $empresa->id,
                     'nome' => $empresa->nome,
@@ -190,7 +191,7 @@ class ProdutoController extends Controller
                 'estoque' => 'nullable|integer|min:0',
                 'pontos_gerados' => 'nullable|integer|min:0',
                 'tipo' => 'nullable|in:produto,servico',
-                'duracao_min' => 'nullable|integer|min:5|max:480|required_if:tipo,servico',
+                'duracao_min' => 'nullable|integer|min:5|max:480',
             ]);
 
             $validated['empresa_id'] = $resolvedEmpresaId;
@@ -267,7 +268,7 @@ class ProdutoController extends Controller
                 'estoque' => 'nullable|integer|min:0',
                 'pontos_gerados' => 'nullable|integer|min:0',
                 'tipo' => 'nullable|in:produto,servico',
-                'duracao_min' => 'nullable|integer|min:5|max:480|required_if:tipo,servico',
+                'duracao_min' => 'nullable|integer|min:5|max:480',
             ]);
 
             $produto->update($validated);
@@ -378,7 +379,7 @@ class ProdutoController extends Controller
 
         $empresa = Empresa::find($empresaId);
 
-        return response()->json(['success' => true, 'data' => $produtos, 'secoes' => $empresa ? app(CardapioService::class)->secoes($empresa) : []]);
+        return response()->json(['success' => true, 'data' => $produtos, 'secoes' => $empresa ? app(CardapioService::class)->secoes($empresa) : [], 'vitrine' => $empresa ? app(CardapioService::class)->vitrine($empresa) : null]);
     }
 
     /**

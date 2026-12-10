@@ -158,9 +158,9 @@ V.busca = () => {
 const enderecoDe = (p) => (/^n[aã]o informado$/i.test(p.endereco || '') ? '' : p.endereco || '');
 const telefoneDe = (p) => String(p.telefone || p.whatsapp || '').trim();
 // Seções na ordem que a loja escolheu; as que ela ainda não ordenou vêm depois, na ordem em que foram criadas.
-function secoesDoCardapio(produtos, ordem = []) {
+function secoesDoCardapio(produtos, ordem = [], padrao = 'Cardápio') {
   const grupos = new Map((ordem || []).map((nome) => [nome, []]));
-  produtos.forEach((x) => { const nome = x.categoria || 'Cardápio'; if (!grupos.has(nome)) grupos.set(nome, []); grupos.get(nome).push(x); });
+  produtos.forEach((x) => { const nome = x.categoria || padrao; if (!grupos.has(nome)) grupos.set(nome, []); grupos.get(nome).push(x); });
   return [...grupos].filter(([, itens]) => itens.length);
 }
 
@@ -176,6 +176,14 @@ function agendarHtml(p, servicos) {
   <label class="fl" style="margin-top:12px">Dia<input type="date" id="agData" min="${hojeIso()}" max="${hojeIso(60)}" value="${esc(a.data)}"></label>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px">${horarios}</div>
   <button class="btn" data-act="agendar" ${a.hora ? '' : 'disabled style="opacity:.5"'}>Confirmar agendamento</button></div>`;
+}
+
+// Serviço com duração é agendado; sem duração aparece só com o preço.
+function servicosHtml(p, servicos) {
+  const agendaveis = servicos.filter((x) => Number(x.duracao_min) > 0);
+  const avulsos = servicos.filter((x) => !(Number(x.duracao_min) > 0));
+  const lista = avulsos.length ? `<div style="padding:${agendaveis.length ? '0' : '12px'} 16px 12px">${agendaveis.length ? '<h3 class="sec">Outros serviços</h3>' : ''}${avulsos.map((x) => `<div class="prod"><span class="tx"><b>${esc(x.nome)}</b><small>${esc(x.descricao || '')}</small><span class="pr">${brl(x.preco)}</span></span></div>`).join('')}<small style="color:light-dark(#a69fb9,#9a90b4)">Para contratar, fale com a loja pelo telefone ou WhatsApp.</small></div>` : '';
+  return (agendaveis.length ? agendarHtml(p, agendaveis) : '') + lista;
 }
 
 async function carregarHorarios(tentativas = 0) {
@@ -222,9 +230,10 @@ V.loja = () => {
   if (!L) return `<div class="body"><p class="carregando">Carregando loja…</p></div>` + nav();
   const p = L.info;
   const slug = p.categoria_slug || p.ramo;
-  const secoes = secoesDoCardapio(L.produtos.filter((x) => x.tipo !== 'servico'), L.secoes);
+  const catalogo = L.vitrine?.catalogo || 'Cardápio';
+  const secoes = secoesDoCardapio(L.produtos.filter((x) => x.tipo !== 'servico'), L.secoes, catalogo);
   const servicos = L.produtos.filter((x) => x.tipo === 'servico');
-  const tabs = ['Promoções', ...(secoes.length ? ['Cardápio'] : []), ...(servicos.length ? ['Agendar'] : []), 'Avaliações'];
+  const tabs = ['Promoções', ...(secoes.length ? [catalogo] : []), ...(servicos.length ? ['Serviços'] : []), 'Avaliações'];
   const t = S.tab && tabs.includes(S.tab) ? S.tab : 'Promoções';
   const cn = S.cart.empresa === p.id ? S.cart.itens.reduce((a, c) => a + c.q, 0) : 0;
   const vinculada = S.lojas.some((x) => Number(x.id) === Number(p.id));
@@ -248,8 +257,8 @@ V.loja = () => {
   ${vinculada ? '<button class="btn w" data-act="avaliar" style="margin:12px 0">Avaliar atendimento</button>' : '<p class="thx">Entre no clube desta loja para avaliar o atendimento.</p>'}
   <div style="display:flex;justify-content:space-between"><b style="font-size:13px">Avaliações dos usuários</b><small style="color:light-dark(#a69fb9,#9a90b4)">Mais recentes ▾</small></div>
   ${r.items.filter((x) => x !== mine).map((x, i) => `<div class="ritem"><span class="a" style="background:${['#FF6500', '#7022E8', '#3A0E8C', '#E8590C'][i % 4]}">${esc((x.cliente?.nome || 'C')[0])}</span><div><b style="font-size:13px">${esc(x.cliente?.nome || 'Cliente')}</b> ${stars(x.estrelas)}<small>${esc(x.comentario || '')}</small></div></div>`).join('') || '<p class="empty" style="padding:20px">Ainda sem avaliações.</p>'}</div>`;
-  } else if (t === 'Agendar') {
-    inner = agendarHtml(p, servicos);
+  } else if (t === 'Serviços') {
+    inner = servicosHtml(p, servicos);
   } else {
     inner = (secoes.length > 1 ? `<div class="secs">${secoes.map(([nome], i) => `<button class="chip" data-sec="${i}">${esc(nome)}</button>`).join('')}</div>` : '')
       + secoes.map(([nome, itens], i) => `<h3 class="sec" id="sec${i}">${esc(nome)}</h3>` + itens.map((x) => { const k = 'p' + x.id; return `<div class="prod"><button class="ph" data-add="${Number(x.id)}" aria-label="Adicionar ${esc(x.nome)}">${imagem(x.imagem, quadro(slug))}</button><button class="tx" data-add="${Number(x.id)}" style="text-align:left"><b>${esc(x.nome)}</b><small>${esc(x.descricao || '')}</small><span class="pr">${brl(x.preco)}</span></button><button class="hrt ${S.fav.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favoritar">${ic('heart')}</button></div>`; }).join('')).join('')
@@ -257,7 +266,7 @@ V.loja = () => {
   }
   const capas = [p.banner, ...L.promos.map((x) => x.imagem_url)].filter(imgOk).slice(0, 3);
   const slides = capas.length ? capas.map((u) => `<img src="${esc(u)}" alt="">`) : [faixa(slug)];
-  return `<div class="ltop"><div style="display:flex;gap:8px"><button class="kb" data-act="back" aria-label="Voltar">${ic('back')}</button><button class="kb o" data-act="cart" aria-label="Carrinho">${ic('cart')}${cn ? `<span class="bd">${cn}</span>` : ''}</button></div><span class="rt">${ic('star')}${Number(p.avaliacao_media || 0).toFixed(1)}</span></div>
+  return `<div class="ltop"><div style="display:flex;gap:8px"><button class="kb" data-act="back" aria-label="Voltar">${ic('back')}</button>${secoes.length || cn ? `<button class="kb o" data-act="cart" aria-label="Carrinho">${ic('cart')}${cn ? `<span class="bd">${cn}</span>` : ''}</button>` : ''}</div><span class="rt">${ic('star')}${Number(p.avaliacao_media || 0).toFixed(1)}</span></div>
  <div class="body"><div class="cov"><div class="sl" id="sl">${slides.join('')}</div><div class="logo">${logoDe(p)}</div><div class="dots" id="dots">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
  <div class="lnm"><h2>${esc(p.nome)}</h2>${p.descricao ? `<p class="bio" data-act="bio">${esc(p.descricao)}</p>` : ''}${telefoneDe(p) || enderecoDe(p) ? `<div class="ctt">${telefoneDe(p) ? `<button data-act="tel">${ic('phone')}${esc(telefoneDe(p))}</button>` : ''}${enderecoDe(p) ? `<button data-act="map">${ic('pin')}${esc(enderecoDe(p))}</button>` : ''}</div>` : ''}</div>
  <div class="tabs" role="tablist">${tabs.map((x) => `<button role="tab" data-tab="${esc(x)}" aria-selected="${x === t}">${esc(x)}</button>`).join('')}</div><div class="tabc">${inner}</div><div style="height:12px"></div></div>
@@ -501,7 +510,7 @@ async function abrirLoja(id) {
   if (!S.loja[id]) {
     const [info, promos, produtos, aval, adesao] = await Promise.all([api(`/empresas/${id}`), api(`/empresas/${id}/promocoes`), api(`/empresas/${id}/produtos`), api(`/empresas/${id}/avaliacoes`), api(`/cliente/bonus-adesao/disponivel/${id}`)]);
     if (!info.ok) { toast('Loja indisponível.'); go('home'); return; }
-    S.loja[id] = { info: info.d.data, promos: (promos.d?.data || []).filter((p) => p.viewer_status !== 'redeemed'), produtos: produtos.d?.data || [], secoes: produtos.d?.secoes || [], aval: aval.d?.data || { summary: {}, items: [] } };
+    S.loja[id] = { info: info.d.data, promos: (promos.d?.data || []).filter((p) => p.viewer_status !== 'redeemed'), produtos: produtos.d?.data || [], secoes: produtos.d?.secoes || [], vitrine: produtos.d?.vitrine, aval: aval.d?.data || { summary: {}, items: [] } };
     const a = adesao.d?.data;
     if (a?.bonus?.status === 'available' && ['available', 'not_linked'].includes(a.status)) {
       S.loja[id].bonus = { ...a.bonus, vinculado: a.status === 'available' };
