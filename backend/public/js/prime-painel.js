@@ -55,6 +55,15 @@
     if (!S.cache[chave]) { const { d } = await api(caminho); S.cache[chave] = d?.data ?? null; }
     return S.cache[chave];
   };
+  // O servidor entrega no máximo 50 clientes por página; junta todas.
+  async function todosOsClientes() {
+    if (S.cache.cli) return S.cache.cli;
+    const primeira = (await api('/empresa/clientes?per_page=50&page=1')).d?.data || {};
+    const paginas = Array.from({ length: Math.max(0, Number(primeira.last_page || 1) - 1) }, (_, i) => i + 2);
+    const resto = await Promise.all(paginas.map((n) => api(`/empresa/clientes?per_page=50&page=${n}`)));
+    S.cache.cli = { ...primeira, data: [...(primeira.data || []), ...resto.flatMap((r) => r.d?.data?.data || [])] };
+    return S.cache.cli;
+  }
   const limpar = (...chaves) => chaves.forEach((c) => delete S.cache[c]);
 
   const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '—');
@@ -109,7 +118,7 @@
 
   const SECOES = {
     async dash() {
-      const [vis, cli, aval, ped] = await Promise.all([carregar('vis', '/empresa/visitas'), carregar('cli', '/empresa/clientes?per_page=200'), carregar('aval', '/empresa/avaliacoes'), carregar('ped', '/empresa/pedidos?filtro=abertos')]);
+      const [vis, cli, aval, ped] = await Promise.all([carregar('vis', '/empresa/visitas'), todosOsClientes(), carregar('aval', '/empresa/avaliacoes'), carregar('ped', '/empresa/pedidos?filtro=abertos')]);
       const dias = vis?.dias || [];
       const nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
       const mx = Math.max(1, ...dias.map((d) => d.visitas));
@@ -142,7 +151,7 @@
     async ler() {
       const cartoes = (await carregar('cartoes', '/empresa/cartao-fidelidade')) || [];
       limpar('cli');
-      const cli = await carregar('cli', '/empresa/clientes?per_page=200');
+      const cli = await todosOsClientes();
       if (!cartoes.length) return `<h2>Ler QR do cliente</h2><p class="lead">Para dar pontos, crie primeiro o seu cartão fidelidade.</p><a class="btn" href="#fid" style="display:inline-grid;place-items:center;text-decoration:none;max-width:280px">Criar cartão fidelidade</a>`;
       return `<h2>Ler QR do cliente</h2><p class="lead">Leia o "Meu QR Code" do cliente para dar o ponto da visita.</p>
   ${boxPontos(cartoes, cli?.data || [])}
@@ -190,10 +199,10 @@
     },
 
     async cli() {
-      const cli = await carregar('cli', '/empresa/clientes?per_page=200');
+      const cli = await todosOsClientes();
       const lista = cli?.data || [];
       const wa = (t) => String(t || '').replace(/\D/g, '');
-      return `<h2>Clientes</h2><p class="lead">${cli?.total ?? lista.length} clientes no clube. Toque no nome para ver a ficha.</p><div class="box"><table class="tb"><thead><tr><th>Cliente</th><th style="text-align:right">Pontos</th><th>Aniversário</th><th>Última visita</th><th></th></tr></thead><tbody>${lista.map((c) => `<tr><td><a href="#cliente/${Number(c.id)}" style="color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--r);text-underline-offset:3px">${esc(c.nome)}</a></td><td class="n" data-l="Pontos:">${Number(c.pontos_atuais || 0)}</td><td data-l="Aniversário:">${diaMes(c.data_nascimento)}</td><td data-l="Última visita:">${relativo(c.ultima_visita)}</td><td>${wa(c.telefone) ? `<a class="mini-btn" href="https://wa.me/55${wa(c.telefone).replace(/^55/, '')}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">WhatsApp</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--mut)">Nenhum cliente ainda. Imprima o QR do balcão para começar.</td></tr>'}</tbody></table></div>`;
+      return `<h2>Clientes</h2><p class="lead">${cli?.total ?? lista.length} clientes no clube. Toque no nome para ver a ficha.</p><div class="box">${lista.length > 8 ? '<label class="fl" style="margin-top:0">Buscar cliente<input id="bCli" type="search" placeholder="Nome, e-mail ou telefone" autocomplete="off"></label>' : ''}<table class="tb"><thead><tr><th>Cliente</th><th style="text-align:right">Pontos</th><th>Aniversário</th><th>Última visita</th><th></th></tr></thead><tbody>${lista.map((c) => `<tr data-busca="${esc([c.nome, c.email, c.telefone].join(' ').toLowerCase())}"><td><a href="#cliente/${Number(c.id)}" style="color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--r);text-underline-offset:3px">${esc(c.nome)}</a></td><td class="n" data-l="Pontos:">${Number(c.pontos_atuais || 0)}</td><td data-l="Aniversário:">${diaMes(c.data_nascimento)}</td><td data-l="Última visita:">${relativo(c.ultima_visita)}</td><td>${wa(c.telefone) ? `<a class="mini-btn" href="https://wa.me/55${wa(c.telefone).replace(/^55/, '')}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">WhatsApp</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--mut)">Nenhum cliente ainda. Imprima o QR do balcão para começar.</td></tr>'}</tbody></table></div>`;
     },
 
     async cliente() {
@@ -213,7 +222,7 @@
     },
 
     async aniv() {
-      const [cli, bonus] = await Promise.all([carregar('cli', '/empresa/clientes?per_page=200'), carregar('bonusAniv', '/empresa/bonus-aniversario')]);
+      const [cli, bonus] = await Promise.all([todosOsClientes(), carregar('bonusAniv', '/empresa/bonus-aniversario')]);
       const mes = new Date().getMonth() + 1;
       const nomeMes = new Date().toLocaleDateString('pt-BR', { month: 'long' });
       const lista = (cli?.data || []).filter((c) => c.data_nascimento && Number(String(c.data_nascimento).slice(5, 7)) === mes).sort((a, b) => String(a.data_nascimento).slice(8, 10) - String(b.data_nascimento).slice(8, 10));
@@ -485,6 +494,12 @@
       fim();
       if (ok) f.reset();
     }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'bCli') return;
+    const termo = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('tr[data-busca]').forEach((tr) => { tr.style.display = !termo || tr.dataset.busca.includes(termo) ? '' : 'none'; });
   });
 
   window.addEventListener('hashchange', () => {
