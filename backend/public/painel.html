@@ -268,6 +268,9 @@ body{background:var(--bg)}
 .carregando{color:var(--mut);padding:30px 0}
 .tb .acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .mini-btn{min-height:36px;padding:0 12px;border-radius:10px;background:var(--lav);color:light-dark(#3A0E8C,#c4a5ff);font-weight:600;font-size:12.5px}
+.mini-btn:disabled{opacity:.35;cursor:default}
+.sechd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.sechd h3{margin:0}.sechd .acoes{display:flex;gap:6px;flex-wrap:wrap}
+.fotoatual{display:flex;gap:12px;align-items:center;margin:-2px 0 12px;font-size:13px;color:var(--mut)}.fotoatual img{width:160px;aspect-ratio:2/1;object-fit:cover;border-radius:12px;display:block}.fotoatual label{display:flex;gap:6px;align-items:center}
 .mini-btn.o{background:var(--pes);color:light-dark(#b84700,#ffb27a)}
 .stand img.qr{width:170px;height:170px;display:block}
 .vazio{color:var(--mut);font-size:14px;padding:8px 0}
@@ -347,6 +350,6 @@ input[type=file]::file-selector-button{margin-right:10px;min-height:40px;padding
 </svg>
 <div class="pn" id="pn"><p class="carregando" style="padding:30px">Carregando…</p></div>
 <script src="/js/prime-recorte.js?v=1"></script>
-<script src="/js/prime-painel.js?v=14"></script>
+<script src="/js/prime-painel.js?v=15"></script>
 </body>
 </html>

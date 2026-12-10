@@ -179,11 +179,9 @@ Route::get('/banners', [AdminContentController::class, 'publicBanners'])
 Route::get('/categorias', [AdminContentController::class, 'publicCategorias'])
     ->middleware('cache.response:3600'); // 1 hora
 
-// Produtos das empresas (leitura pÃºblica) - COM CACHE
-Route::get('/empresas/{empresaId}/produtos', [ProdutoController::class, 'index'])
-    ->middleware('cache.response:600'); // 10 minutos
-Route::get('/empresas/{empresaId}/produtos/{id}', [ProdutoController::class, 'show'])
-    ->middleware('cache.response:600'); // 10 minutos
+// Produtos das empresas (leitura pública, sem cache para o cardápio novo aparecer na hora)
+Route::get('/empresas/{empresaId}/produtos', [ProdutoController::class, 'index']);
+Route::get('/empresas/{empresaId}/produtos/{id}', [ProdutoController::class, 'show']);
 
 // Badges (informaÃ§Ãµes pÃºblicas) - COM CACHE
 Route::get('/badges', [BadgeController::class, 'index'])
@@ -431,6 +429,8 @@ Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.chec
     Route::post('/produtos/{id}/imagem', [ProdutoController::class, 'enviarImagem'])->whereNumber('id')->middleware('rate.limit:30:1');
     Route::put('/produtos/{id}', [ProdutoController::class, 'update']);
     Route::delete('/produtos/{id}', [ProdutoController::class, 'destroy']);
+    Route::put('/cardapio/secoes', [\App\Http\Controllers\CardapioController::class, 'ordenar'])->middleware('rate.limit:30:1');
+    Route::post('/cardapio/secoes/renomear', [\App\Http\Controllers\CardapioController::class, 'renomear'])->middleware('rate.limit:30:1');
     
     // PromoÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âµes
     Route::get('/promocoes', [PromocaoController::class, 'index']);

@@ -391,6 +391,7 @@ class BonusAniversarioService
                 'enviado' => false,
                 'data_envio' => null,
             ]);
+            app(AvisoNoAppService::class)->registrar($customer->id, $empresa, $title, $body, $bonus->imageUrl(), 'aniversario', ['bonus_aniversario_id' => $bonus->id]);
 
             $subscriptions = $subscriptionsByUser->get($customer->id, collect());
             if ($subscriptions->isEmpty()) {

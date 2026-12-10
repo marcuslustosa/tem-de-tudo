@@ -24,7 +24,6 @@ const S = {
   loja: {}, q: '', cat: '', resultados: null, coords: null, tab: null,
   fav: JSON.parse(localStorage.getItem('prime_fav') || '[]'),
   cart: JSON.parse(localStorage.getItem('prime_cart') || '{"empresa":null,"itens":[]}'),
-  popShown: sessionStorage.getItem('prime_pop') === '1',
 };
 const salvar = () => { localStorage.setItem('prime_fav', JSON.stringify(S.fav)); localStorage.setItem('prime_cart', JSON.stringify(S.cart)); };
 const token = () => localStorage.getItem(TOKEN) || '';
@@ -157,6 +156,13 @@ V.busca = () => {
 };
 
 const enderecoDe = (p) => (/^n[aã]o informado$/i.test(p.endereco || '') ? '' : p.endereco || '');
+const telefoneDe = (p) => String(p.telefone || p.whatsapp || '').trim();
+// Seções na ordem que a loja escolheu; as que ela ainda não ordenou vêm depois, na ordem em que foram criadas.
+function secoesDoCardapio(produtos, ordem = []) {
+  const grupos = new Map((ordem || []).map((nome) => [nome, []]));
+  produtos.forEach((x) => { const nome = x.categoria || 'Cardápio'; if (!grupos.has(nome)) grupos.set(nome, []); grupos.get(nome).push(x); });
+  return [...grupos].filter(([, itens]) => itens.length);
+}
 
 const hojeIso = (mais = 0) => new Date(Date.now() + mais * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 const quandoBr = (iso) => new Date(iso).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
@@ -216,10 +222,9 @@ V.loja = () => {
   if (!L) return `<div class="body"><p class="carregando">Carregando loja…</p></div>` + nav();
   const p = L.info;
   const slug = p.categoria_slug || p.ramo;
-  const grupos = {};
-  L.produtos.filter((x) => x.tipo !== 'servico').forEach((x) => { (grupos[x.categoria || 'Cardápio'] = grupos[x.categoria || 'Cardápio'] || []).push(x); });
+  const secoes = secoesDoCardapio(L.produtos.filter((x) => x.tipo !== 'servico'), L.secoes);
   const servicos = L.produtos.filter((x) => x.tipo === 'servico');
-  const tabs = ['Promoções', ...Object.keys(grupos), ...(servicos.length ? ['Agendar'] : []), 'Avaliações'];
+  const tabs = ['Promoções', ...(secoes.length ? ['Cardápio'] : []), ...(servicos.length ? ['Agendar'] : []), 'Avaliações'];
   const t = S.tab && tabs.includes(S.tab) ? S.tab : 'Promoções';
   const cn = S.cart.empresa === p.id ? S.cart.itens.reduce((a, c) => a + c.q, 0) : 0;
   const vinculada = S.lojas.some((x) => Number(x.id) === Number(p.id));
@@ -227,7 +232,7 @@ V.loja = () => {
   const card = L.info.cartao_fidelidade;
   let inner = '';
   if (t === 'Promoções') {
-    inner = (L.bonus ? `<div class="card o" style="margin-bottom:12px"><h4>${ic('gift')} Bônus de adesão: ${esc(L.bonus.titulo)}</h4><small>${esc(L.bonus.descricao || (L.bonus.vinculado ? 'Mostre seu QR Code no caixa.' : 'Entre no clube para ganhar.'))}</small>${L.bonus.vinculado ? '<button class="btn" data-act="myqr" style="margin-top:12px">Mostrar meu QR Code</button>' : ''}</div>` : '')
+    inner = (L.bonus ? `<div class="card o bonus" style="margin-bottom:12px">${imgOk(L.bonus.imagem_url) ? `<img class="bimg" src="${esc(L.bonus.imagem_url)}" alt="">` : ''}<h4>${ic('gift')} Bônus de adesão: ${esc(L.bonus.titulo)}</h4><small>${esc(L.bonus.descricao || (L.bonus.vinculado ? 'Mostre seu QR Code no caixa.' : 'Entre no clube para ganhar.'))}</small>${L.bonus.vinculado ? '<button class="btn" data-act="myqr" style="margin-top:12px">Mostrar meu QR Code</button>' : ''}</div>` : '')
       + `<div class="pgrid">${L.promos.map((pr) => cartaoPromo({ ...pr, empresa: { nome: p.nome, categoria_slug: p.ramo } }, p)).join('')}</div>`
       + (card ? `<div class="card" style="margin-bottom:6px"><h4>${esc(card.regra_ganho || 'Ganhe 1 ponto a cada visita')}</h4><small>${vinculada ? `${pg ? `${pg.current_points}/${pg.required_points} pontos · ` : ''}Prêmio: ${esc(card.recompensa_descricao)}` : `Leia o QR Code no balcão da ${esc(p.nome)} ou entre no clube agora.`}</small><div class="mini"><i style="width:${pg ? Math.min(100, pg.percentage || 0) : 0}%"></i></div><button class="btn" data-act="${vinculada ? 'myqr' : 'vincular'}" style="margin-top:12px">${vinculada ? (pg?.reward_available ? 'Resgatar prêmio' : 'Mostrar meu QR Code') : 'Entrar no clube'}</button></div>` : '')
       + (!card && !vinculada ? `<div class="card" style="margin-bottom:6px"><h4>Clube ${esc(p.nome)}</h4><small>Entre para receber as promoções e os bônus desta loja.</small><button class="btn" data-act="vincular" style="margin-top:12px">Entrar no clube</button></div>` : '')
@@ -246,14 +251,15 @@ V.loja = () => {
   } else if (t === 'Agendar') {
     inner = agendarHtml(p, servicos);
   } else {
-    inner = grupos[t].map((x) => { const k = 'p' + x.id; return `<div class="prod"><button class="ph" data-add="${Number(x.id)}" aria-label="Adicionar ${esc(x.nome)}">${imagem(x.imagem, quadro(slug))}</button><button class="tx" data-add="${Number(x.id)}" style="text-align:left"><b>${esc(x.nome)}</b><small>${esc(x.descricao || '')}</small><span class="pr">${brl(x.preco)}</span></button><button class="hrt ${S.fav.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favoritar">${ic('heart')}</button></div>`; }).join('')
+    inner = (secoes.length > 1 ? `<div class="secs">${secoes.map(([nome], i) => `<button class="chip" data-sec="${i}">${esc(nome)}</button>`).join('')}</div>` : '')
+      + secoes.map(([nome, itens], i) => `<h3 class="sec" id="sec${i}">${esc(nome)}</h3>` + itens.map((x) => { const k = 'p' + x.id; return `<div class="prod"><button class="ph" data-add="${Number(x.id)}" aria-label="Adicionar ${esc(x.nome)}">${imagem(x.imagem, quadro(slug))}</button><button class="tx" data-add="${Number(x.id)}" style="text-align:left"><b>${esc(x.nome)}</b><small>${esc(x.descricao || '')}</small><span class="pr">${brl(x.preco)}</span></button><button class="hrt ${S.fav.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favoritar">${ic('heart')}</button></div>`; }).join('')).join('')
       + `<p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);padding:10px 16px">Toque no produto para adicionar ao carrinho.</p>`;
   }
   const capas = [p.banner, ...L.promos.map((x) => x.imagem_url)].filter(imgOk).slice(0, 3);
   const slides = capas.length ? capas.map((u) => `<img src="${esc(u)}" alt="">`) : [faixa(slug)];
   return `<div class="ltop"><div style="display:flex;gap:8px"><button class="kb" data-act="back" aria-label="Voltar">${ic('back')}</button><button class="kb o" data-act="cart" aria-label="Carrinho">${ic('cart')}${cn ? `<span class="bd">${cn}</span>` : ''}</button></div><span class="rt">${ic('star')}${Number(p.avaliacao_media || 0).toFixed(1)}</span></div>
  <div class="body"><div class="cov"><div class="sl" id="sl">${slides.join('')}</div><div class="logo">${logoDe(p)}</div><div class="dots" id="dots">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
- <div class="lnm"><h2>${esc(p.nome)}</h2><small>${esc(p.categoria || '')}${enderecoDe(p) ? ' · ' + esc(enderecoDe(p)) : ''}</small></div>
+ <div class="lnm"><h2>${esc(p.nome)}</h2>${p.descricao ? `<p class="bio" data-act="bio">${esc(p.descricao)}</p>` : ''}${telefoneDe(p) || enderecoDe(p) ? `<div class="ctt">${telefoneDe(p) ? `<button data-act="tel">${ic('phone')}${esc(telefoneDe(p))}</button>` : ''}${enderecoDe(p) ? `<button data-act="map">${ic('pin')}${esc(enderecoDe(p))}</button>` : ''}</div>` : ''}</div>
  <div class="tabs" role="tablist">${tabs.map((x) => `<button role="tab" data-tab="${esc(x)}" aria-selected="${x === t}">${esc(x)}</button>`).join('')}</div><div class="tabc">${inner}</div><div style="height:12px"></div></div>
  <div class="icr"><div><button data-act="tel" aria-label="Telefone">${ic('phone')}</button><button data-act="map" aria-label="Endereço">${ic('pin')}</button><button data-act="share" aria-label="Compartilhar">${ic('share')}</button></div><div><button class="wa" data-act="wa" aria-label="WhatsApp">${ic('wa')}</button><button class="fb" data-act="fbk" aria-label="Facebook">${ic('fb')}</button><button class="ig" data-act="igm" aria-label="Instagram">${ic('ig')}</button></div></div>` + nav();
 };
@@ -379,19 +385,40 @@ function sugerirPassos() {
 }
 
 /* ---------- popups ---------- */
+// Foto grande da campanha ou do bônus com a logo da loja por cima; sem foto, a logo ocupa o topo.
+function topoDoAviso(imagemUrl, logo, nomeLoja) {
+  const selo = imgOk(logo) ? `<img src="${esc(logo)}" alt="">` : `<span class="ini">${iniciais(nomeLoja)}</span>`;
+  if (!imgOk(imagemUrl)) return `<div class="wl"><div>${selo}</div></div>`;
+  return `<div class="ban foto"><img src="${esc(imagemUrl)}" alt=""><span class="selo">${selo}</span></div>`;
+}
 function bonusPop(p, bonus, vinculado) {
-  const d = layer('pop', `<div role="dialog" aria-modal="true"><div class="wl"><div>${logoDe(p)}</div></div>
- <div class="pb" style="padding-top:16px"><h3>Bônus de adesão: ${esc(bonus.titulo)}</h3><p>${esc(bonus.descricao || '')}</p><p>${vinculado ? 'Mostre seu QR Code no caixa para usar.' : 'Entre no clube desta loja para ganhar.'}</p></div>
+  const d = layer('pop', `<div role="dialog" aria-modal="true">${topoDoAviso(bonus.imagem_url, p.logo, p.nome)}
+ <div class="pb aviso"><small>${esc(p.nome)}</small><h3>Bônus de adesão: ${esc(bonus.titulo)}</h3><p>${esc(bonus.descricao || '')}</p><p>${vinculado ? 'Mostre seu QR Code no caixa para usar.' : 'Entre no clube desta loja para ganhar.'}</p></div>
  <div class="pf"><span></span><button class="ok">OK</button></div></div>`);
   d.querySelector('.ok').onclick = () => { d.remove(); if (temPush() && Notification.permission === 'default') ativarPush(true); };
 }
 function ntfPop(n) {
-  const img = n.payload?.imagem;
-  const d = layer('pop', `<div role="dialog" aria-modal="true"><div class="ban">${imgOk(img) ? `<img src="${esc(img)}" alt="">` : faixa('oferta')}<div class="bt"><small>NOVIDADE</small><b>${esc((n.title || '').split(' ').slice(0, 3).join(' '))}</b></div></div>
- <div class="nh"><h4>Notificações</h4>${ic('bell')}</div>
- <div class="pb"><h3>${esc(n.title)}</h3><p>${esc(n.message || '')}</p></div>
- <div class="pf"><label class="ck"><input type="checkbox" id="nx"> Não exibir novamente</label><button class="ok">OK</button></div></div>`);
-  d.querySelector('.ok').onclick = () => { if (d.querySelector('#nx').checked) api('/notifications/read', { method: 'POST' }).then(() => { S.ntf.forEach((x) => { x.read_at = x.read_at || new Date().toISOString(); }); render(true); }); d.remove(); };
+  const pl = n.payload || {};
+  const loja = pl.empresa_nome || '';
+  const titulo = loja && String(n.title || '').startsWith(loja + ': ') ? n.title.slice(loja.length + 2) : n.title;
+  const lojaId = Number(pl.empresa_id) || Number((String(pl.url || '').match(/id=(\d+)/) || [])[1]) || 0;
+  const d = layer('pop', `<div role="dialog" aria-modal="true">${topoDoAviso(pl.imagem, pl.logo, loja || 'Prime Clube')}
+ <div class="pb aviso">${loja ? `<small>${esc(loja)}</small>` : ''}<h3>${esc(titulo)}</h3><p>${esc(n.message || '')}</p></div>
+ <div class="pf">${lojaId && !(S.view === 'loja' && Number(S.arg) === lojaId) ? '<button class="vl">Ver loja</button>' : '<span></span>'}<button class="ok">OK</button></div></div>`);
+  const lida = () => { if (!n.read_at) { n.read_at = new Date().toISOString(); api(`/notifications/${Number(n.id)}/read`, { method: 'POST' }); } d.remove(); };
+  d.querySelector('.ok').onclick = () => { lida(); render(true); };
+  d.querySelector('.vl')?.addEventListener('click', () => { lida(); S.tab = null; go('loja', lojaId); });
+}
+// Cada aviso novo abre uma vez; na página da loja, o aviso daquela loja tem prioridade (é o caminho de quem toca no push).
+function mostrarAvisoNovo() {
+  if (scr.querySelector('.pop,.sheet,.cam')) return;
+  const vistos = JSON.parse(localStorage.getItem('prime_avisos_vistos') || '[]');
+  const recente = (x) => !x.read_at && !vistos.includes(Number(x.id)) && Date.now() - new Date(x.created_at || 0).getTime() < 7 * 86400000;
+  const daLoja = S.view === 'loja' ? S.ntf.find((x) => recente(x) && Number(x.payload?.empresa_id) === Number(S.arg)) : null;
+  const n = daLoja || (S.view === 'home' ? S.ntf.find(recente) : null);
+  if (!n) return;
+  localStorage.setItem('prime_avisos_vistos', JSON.stringify([...vistos, Number(n.id)].slice(-200)));
+  setTimeout(() => { if (!scr.querySelector('.pop,.sheet,.cam')) ntfPop(n); }, 500);
 }
 function welcome(p) {
   const d = layer('pop', `<div role="dialog" aria-modal="true"><div class="wl"><div>${logoDe(p)}</div></div>
@@ -415,13 +442,12 @@ function rateSheet(id) {
   };
 }
 async function myQR() {
-  const d = layer('sheet', `<div><h3>Meu QR Code</h3><p>Mostre no caixa para o lojista registrar sua visita.</p><div class="qrw"><div id="qrc" style="width:180px;height:180px;display:grid;place-items:center;color:light-dark(#a69fb9,#9a90b4)">Gerando…</div><b id="qcod" style="margin-top:10px;font:600 18px Fredoka;color:light-dark(#3A0E8C,#c4a5ff)"></b></div><button class="btn w" id="qx">Fechar</button></div>`);
+  const d = layer('sheet', `<div><h3>Meu QR Code</h3><p>Mostre no caixa para o lojista registrar sua visita.</p><div class="qrw"><div id="qrc">Gerando…</div></div><button class="btn w" id="qx">Fechar</button></div>`);
   d.querySelector('#qx').onclick = () => d.remove();
   const { ok, d: r } = await api('/cliente/meu-qrcode');
   if (!ok) { d.querySelector('#qrc').textContent = 'QR indisponível agora.'; return; }
   const svg = r.data?.qrcode_svg || '';
   d.querySelector('#qrc').innerHTML = svg.startsWith('<svg') || svg.startsWith('<?xml') ? svg : (svg ? `<img src="${esc(svg)}" alt="QR Code">` : '');
-  d.querySelector('#qcod').textContent = r.data?.codigo || '';
 }
 function cartSheet() {
   const itens = S.cart.itens;
@@ -449,10 +475,7 @@ function render(keep) {
   const sl = $('#sl');
   if (sl) sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / sl.clientWidth); document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === i)); });
   if (S.view === 'home') sugerirPassos();
-  if (S.view === 'home' && !S.popShown) {
-    const n = S.ntf.find((x) => !x.read_at);
-    if (n) { S.popShown = true; sessionStorage.setItem('prime_pop', '1'); setTimeout(() => { if (S.view === 'home') ntfPop(n); }, 500); }
-  }
+  if (S.view === 'home') mostrarAvisoNovo();
 }
 function go(v, arg = '') { const h = '#' + v + (arg !== '' ? '/' + arg : ''); if (location.hash === h) rota(); else location.hash = h; }
 async function rota() {
@@ -478,7 +501,7 @@ async function abrirLoja(id) {
   if (!S.loja[id]) {
     const [info, promos, produtos, aval, adesao] = await Promise.all([api(`/empresas/${id}`), api(`/empresas/${id}/promocoes`), api(`/empresas/${id}/produtos`), api(`/empresas/${id}/avaliacoes`), api(`/cliente/bonus-adesao/disponivel/${id}`)]);
     if (!info.ok) { toast('Loja indisponível.'); go('home'); return; }
-    S.loja[id] = { info: info.d.data, promos: (promos.d?.data || []).filter((p) => p.viewer_status !== 'redeemed'), produtos: produtos.d?.data || [], aval: aval.d?.data || { summary: {}, items: [] } };
+    S.loja[id] = { info: info.d.data, promos: (promos.d?.data || []).filter((p) => p.viewer_status !== 'redeemed'), produtos: produtos.d?.data || [], secoes: produtos.d?.secoes || [], aval: aval.d?.data || { summary: {}, items: [] } };
     const a = adesao.d?.data;
     if (a?.bonus?.status === 'available' && ['available', 'not_linked'].includes(a.status)) {
       S.loja[id].bonus = { ...a.bonus, vinculado: a.status === 'available' };
@@ -488,7 +511,7 @@ async function abrirLoja(id) {
   render(true);
   const bonus = S.loja[id].bonus;
   const visto = `prime_bonus_${S.user?.id}_${id}`;
-  if (bonus && !localStorage.getItem(visto)) { localStorage.setItem(visto, '1'); bonusPop(S.loja[id].info, bonus, bonus.vinculado); }
+  if (bonus && !localStorage.getItem(visto)) { localStorage.setItem(visto, '1'); bonusPop(S.loja[id].info, bonus, bonus.vinculado); } else mostrarAvisoNovo();
 }
 
 const lerLocalizacao = () => new Promise((ok) => {
@@ -568,7 +591,7 @@ scr.addEventListener('change', async (e) => {
 });
 
 scr.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-go],[data-open],[data-act],[data-cat],[data-tab],[data-promo],[data-add],[data-fav],[data-ntf],[data-link],[data-cancelar],[data-servico],[data-hora],[data-ics],[data-desmarcar]');
+  const t = e.target.closest('[data-go],[data-open],[data-act],[data-cat],[data-tab],[data-promo],[data-add],[data-fav],[data-ntf],[data-link],[data-cancelar],[data-servico],[data-hora],[data-ics],[data-desmarcar],[data-sec]');
   if (!t) return;
   const D = t.dataset;
   if (D.go) { go(D.go); return; }
@@ -576,6 +599,7 @@ scr.addEventListener('click', async (e) => {
   if (D.link) { location.href = D.link; return; }
   if (D.promo) { go('promo', D.promo); return; }
   if (D.tab) { S.tab = D.tab; render(true); return; }
+  if (D.sec !== undefined) { scr.querySelector('#sec' + Number(D.sec))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (D.cat !== undefined) { S.cat = D.cat; S.catNome = D.catnome || ''; S.q = ''; buscar(); return; }
   if (D.fav) { S.fav = S.fav.includes(D.fav) ? S.fav.filter((x) => x !== D.fav) : [...S.fav, D.fav]; salvar(); render(true); return; }
   if (D.ntf) {
@@ -628,7 +652,8 @@ scr.addEventListener('click', async (e) => {
     case 'passos': passosSheet(); break;
     case 'agendar': agendar(); break;
     case 'perto': carregarPerto(); break;
-    case 'tel': if (L.telefone) location.href = 'tel:' + so(L.telefone); else toast('Telefone não informado.'); break;
+    case 'tel': if (telefoneDe(L)) location.href = 'tel:' + so(telefoneDe(L)); else toast('Telefone não informado.'); break;
+    case 'bio': t.classList.toggle('aberta'); break;
     case 'map': if (enderecoDe(L)) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(enderecoDe(L)), '_blank', 'noopener'); else toast('Endereço não informado.'); break;
     case 'share': { const url = location.origin + '/app.html#loja/' + (L.id || ''); if (navigator.share) navigator.share({ title: L.nome || 'Prime Clube', url }).catch(() => null); else { navigator.clipboard?.writeText(url); toast('Link copiado!'); } break; }
     case 'wa': if (L.whatsapp) window.open('https://wa.me/55' + so(L.whatsapp).replace(/^55/, ''), '_blank', 'noopener'); else toast('WhatsApp não informado.'); break;

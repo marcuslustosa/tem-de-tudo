@@ -128,7 +128,6 @@
       var box = document.getElementById('qrBox');
       var nome = document.getElementById('qrNome');
       var nivel = document.getElementById('qrNivel');
-      var codigo = document.getElementById('qrCodigo');
       var validade = document.getElementById('qrValidade');
       var msg = document.getElementById('qrMensagem');
       var btnAtualizar = document.getElementById('btnAtualizar');
@@ -187,10 +186,6 @@
           var u = usuario();
           nome.textContent = u.name || 'Meu cartão';
           nivel.textContent = (u.nivel ? 'Membro ' + u.nivel : '') + (u.pontos != null ? ' · ' + u.pontos + ' pontos' : '');
-          if (d.codigo) {
-            codigo.textContent = String(d.codigo).slice(-12).toUpperCase();
-            codigo.style.display = 'inline-flex';
-          }
           contagem(d.expira_em);
         } catch (e) {
           console.error('QR_FALHOU', e);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\Empresa;
+use App\Services\CardapioService;
 use App\Models\Produto;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -67,9 +68,7 @@ class ProdutoController extends Controller
                 $query->whereRaw('LOWER(nome) LIKE ?', ['%' . mb_strtolower(trim((string) $request->input('search'))) . '%']);
             }
 
-            if (Schema::hasColumn('produtos', 'nome')) {
-                $query->orderBy('nome');
-            }
+            $query->orderBy('id');
 
             $produtos = $query->get();
             $multiplicador = (float) ($empresa->points_multiplier ?? 1);
@@ -83,6 +82,7 @@ class ProdutoController extends Controller
                 'success' => true,
                 'data' => $produtos,
                 'produtos' => $produtos,
+                'secoes' => app(CardapioService::class)->secoes($empresa),
                 'empresa' => [
                     'id' => $empresa->id,
                     'nome' => $empresa->nome,
@@ -373,11 +373,12 @@ class ProdutoController extends Controller
         $produtos = Produto::query()
             ->where('empresa_id', $empresaId)
             ->where(fn ($q) => $q->whereNull('tipo')->orWhere('tipo', '!=', 'servico'))
-            ->orderBy('categoria')
-            ->orderBy('nome')
+            ->orderBy('id')
             ->get();
 
-        return response()->json(['success' => true, 'data' => $produtos]);
+        $empresa = Empresa::find($empresaId);
+
+        return response()->json(['success' => true, 'data' => $produtos, 'secoes' => $empresa ? app(CardapioService::class)->secoes($empresa) : []]);
     }
 
     /**

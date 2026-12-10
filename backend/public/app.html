@@ -212,7 +212,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .card.o{background:var(--pes)}.card.o h4{color:light-dark(#b84700,#ffb27a)}
 .mini{height:8px;border-radius:9px;background:light-dark(#fff,#1f1a27);overflow:hidden;margin-top:8px}.mini i{display:block;height:100%;background:var(--g)}
 .qrw{display:grid;place-items:center;background:var(--lav);border-radius:20px;padding:18px;margin-bottom:14px}
-.qrw #qrc{background:#fff;padding:12px;border-radius:14px}
+.qrw #qrc{background:#fff;padding:12px;border-radius:14px;width:204px;height:204px;display:grid;place-items:center;color:#a69fb9;font-size:13px}
 
 
 
@@ -230,7 +230,25 @@ body{background:light-dark(#efe8fd,#2a2335);overflow:hidden}
 .cov .sl img{width:100%;height:100%;object-fit:cover}
 .qrw img{width:180px;height:180px;display:block}
 #qrc svg,#qrc img{width:180px!important;height:180px!important;display:block}
-#qcod{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px!important}
+.lnm .bio{margin:6px auto 0;max-width:520px;font-size:13.5px;line-height:1.45;color:light-dark(#5b5470,#d6cfe8);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.lnm .bio.aberta{-webkit-line-clamp:unset;display:block}
+.lnm .ctt{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px}
+.lnm .ctt button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:light-dark(#3A0E8C,#c4a5ff);font-weight:600;text-align:center;max-width:100%}
+.lnm .ctt .i{width:16px;height:16px;flex:none;color:var(--o)}
+.secs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 16px 4px}
+.secs .chip{flex:none}
+.sec{font:600 18px Fredoka;color:light-dark(#3A0E8C,#c4a5ff);padding:16px 16px 6px;scroll-margin-top:56px}
+.card.bonus{overflow:hidden}
+.card.bonus .bimg{display:block;width:calc(100% + 32px);margin:-14px -16px 12px;aspect-ratio:2/1;object-fit:cover}
+.pop .ban.foto{height:auto;aspect-ratio:2/1;overflow:visible;margin-bottom:34px}
+.pop .ban.foto>img{border-radius:0}
+.pop .ban .selo{position:absolute;left:50%;bottom:-32px;transform:translateX(-50%);width:72px;height:72px;border-radius:18px;overflow:hidden;background:light-dark(#fff,#1f1a27);border:3px solid light-dark(#fff,#1f1a27);box-shadow:0 6px 18px #0003;display:grid;place-items:center}
+.pop .ban .selo img{width:100%;height:100%;object-fit:cover}
+.pop .ban .selo .ini,.pop .wl .ini{font:700 26px Fredoka;color:var(--r)}
+.pop .pb.aviso{text-align:center}
+.pop .pb.aviso small{display:block;font:600 13px Poppins;color:light-dark(#8b84a3,#bdb4d3);margin-bottom:2px}
+.pop .pb.aviso h3{text-transform:none;font:600 19px Fredoka;color:light-dark(#3A0E8C,#c4a5ff)}
+.pop .vl{color:var(--r);font-weight:700;min-height:40px;padding:0 4px}
 .chip{display:inline-block;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;background:var(--lav);color:light-dark(#3A0E8C,#c4a5ff);border:0;cursor:pointer}
 .chip.o{background:var(--pes);color:light-dark(#b84700,#ffb27a)}
 
@@ -370,6 +388,6 @@ body{background:light-dark(#f4f0fc,#2a2335)}
 <symbol id="store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></symbol>
 </svg>
 <div class="scr" id="scr"><p class="carregando">Carregando…</p></div>
-<script src="/js/prime-app.js?v=19"></script>
+<script src="/js/prime-app.js?v=20"></script>
 </body>
 </html>

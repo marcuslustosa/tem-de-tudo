@@ -513,6 +513,7 @@ class PromocaoInstantaneaService
                 'enviado' => false,
                 'data_envio' => null,
             ]);
+            app(AvisoNoAppService::class)->registrar($customer->id, $empresa, $title, $body, $promocao->imageUrl(), 'promocao', ['promocao_id' => $promocao->id]);
 
             $subscriptions = $subscriptionsByUser->get($customer->id, collect());
             if ($subscriptions->isEmpty()) {

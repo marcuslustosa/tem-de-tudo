@@ -91,6 +91,7 @@ class EmpresaAPIController extends Controller
             'empresa_endereco'  => 'sometimes|string|max:500',
             'empresa_descricao' => 'sometimes|nullable|string|max:1200',
             'empresa_whatsapp'  => 'sometimes|nullable|string|max:30',
+            'empresa_telefone'  => 'sometimes|nullable|string|max:30',
             'empresa_instagram' => 'sometimes|nullable|string|max:120',
             'empresa_facebook'  => 'sometimes|nullable|string|max:120',
             // logo/banner agora chegam por upload de arquivo (endpoints dedicados);
@@ -125,6 +126,7 @@ class EmpresaAPIController extends Controller
             'empresa_endereco'  => 'endereco',
             'empresa_descricao' => 'descricao',
             'empresa_whatsapp'  => 'whatsapp',
+            'empresa_telefone'  => 'telefone',
             'empresa_instagram' => 'instagram',
             'empresa_facebook'  => 'facebook',
             'empresa_logo'      => 'logo',

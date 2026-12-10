@@ -57,6 +57,22 @@
     return `${Math.floor(dias / 7)} semanas`;
   }
 
+  // Foto retangular (2:1) com prévia; usada nos bônus de adesão e de aniversário.
+  const campoFoto = (id, url) => `<label class="fl">Foto (retangular, opcional)<input id="${id}" type="file" data-recorte="2:1200" accept="image/jpeg,image/png,image/webp"></label>${imgOk(url) ? `<div class="fotoatual"><img src="${esc(url)}" alt=""><label><input type="checkbox" id="${id}x"> Tirar a foto</label></div>` : ''}`;
+  function formularioComFoto(campos, idFoto, editando) {
+    const fd = new FormData();
+    Object.entries(campos).forEach(([k, v]) => fd.append(k, v == null ? '' : v));
+    const foto = $('#' + idFoto)?.files[0];
+    if (foto) fd.append('imagem', foto); else if ($('#' + idFoto + 'x')?.checked) fd.append('remover_imagem', '1');
+    if (editando) fd.append('_method', 'PUT');
+    return fd;
+  }
+  function secoesDoCardapio(produtos, ordem = []) {
+    const grupos = new Map((ordem || []).map((nome) => [nome, []]));
+    produtos.forEach((x) => { const nome = x.categoria || 'Cardápio'; if (!grupos.has(nome)) grupos.set(nome, []); grupos.get(nome).push(x); });
+    return [...grupos];
+  }
+
   function boxPontos(cartoes, clientes) {
     const escolha = cartoes.length > 1 ? `<label class="fl">Cartão<select id="pCartao">${cartoes.map((c) => `<option value="${Number(c.id)}">${esc(c.recompensa_descricao)}</option>`).join('')}</select></label>` : `<input type="hidden" id="pCartao" value="${Number(cartoes[0].id)}">`;
     return `<div class="box"><h3>Dar ponto ao cliente</h3><p class="lead">Leia o "Meu QR Code" do cliente ou toque em +1 no nome dele.</p>${escolha}<a class="btn" href="/validar_resgate.html?modo=beneficios" style="display:grid;place-items:center;text-decoration:none;margin-bottom:12px">Ler QR Code do cliente</a>
@@ -121,16 +137,19 @@
   ${cartoes.map((c) => `<form class="box fP" data-id="${Number(c.id)}"><div class="g2" style="gap:10px"><label class="fl">Nome do prêmio<input name="r" value="${esc(c.recompensa_descricao)}" maxlength="80" required></label><label class="fl">Destaque<input name="t" value="${esc(c.titulo)}" maxlength="80" required></label></div>
   <div class="g2" style="gap:10px"><label class="fl">Pontos necessários<input name="m" type="number" min="1" max="500" value="${Number(c.pontos_necessarios || 10)}"></label><label class="fl">Descrição<input name="d" value="${esc(c.descricao)}" maxlength="280"></label></div><button class="btn">Salvar</button> <span class="chip ${c.ativo ? '' : 'o'}" style="margin-left:8px">${c.ativo ? 'Ativo' : 'Pausado'}</span><button type="button" class="btn w" data-excluir-cartao="${Number(c.id)}">Excluir cartão</button></form>`).join('') || '<p class="vazio">Nenhum prêmio ainda.</p>'}
   <button class="btn w" id="addP" style="margin-top:14px">+ Novo prêmio</button>
-  <form id="fB" class="box" data-id="${b ? Number(b.id) : ''}" style="margin-top:20px"><h3>Bônus de adesão</h3><p class="lead">Presente para quem entra no seu clube. Aparece quando o cliente abre a sua loja pela primeira vez e vale uma vez por pessoa.</p><label class="fl">O que o cliente ganha<input id="b1" value="${esc(b?.titulo)}" maxlength="80" placeholder="Ex.: Sobremesa grátis" required></label><label class="fl">Regras<input id="b2" value="${esc(b?.descricao)}" maxlength="280" placeholder="Ex.: Na primeira compra"></label><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="b3" ${!b || b.ativo ? 'checked' : ''}> Bônus ativo</label><button class="btn">Salvar bônus</button></form>`;
+  <form id="fB" class="box" data-id="${b ? Number(b.id) : ''}" style="margin-top:20px"><h3>Bônus de adesão</h3><p class="lead">Presente para quem entra no seu clube. Aparece quando o cliente abre a sua loja pela primeira vez e vale uma vez por pessoa.</p><label class="fl">O que o cliente ganha<input id="b1" value="${esc(b?.titulo)}" maxlength="80" placeholder="Ex.: Sobremesa grátis" required></label><label class="fl">Regras<input id="b2" value="${esc(b?.descricao)}" maxlength="280" placeholder="Ex.: Na primeira compra"></label>${campoFoto('b4', b?.imagem_url)}<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="b3" ${!b || b.ativo ? 'checked' : ''}> Bônus ativo</label><button class="btn">Salvar bônus</button></form>`;
     },
 
     async menu() {
-      const produtos = ((await carregar('produtos', '/empresa/produtos')) || []);
-      const grupos = {};
-      produtos.forEach((x) => { (grupos[x.categoria || 'Cardápio'] = grupos[x.categoria || 'Cardápio'] || []).push(x); });
-      return `<h2>Cardápio e produtos</h2><p class="lead">Produtos aparecem na aba da loja e podem ser pedidos pelo app.</p>
-  ${Object.entries(grupos).map(([t, l]) => `<div class="box"><h3>${esc(t)}</h3><table class="tb"><thead><tr><th>Produto</th><th>Descrição</th><th style="text-align:right">Preço</th><th></th></tr></thead><tbody>${l.map((x) => `<tr style="${x.ativo ? '' : 'opacity:.55'}"><td>${esc(x.nome)}</td><td style="color:var(--mut)">${esc(x.descricao || '')}</td><td class="n">${brl(x.preco)}</td><td><div class="acoes"><button class="mini-btn" data-pausar="${Number(x.id)}" data-ativo="${x.ativo ? 1 : 0}">${x.ativo ? 'Pausar' : 'Reativar'}</button><button class="mini-btn o" data-excluir="${Number(x.id)}">Excluir</button></div></td></tr>`).join('')}</tbody></table></div>`).join('') || '<p class="vazio">Nenhum produto ainda.</p>'}
-  <form id="fM" class="box"><h3>Adicionar produto</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="m1" required maxlength="60"></label><label class="fl">Preço (R$)<input id="m2" required inputmode="decimal" placeholder="19,90"></label></div><div class="g2" style="gap:10px"><label class="fl">Descrição<input id="m3" maxlength="120"></label><label class="fl">Categoria<input id="m4" list="cats" maxlength="60" placeholder="Lanches"><datalist id="cats">${Object.keys(grupos).map((t) => `<option value="${esc(t)}">`).join('')}</datalist></label></div><label class="fl">Foto (opcional)<input id="m5" type="file" data-recorte="1:800" accept="image/jpeg,image/png,image/webp"></label><button class="btn">Adicionar</button></form>`;
+      if (!S.cache.produtos) { const { d } = await api('/empresa/produtos'); S.cache.produtos = { itens: d?.data || [], secoes: d?.secoes || [] }; }
+      const { itens, secoes } = S.cache.produtos;
+      const grupos = secoesDoCardapio(itens, secoes);
+      S.secoes = grupos.map(([t]) => t);
+      const ult = grupos.length - 1;
+      return `<h2>Cardápio e produtos</h2><p class="lead">Crie as seções (Refeições, Bebidas, Drinks, Sobremesas…) e coloque os produtos em cada uma. No app, tudo aparece numa aba só, na ordem que você escolher aqui.</p>
+  <form id="fS" class="box"><h3>Nova seção</h3><div style="display:flex;gap:10px;align-items:end"><label class="fl" style="flex:1;margin:0">Nome da seção<input id="s1" required maxlength="60" placeholder="Ex.: Sobremesas"></label><button class="btn" style="width:auto">Criar</button></div></form>
+  ${grupos.map(([t, l], i) => `<div class="box"><div class="sechd"><h3>${esc(t)}</h3><div class="acoes"><button class="mini-btn" data-sobe="${i}" ${i ? '' : 'disabled'} aria-label="Subir seção">▲</button><button class="mini-btn" data-desce="${i}" ${i < ult ? '' : 'disabled'} aria-label="Descer seção">▼</button><button class="mini-btn" data-renomear="${i}">Renomear</button>${l.length ? '' : `<button class="mini-btn o" data-tirar-secao="${i}">Excluir</button>`}</div></div>${l.length ? `<table class="tb"><thead><tr><th>Produto</th><th>Descrição</th><th style="text-align:right">Preço</th><th></th></tr></thead><tbody>${l.map((x) => `<tr style="${x.ativo ? '' : 'opacity:.55'}"><td>${esc(x.nome)}</td><td style="color:var(--mut)">${esc(x.descricao || '')}</td><td class="n">${brl(x.preco)}</td><td><div class="acoes"><button class="mini-btn" data-pausar="${Number(x.id)}" data-ativo="${x.ativo ? 1 : 0}">${x.ativo ? 'Pausar' : 'Reativar'}</button><button class="mini-btn o" data-excluir="${Number(x.id)}">Excluir</button></div></td></tr>`).join('')}</tbody></table>` : '<p class="vazio">Nenhum produto nesta seção ainda.</p>'}<button class="mini-btn" data-nasecao="${i}" style="margin-top:10px">+ Produto em ${esc(t)}</button></div>`).join('') || '<p class="vazio">Nenhuma seção ainda. Crie a primeira acima.</p>'}
+  <form id="fM" class="box"><h3>Adicionar produto</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="m1" required maxlength="60"></label><label class="fl">Preço (R$)<input id="m2" required inputmode="decimal" placeholder="19,90"></label></div><div class="g2" style="gap:10px"><label class="fl">Descrição<input id="m3" maxlength="120"></label><label class="fl">Seção<select id="m4">${S.secoes.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}<option value="">+ Nova seção…</option></select></label></div><label class="fl" id="m6w" style="${S.secoes.length ? 'display:none' : ''}">Nome da nova seção<input id="m6" maxlength="60" placeholder="Ex.: Refeições"></label><label class="fl">Foto (opcional)<input id="m5" type="file" data-recorte="1:800" accept="image/jpeg,image/png,image/webp"></label><button class="btn">Adicionar</button></form>`;
     },
 
     async ped() {
@@ -156,7 +175,7 @@
       const lista = (cli?.data || []).filter((c) => c.data_nascimento && Number(String(c.data_nascimento).slice(5, 7)) === mes).sort((a, b) => String(a.data_nascimento).slice(8, 10) - String(b.data_nascimento).slice(8, 10));
       const b = (bonus || [])[0];
       return `<h2>Aniversariantes de ${esc(nomeMes)}</h2><p class="lead">O bônus de aniversário é avisado automaticamente no dia, às 10h.</p><div class="box"><table class="tb"><thead><tr><th>Cliente</th><th>Dia</th><th>Status</th></tr></thead><tbody>${lista.map((c) => `<tr><td>${esc(c.nome)}</td><td>${diaMes(c.data_nascimento)}</td><td><span class="chip o">${Number(String(c.data_nascimento).slice(8, 10)) < new Date().getDate() ? 'Avisado' : 'Bônus agendado'}</span></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--mut)">Nenhum aniversariante este mês.</td></tr>'}</tbody></table></div>
-  <form id="fA" class="box" data-id="${b ? Number(b.id) : ''}"><h3>Presente de aniversário</h3><label class="fl">O que o aniversariante ganha<input id="a1" value="${esc(b?.descricao || 'Uma sobremesa grátis')}" maxlength="280" required></label><button class="btn">Salvar presente</button></form>`;
+  <form id="fA" class="box" data-id="${b ? Number(b.id) : ''}"><h3>Presente de aniversário</h3><p class="lead">A foto aparece no aviso que o cliente recebe no dia.</p><label class="fl">O que o aniversariante ganha<input id="a1" value="${esc(b?.descricao || 'Uma sobremesa grátis')}" maxlength="280" required></label>${campoFoto('a2', b?.imagem_url)}<button class="btn">Salvar presente</button></form>`;
     },
 
     async aval() {
@@ -174,7 +193,7 @@
       return `<h2>Minha loja</h2><p class="lead">Logo e capa aparecem na lista, na página da loja e nos pop-ups. Use fotos reais do seu estabelecimento.</p>
   <div class="box"><h3>Logo</h3><div class="upl"><span class="pv">${imgOk(e.logo) ? `<img src="${esc(e.logo)}" alt="">` : ''}</span><label class="btn">Enviar logo<input type="file" accept="image/jpeg,image/png,image/webp" data-up="logo" data-recorte="1:600"></label>${e.logo ? '<button class="btn w" data-rm="logo" style="width:auto">Remover</button>' : ''}</div></div>
   <div class="box"><h3>Imagem de capa</h3><div class="upl"><span class="pv wide">${imgOk(e.banner) ? `<img src="${esc(e.banner)}" alt="">` : ''}</span><label class="btn">Enviar capa<input type="file" accept="image/jpeg,image/png,image/webp" data-up="banner" data-recorte="1.667:1200"></label>${e.banner ? '<button class="btn w" data-rm="banner" style="width:auto">Remover</button>' : ''}</div></div>
-  <form id="fL" class="box"><h3>Dados</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="l1" value="${esc(e.nome)}" maxlength="255" required></label><label class="fl">Endereço<input id="l2" value="${esc(semEndereco(e.endereco))}" maxlength="500" placeholder="Rua, número, bairro, cidade - UF" required></label></div><div class="g2" style="gap:10px"><label class="fl">WhatsApp<input id="l4" value="${esc(e.whatsapp)}" maxlength="30"></label><label class="fl">Instagram<input id="l3" value="${esc(e.instagram)}" maxlength="120"></label></div><label class="fl">Descrição<textarea id="l6" maxlength="1200" rows="3">${esc(e.descricao)}</textarea></label><label class="fl">Cor da marca<input id="l5" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(e.cor_marca || '') ? e.cor_marca : '#7022E8')}" style="height:46px;padding:4px"></label><button class="btn">Salvar dados</button></form>
+  <form id="fL" class="box"><h3>Dados</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="l1" value="${esc(e.nome)}" maxlength="255" required></label><label class="fl">Endereço<input id="l2" value="${esc(semEndereco(e.endereco))}" maxlength="500" placeholder="Rua, número, bairro, cidade - UF" required></label></div><div class="g2" style="gap:10px"><label class="fl">Telefone<input id="l7" value="${esc(e.telefone)}" maxlength="30" inputmode="tel" placeholder="(11) 4002-8922"></label><label class="fl">WhatsApp<input id="l4" value="${esc(e.whatsapp)}" maxlength="30" inputmode="tel"></label></div><div class="g2" style="gap:10px"><label class="fl">Instagram<input id="l3" value="${esc(e.instagram)}" maxlength="120" placeholder="@sualoja"></label><label class="fl">Facebook<input id="l8" value="${esc(e.facebook)}" maxlength="120" placeholder="sualoja"></label></div><label class="fl">Bio da loja<textarea id="l6" maxlength="1200" rows="4" placeholder="Como uma bio do Instagram: o que a loja oferece, horários, diferenciais.">${esc(e.descricao)}</textarea></label><label class="fl">Cor da marca<input id="l5" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(e.cor_marca || '') ? e.cor_marca : '#7022E8')}" style="height:46px;padding:4px"></label><button class="btn">Salvar dados</button></form>
   <div class="box"><h3>Localização no mapa</h3><p class="lead">${e.latitude != null ? 'Localização salva. A loja aparece em "perto de você".' : 'Ainda sem localização: a loja não aparece em "perto de você".'} Toque no botão estando dentro da loja.</p><button type="button" class="btn" data-geo>Usar minha localização</button></div>`;
     },
 
@@ -185,6 +204,13 @@
   <div class="box"><h3>Registrar visita</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Leia o QR do cliente com a câmera ou cole o código que aparece no "Meu QR Code" dele.</p><a class="btn" href="/validar_resgate.html?modo=beneficios" style="display:grid;place-items:center;text-decoration:none;margin-bottom:12px">Abrir leitor com câmera</a><form id="fR"><label class="fl">Código do cliente<input id="r1" required autocomplete="off"></label><button class="btn w">Dar 1 ponto</button></form><a href="/cartaz_loja.html" style="display:block;margin-top:14px;color:var(--r);font-weight:600">Imprimir cartaz do balcão</a></div></div>`;
     },
   };
+
+  async function salvarSecoes(lista, redesenhar = true) {
+    const { ok, d } = await api('/empresa/cardapio/secoes', { method: 'PUT', body: { secoes: lista } });
+    if (!ok) { ptoast(erroDe(d, 'Não foi possível salvar as seções.')); return false; }
+    if (redesenhar) { limpar('produtos'); renderPanel(); }
+    return true;
+  }
 
   async function renderPanel() {
     const v = SECOES[S.view] ? S.view : 'dash';
@@ -229,8 +255,38 @@
   pn.addEventListener('click', async (e) => {
     if (e.target.closest('[data-menu]')) { abrirMenu(); return; }
     if (e.target.closest('[data-geo]')) { salvarLocalizacao(); return; }
-    const b = e.target.closest('[data-rm],#addP,[data-enviar],[data-pausar],[data-excluir],[data-pedido],[data-excluir-promo],[data-excluir-cartao],[data-ponto]');
+    const b = e.target.closest('[data-rm],#addP,[data-enviar],[data-pausar],[data-excluir],[data-pedido],[data-excluir-promo],[data-excluir-cartao],[data-ponto],[data-sobe],[data-desce],[data-renomear],[data-tirar-secao],[data-nasecao]');
     if (!b) return;
+    if (b.dataset.sobe || b.dataset.desce) {
+      const i = Number(b.dataset.sobe ?? b.dataset.desce);
+      const j = b.dataset.sobe ? i - 1 : i + 1;
+      const lista = [...S.secoes];
+      [lista[i], lista[j]] = [lista[j], lista[i]];
+      await salvarSecoes(lista);
+      return;
+    }
+    if (b.dataset.renomear) {
+      const de = S.secoes[Number(b.dataset.renomear)];
+      const para = (prompt('Novo nome da seção:', de) || '').trim();
+      if (!para || para === de) return;
+      await salvarSecoes(S.secoes, false);
+      const { ok, d } = await api('/empresa/cardapio/secoes/renomear', { method: 'POST', body: { de, para } });
+      ptoast(ok ? 'Seção renomeada.' : erroDe(d, 'Não foi possível renomear.'));
+      limpar('produtos'); renderPanel();
+      return;
+    }
+    if (b.dataset.tirarSecao) {
+      await salvarSecoes(S.secoes.filter((_, k) => k !== Number(b.dataset.tirarSecao)));
+      return;
+    }
+    if (b.dataset.nasecao) {
+      const sel = $('#m4');
+      sel.value = S.secoes[Number(b.dataset.nasecao)];
+      $('#m6w').style.display = 'none';
+      $('#fM').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('#m1').focus({ preventScroll: true });
+      return;
+    }
     if (b.dataset.ponto) {
       b.disabled = true;
       await darPonto($('#pCartao').value, b.dataset.ponto, b.dataset.nome);
@@ -277,6 +333,7 @@
   });
 
   pn.addEventListener('change', async (e) => {
+    if (e.target.id === 'm4') { $('#m6w').style.display = e.target.value ? 'none' : ''; if (!e.target.value) $('#m6').focus(); return; }
     const kind = e.target.dataset?.up;
     if (!kind) return;
     const f = e.target.files[0];
@@ -325,9 +382,19 @@
       limpar('cartoes');
       return;
     }
+    if (f.id === 'fS') {
+      const nome = q('#s1');
+      if (S.secoes.some((t) => t.toLowerCase() === nome.toLowerCase())) { fim(); ptoast('Essa seção já existe.'); return; }
+      const ok = await salvarSecoes([...S.secoes, nome]);
+      fim(); if (ok) ptoast('Seção criada. Agora adicione os produtos dela.');
+      return;
+    }
     if (f.id === 'fM') {
       const preco = parseFloat(q('#m2').replace(',', '.'));
-      const { ok, d } = await api('/empresa/produtos', { method: 'POST', body: { nome: q('#m1'), preco: Number.isFinite(preco) ? preco : 0, descricao: q('#m3') || null, categoria: q('#m4') || null, tipo: 'produto' } });
+      const secao = q('#m4') || q('#m6');
+      if (!secao) { fim(); ptoast('Escolha a seção do produto.'); return; }
+      if (!S.secoes.includes(secao)) await salvarSecoes([...S.secoes, secao], false);
+      const { ok, d } = await api('/empresa/produtos', { method: 'POST', body: { nome: q('#m1'), preco: Number.isFinite(preco) ? preco : 0, descricao: q('#m3') || null, categoria: secao, tipo: 'produto' } });
       if (!ok) { fim(); ptoast(erroDe(d, 'Não foi possível adicionar.')); return; }
       const foto = f.querySelector('#m5').files[0];
       if (foto && d?.produto?.id) { const fd = new FormData(); fd.append('image', foto); await api(`/empresa/produtos/${d.produto.id}/imagem`, { method: 'POST', body: fd }); }
@@ -335,15 +402,15 @@
       return;
     }
     if (f.id === 'fB') {
-      const corpo = { titulo: q('#b1'), descricao: q('#b2') || null, ativo: f.querySelector('#b3').checked };
-      const { ok, d } = await api(`/empresa/bonus-adesao${f.dataset.id ? `/${f.dataset.id}` : ''}`, { method: f.dataset.id ? 'PUT' : 'POST', body: corpo });
+      const corpo = formularioComFoto({ titulo: q('#b1'), descricao: q('#b2'), ativo: f.querySelector('#b3').checked ? '1' : '0' }, 'b4', Boolean(f.dataset.id));
+      const { ok, d } = await api(`/empresa/bonus-adesao${f.dataset.id ? `/${f.dataset.id}` : ''}`, { method: 'POST', body: corpo });
       fim();
       if (!ok) { ptoast(erroDe(d, 'Não foi possível salvar o bônus.')); return; }
       ptoast('Bônus de adesão salvo.'); limpar('adesao'); renderPanel();
       return;
     }
     if (f.id === 'fL') {
-      const { ok, d } = await api('/empresa/perfil', { method: 'PUT', body: { empresa_nome: q('#l1'), empresa_endereco: q('#l2'), empresa_instagram: q('#l3') || null, empresa_whatsapp: q('#l4') || null, empresa_descricao: q('#l6') || null, empresa_cor: f.querySelector('#l5').value } });
+      const { ok, d } = await api('/empresa/perfil', { method: 'PUT', body: { empresa_nome: q('#l1'), empresa_endereco: q('#l2'), empresa_instagram: q('#l3') || null, empresa_whatsapp: q('#l4') || null, empresa_telefone: q('#l7') || null, empresa_facebook: q('#l8') || null, empresa_descricao: q('#l6') || null, empresa_cor: f.querySelector('#l5').value } });
       fim();
       if (!ok) { ptoast(erroDe(d, 'Não foi possível salvar.')); return; }
       const perfil = await api('/empresa/perfil'); S.empresa = perfil.d?.data?.empresa || S.empresa;
@@ -352,10 +419,10 @@
       return;
     }
     if (f.id === 'fA') {
-      const corpo = { titulo: 'Feliz aniversário!', descricao: q('#a1') };
-      const { ok, d } = f.dataset.id ? await api(`/empresa/bonus-aniversario/${f.dataset.id}`, { method: 'PUT', body: corpo }) : await api('/empresa/bonus-aniversario', { method: 'POST', body: { ...corpo, ativo: true } });
+      const campos = { titulo: 'Feliz aniversário!', descricao: q('#a1'), ...(f.dataset.id ? {} : { ativo: '1' }) };
+      const { ok, d } = await api(`/empresa/bonus-aniversario${f.dataset.id ? `/${f.dataset.id}` : ''}`, { method: 'POST', body: formularioComFoto(campos, 'a2', Boolean(f.dataset.id)) });
       fim(); ptoast(ok ? 'Presente de aniversário salvo.' : erroDe(d, 'Não foi possível salvar.'));
-      limpar('bonusAniv');
+      if (ok) { limpar('bonusAniv'); renderPanel(); }
       return;
     }
     if (f.id === 'fR') {
