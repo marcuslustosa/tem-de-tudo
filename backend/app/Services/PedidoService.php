@@ -79,7 +79,7 @@ class PedidoService
         }
 
         $pedido->update(['status' => $status]);
-        $this->avisar([(int) $pedido->cliente_id], self::TITULOS_STATUS[$status] ?? 'Pedido atualizado', "Pedido em {$empresa->nome}.", '/meus_pedidos.html');
+        $this->avisar([(int) $pedido->cliente_id], self::TITULOS_STATUS[$status] ?? 'Pedido atualizado', "Pedido em {$empresa->nome}.", '/meus_pedidos.html', $empresa);
 
         return $pedido->load('itens');
     }
@@ -95,10 +95,17 @@ class PedidoService
         return $pedido->load('itens');
     }
 
-    private function avisar(array $userIds, string $titulo, string $texto, string $url): void
+    private function avisar(array $userIds, string $titulo, string $texto, string $url, ?Empresa $loja = null): void
     {
+        $dados = ['url' => $url, 'tipo' => 'pedido'];
+        if ($loja) {
+            $dados['empresa_id'] = $loja->id;
+            if ($loja->logo) {
+                $dados['icon'] = $loja->logo;
+            }
+        }
         try {
-            SendWebPushJob::dispatch($titulo, $texto, ['url' => $url, 'tipo' => 'pedido'], array_values(array_filter($userIds)));
+            SendWebPushJob::dispatch($titulo, $texto, $dados, array_values(array_filter($userIds)));
         } catch (\Throwable $e) {
             Log::warning('Aviso de pedido não enviado: ' . $e->getMessage());
         }

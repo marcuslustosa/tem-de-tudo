@@ -145,4 +145,20 @@ class PedidosTest extends TestCase
         $this->withHeaders($this->cabecalho($dono))->postJson('/api/cliente/pedidos', ['empresa_id' => $empresa->id, 'itens' => [['produto_id' => $p->id, 'quantidade' => 1]]])->assertForbidden();
         $this->withHeaders($this->cabecalho($this->cliente()))->getJson('/api/empresa/pedidos')->assertForbidden();
     }
+
+    public function test_aviso_de_status_do_pedido_leva_o_logo_da_loja(): void
+    {
+        \Illuminate\Support\Facades\Queue::fake();
+        [$dono, $empresa] = $this->loja();
+        $empresa->update(['logo' => '/storage/logos/pizzaria.png']);
+        $p = $this->produto($empresa);
+        $cliente = $this->cliente();
+        $pedido = $this->withHeaders($this->cabecalho($cliente))->postJson('/api/cliente/pedidos', ['empresa_id' => $empresa->id, 'itens' => [['produto_id' => $p->id, 'quantidade' => 1]]])->json('data.id');
+
+        $this->withHeaders($this->cabecalho($dono))->patchJson("/api/empresa/pedidos/{$pedido}/status", ['status' => 'preparando'])->assertOk();
+
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendWebPushJob::class, fn ($job) => $job->userIds === [$cliente->id]
+            && ($job->data['icon'] ?? null) === '/storage/logos/pizzaria.png'
+            && ($job->data['empresa_id'] ?? null) === $empresa->id);
+    }
 }
