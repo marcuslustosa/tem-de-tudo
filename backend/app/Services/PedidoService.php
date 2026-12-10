@@ -79,7 +79,7 @@ class PedidoService
         }
 
         $pedido->update(['status' => $status]);
-        $this->avisar([(int) $pedido->cliente_id], self::TITULOS_STATUS[$status] ?? 'Pedido atualizado', "Pedido em {$empresa->nome}.", '/meus_pedidos.html', $empresa);
+        $this->avisar([(int) $pedido->cliente_id], $empresa->tituloDoAviso(self::TITULOS_STATUS[$status] ?? 'Pedido atualizado'),"Pedido em {$empresa->nome}.", '/meus_pedidos.html', $empresa);
 
         return $pedido->load('itens');
     }

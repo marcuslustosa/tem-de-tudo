@@ -146,7 +146,7 @@ class PedidosTest extends TestCase
         $this->withHeaders($this->cabecalho($this->cliente()))->getJson('/api/empresa/pedidos')->assertForbidden();
     }
 
-    public function test_aviso_de_status_do_pedido_leva_o_logo_da_loja(): void
+    public function test_aviso_de_status_do_pedido_leva_nome_e_logo_da_loja(): void
     {
         \Illuminate\Support\Facades\Queue::fake();
         [$dono, $empresa] = $this->loja();
@@ -158,6 +158,7 @@ class PedidosTest extends TestCase
         $this->withHeaders($this->cabecalho($dono))->patchJson("/api/empresa/pedidos/{$pedido}/status", ['status' => 'preparando'])->assertOk();
 
         \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendWebPushJob::class, fn ($job) => $job->userIds === [$cliente->id]
+            && $job->title === "{$empresa->nome}: Seu pedido está sendo preparado"
             && ($job->data['icon'] ?? null) === '/storage/logos/pizzaria.png'
             && ($job->data['empresa_id'] ?? null) === $empresa->id);
     }
