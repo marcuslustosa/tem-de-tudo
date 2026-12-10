@@ -501,6 +501,8 @@ Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.chec
 });
 
 Route::middleware(['auth:sanctum', 'role.permission:admin'])->prefix('admin')->group(function () {
+    Route::get('/acessos', [\App\Http\Controllers\Admin\AcessoController::class, 'index'])->middleware('rate.limit:60:1');
+    Route::put('/acessos/{id}', [\App\Http\Controllers\Admin\AcessoController::class, 'update'])->whereNumber('id')->middleware('rate.limit:20:1');
     // Rotas exclusivas para administradores
     // `dashboard-stats` permanece por compatibilidade com clientes antigos.
     // O endpoint canonico do painel master e `/admin/relatorios/resumo`.

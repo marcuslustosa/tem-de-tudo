@@ -2157,7 +2157,7 @@
         ],
         more: [
           { label: 'Conteudo', icon: 'collections', href: '/banners_e_categorias_master.html' },
-          { label: 'Usuários', icon: 'group', href: '/gest_o_de_usu_rios_master.html' },
+          { label: 'Usuários e acessos', icon: 'group', href: '/gest_o_de_usu_rios_master.html' },
           { label: 'Configurações', icon: 'settings', href: '/configuracoes_admin.html' },
           { label: 'Suporte', icon: 'support_agent', href: '/tickets_admin_master.html' },
         ],
@@ -10521,6 +10521,91 @@
         await load();
       };
       mountRevendas();
+
+      // Acessos: o admin acha a conta de lojista ou cliente, troca o e-mail ou gera uma senha nova (mostrada uma vez).
+      const mountAcessos = () => {
+        const host = document.querySelector('main');
+        if (!host || document.getElementById('acessosSection')) return;
+        const section = document.createElement('section');
+        section.id = 'acessosSection';
+        section.className = 'admin-card p-5 mb-6';
+        section.innerHTML = `
+          <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Login de lojistas e clientes</p>
+          <h2 class="text-xl font-extrabold text-[#111B3F] mb-1">Acessos</h2>
+          <p class="text-sm text-slate-500 mb-3">Busque pelo nome da loja, da pessoa ou pelo e-mail. A senha atual nunca aparece: gere uma nova e envie para a pessoa.</p>
+          <input id="acessosBusca" type="search" class="ui-input" placeholder="Ex.: Torres" autocomplete="off" />
+          <div id="acessosLista" class="mt-3"></div>`;
+        host.prepend(section);
+        const lista = section.querySelector('#acessosLista');
+        let pedido = 0;
+        const buscar = async () => {
+          const termo = section.querySelector('#acessosBusca').value.trim();
+          if (termo.length < 2) { lista.innerHTML = ''; return; }
+          const marca = ++pedido;
+          const { res, data } = await api.request(`/admin/acessos?busca=${encodeURIComponent(termo)}`, {}, { notify: false });
+          if (marca !== pedido) return;
+          const itens = res?.ok ? toArray(data?.data) : [];
+          lista.innerHTML = itens.map((u) => `
+            <div class="flex items-center justify-between gap-3 py-3 border-b border-slate-100">
+              <div class="min-w-0">
+                <p class="font-semibold text-[#111B3F]">${escapeHtml(u.loja || u.nome || 'Conta')}</p>
+                <p class="text-xs text-slate-500">${u.loja ? `${escapeHtml(u.nome || '')} · ` : ''}${u.perfil === 'empresa' ? 'Lojista' : 'Cliente'}</p>
+                <p class="text-sm font-semibold text-[#191b2c] break-all">${escapeHtml(u.email || '')}</p>
+              </div>
+              <button type="button" class="ui-btn ui-btn--outline ui-btn--sm" data-acesso="${escapeHtml(u.id)}">Alterar acesso</button>
+            </div>`).join('') || '<p class="text-sm text-slate-500">Nenhuma conta encontrada.</p>';
+          lista.querySelectorAll('[data-acesso]').forEach((b) => b.addEventListener('click', () => abrir(itens.find((x) => String(x.id) === b.dataset.acesso))));
+        };
+        let espera;
+        section.querySelector('#acessosBusca').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(buscar, 300); });
+
+        const abrir = (u) => {
+          if (!u) return;
+          const ov = document.createElement('div');
+          ov.className = 'tdt-modal-overlay';
+          ov.innerHTML = `<div class="tdt-modal-dialog" role="dialog" aria-modal="true" aria-label="Alterar acesso">
+            <div class="flex items-center justify-between mb-3"><p class="font-headline font-extrabold text-on-surface">${escapeHtml(u.loja || u.nome || 'Conta')}</p><button type="button" data-close class="text-on-surface-variant" aria-label="Fechar"><span class="material-symbols-outlined">close</span></button></div>
+            <label class="ui-label">E-mail de login</label>
+            <div class="flex gap-2 mb-4"><input data-email type="email" class="ui-input" value="${escapeHtml(u.email || '')}" /><button type="button" data-salvar-email class="ui-btn ui-btn--outline">Salvar</button></div>
+            <label class="ui-label">Nova senha</label>
+            <button type="button" data-gerar class="ui-btn ui-btn--primary ui-btn--block mb-2">Gerar senha nova</button>
+            <div class="flex gap-2"><input data-senha type="text" class="ui-input" placeholder="Ou digite uma (mín. 8)" autocomplete="off" /><button type="button" data-salvar-senha class="ui-btn ui-btn--outline">Definir</button></div>
+            <div data-resultado class="hidden mt-4 p-3 rounded-xl bg-emerald-50 text-sm"></div>
+            <p data-msg class="text-xs text-on-surface-variant mt-2">Ao trocar a senha, a conta sai de todos os aparelhos.</p></div>`;
+          document.body.appendChild(ov);
+          const fechar = () => ov.remove();
+          ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('[data-close]')) fechar(); });
+          const msg = ov.querySelector('[data-msg]');
+          const enviar = async (corpo, botao) => {
+            botao.disabled = true;
+            const { res, data } = await api.request(`/admin/acessos/${u.id}`, { method: 'PUT', body: JSON.stringify(corpo) }, { notify: false });
+            botao.disabled = false;
+            if (!res?.ok || data?.success === false) {
+              const erros = data?.errors ? Object.values(data.errors).flat().join(' ') : '';
+              msg.textContent = erros || data?.message || 'Não foi possível salvar.';
+              msg.className = 'text-xs text-rose-600 mt-2';
+              return;
+            }
+            u.email = data.data.email;
+            const senha = data.data.senha || corpo.senha;
+            const caixa = ov.querySelector('[data-resultado]');
+            caixa.classList.remove('hidden');
+            caixa.innerHTML = `<p><b>Login:</b> <span class="break-all">${escapeHtml(u.email)}</span></p>${senha ? `<p><b>Senha:</b> <span data-copiar>${escapeHtml(senha)}</span></p><p class="text-xs text-slate-500 mt-1">Anote ou copie agora: a senha não aparece de novo.</p><button type="button" data-copiar-tudo class="ui-btn ui-btn--outline ui-btn--sm mt-2">Copiar login e senha</button>` : '<p>E-mail atualizado.</p>'}`;
+            caixa.querySelector('[data-copiar-tudo]')?.addEventListener('click', () => navigator.clipboard?.writeText(`Login: ${u.email}\nSenha: ${senha}`).then(() => ui.message('Copiado.', 'success')));
+            msg.textContent = 'Salvo.'; msg.className = 'text-xs text-emerald-700 mt-2';
+            ov.querySelector('[data-senha]').value = '';
+            buscar();
+          };
+          ov.querySelector('[data-salvar-email]').addEventListener('click', (e) => enviar({ email: ov.querySelector('[data-email]').value.trim() }, e.currentTarget));
+          ov.querySelector('[data-gerar]').addEventListener('click', (e) => { if (confirm('Gerar uma senha nova? A senha atual deixa de funcionar.')) enviar({ gerar_senha: true }, e.currentTarget); });
+          ov.querySelector('[data-salvar-senha]').addEventListener('click', (e) => {
+            const senha = ov.querySelector('[data-senha]').value;
+            if (senha.length < 8) { msg.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; msg.className = 'text-xs text-rose-600 mt-2'; return; }
+            enviar({ senha }, e.currentTarget);
+          });
+        };
+      };
+      mountAcessos();
 
       const tbody = document.getElementById('adminUsersTable');
       if (!tbody) {
