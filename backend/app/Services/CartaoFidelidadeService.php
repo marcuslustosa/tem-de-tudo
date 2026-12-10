@@ -7,10 +7,12 @@ use App\Models\CartaoFidelidadeMovimento;
 use App\Models\CartaoFidelidadeProgresso;
 use App\Models\Empresa;
 use App\Models\InscricaoEmpresa;
+use App\Models\PushSubscription;
 use App\Models\User;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 class CartaoFidelidadeService
@@ -251,8 +253,40 @@ class CartaoFidelidadeService
         });
 
         app(IndicacaoService::class)->liberarNaPrimeiraCompra((int) $customer->id);
+        $this->avisarPontoGanho($empresa, $card, $customer, $pointsPerVisit);
 
         return $this->customerCardSnapshot($empresa, $customer, $card);
+    }
+
+    private function avisarPontoGanho(Empresa $empresa, CartaoFidelidade $card, User $customer, int $pontos): void
+    {
+        $atuais = (int) CartaoFidelidadeProgresso::query()
+            ->where('user_id', $customer->id)
+            ->where('cartao_fidelidade_id', $card->id)
+            ->value('pontos_atuais');
+        $necessarios = max(1, (int) $card->pontos_necessarios);
+        $titulo = $empresa->tituloDoAviso($pontos === 1 ? 'Você ganhou 1 ponto' : "Você ganhou {$pontos} pontos");
+        $mensagem = $atuais >= $necessarios
+            ? "Agora você tem {$atuais} de {$necessarios} pontos. Já pode trocar por: {$card->recompensa_descricao}."
+            : "Agora você tem {$atuais} de {$necessarios} pontos para ganhar: {$card->recompensa_descricao}.";
+
+        app(AvisoNoAppService::class)->registrar($customer->id, $empresa, $titulo, $mensagem, null, 'ponto', ['cartao_fidelidade_id' => $card->id]);
+
+        try {
+            $push = app(WebPushDeliveryService::class);
+            $auth = $push->auth();
+            $inscricoes = PushSubscription::query()->active()->where('user_id', $customer->id)->get();
+            if ($auth !== null && $inscricoes->isNotEmpty()) {
+                $push->deliverToSubscriptions($inscricoes, $titulo, $mensagem, [
+                    'type' => 'ponto',
+                    'empresa_id' => $empresa->id,
+                    'url' => '/app.html#loja/' . $empresa->id,
+                    'icon' => $empresa->logo ?: null,
+                ], $auth);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Falha ao enviar push de ponto ganho', ['user_id' => $customer->id, 'empresa_id' => $empresa->id, 'error' => $e->getMessage()]);
+        }
     }
 
     public function redeemReward(Empresa $empresa, CartaoFidelidade $card, User $customer, User $actor): array

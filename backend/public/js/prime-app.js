@@ -345,7 +345,7 @@ async function ativarPush(pedir) {
     const assinatura = await reg.pushManager.getSubscription()
       || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chavePush(d.vapidPublicKey) });
     const { ok } = await api('/push/subscribe', { method: 'POST', body: assinatura.toJSON() });
-    if (pedir) { toast(ok ? 'Notificações ativadas.' : 'Não foi possível ativar agora.'); render(true); }
+    if (pedir) { toast(ok ? 'Notificações ativadas.' : 'Não foi possível ativar agora.'); if (!scr.querySelector('.sheet')) render(true); }
   } catch { if (pedir) toast('Não foi possível ativar as notificações.'); }
 }
 
@@ -402,10 +402,12 @@ function passosSheet() {
   });
 }
 
+// Quem entra pelo QR da loja cai na página dela, então o convite vale ali também.
+const ondePassos = () => S.view === 'home' || (S.view === 'loja' && !!S.loja[S.arg]);
 function sugerirPassos() {
   if (sessionStorage.getItem('prime_passos') || !/Android|iPhone|iPad|iPod/.test(navigator.userAgent)) return;
   setTimeout(() => {
-    if (S.view !== 'home' || sessionStorage.getItem('prime_passos') || !faltam()) return;
+    if (!ondePassos() || sessionStorage.getItem('prime_passos') || !faltam()) return;
     if (scr.querySelector('.pop,.sheet,.cam')) { sugerirPassos(); return; }
     sessionStorage.setItem('prime_passos', '1');
     passosSheet();
@@ -476,6 +478,48 @@ async function myQR() {
   if (!ok) { d.querySelector('#qrc').textContent = 'QR indisponível agora.'; return; }
   const svg = r.data?.qrcode_svg || '';
   d.querySelector('#qrc').innerHTML = svg.startsWith('<svg') || svg.startsWith('<?xml') ? svg : (svg ? `<img src="${esc(svg)}" alt="QR Code">` : '');
+  esperarBalcao(d);
+}
+const ehPonto = (n) => n.type === 'ponto' || n.payload?.kind === 'ponto';
+async function atualizarTudo() {
+  await carregarBase();
+  S.loja = {};
+  if (S.view === 'loja') await abrirLoja(S.arg); else render(true);
+}
+async function retratoDoBalcao(lojaId) {
+  const [n, p, b] = await Promise.all([api('/notifications'), api('/cliente/promocoes'), lojaId ? api(`/cliente/bonus-adesao/disponivel/${lojaId}`) : null]);
+  const a = b?.d?.data;
+  return {
+    ntf: n.d?.data?.data || n.d?.data || [],
+    promos: (p.d?.data || []).filter((x) => x.viewer_status !== 'redeemed').map((x) => Number(x.id)),
+    bonus: a?.bonus?.status === 'available' && a.status === 'available',
+  };
+}
+// Enquanto o QR está na tela, percebe o ponto, a promoção ou o bônus validado no balcão e atualiza o app.
+async function esperarBalcao(d) {
+  const lojaId = S.view === 'loja' ? S.arg : '';
+  const ultimo = Math.max(0, ...S.ntf.map((n) => Number(n.id) || 0));
+  const antes = await retratoDoBalcao(lojaId);
+  for (;;) {
+    await new Promise((ok) => setTimeout(ok, 4000));
+    if (!d.isConnected) { await atualizarTudo(); return; }
+    if (document.hidden) continue;
+    const agora = await retratoDoBalcao(lojaId);
+    const ponto = agora.ntf.find((n) => ehPonto(n) && Number(n.id) > ultimo && !n.read_at);
+    const usouPromo = antes.promos.some((id) => !agora.promos.includes(id));
+    const usouBonus = antes.bonus && !agora.bonus;
+    if (!d.isConnected) { await atualizarTudo(); return; }
+    if (!ponto && !usouPromo && !usouBonus) continue;
+    d.remove();
+    if (ponto) {
+      const vistos = JSON.parse(localStorage.getItem('prime_avisos_vistos') || '[]');
+      localStorage.setItem('prime_avisos_vistos', JSON.stringify([...vistos, Number(ponto.id)].slice(-200)));
+    }
+    if (usouPromo && S.view === 'promo') { history.back(); await new Promise((ok) => setTimeout(ok, 400)); }
+    await atualizarTudo();
+    if (ponto) ntfPop(ponto); else toast(usouBonus ? 'Bônus de adesão usado. Aproveite!' : 'Promoção validada no balcão. Aproveite!');
+    return;
+  }
 }
 function cartSheet() {
   const itens = S.cart.itens;
@@ -502,7 +546,7 @@ function render(keep) {
   if (keep && scr.querySelector('.body')) scr.querySelector('.body').scrollTop = pos;
   const sl = $('#sl');
   if (sl) sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / sl.clientWidth); document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === i)); });
-  if (S.view === 'home') sugerirPassos();
+  if (S.view === 'home' || S.view === 'loja') sugerirPassos();
   if (S.view === 'home') mostrarAvisoNovo();
 }
 function go(v, arg = '') { const h = '#' + v + (arg !== '' ? '/' + arg : ''); if (location.hash === h) rota(); else location.hash = h; }
@@ -633,10 +677,12 @@ scr.addEventListener('click', async (e) => {
   if (D.fav) { S.fav = S.fav.includes(D.fav) ? S.fav.filter((x) => x !== D.fav) : [...S.fav, D.fav]; salvar(); render(true); return; }
   if (D.ntf) {
     const n = S.ntf.find((x) => Number(x.id) === Number(D.ntf));
+    if (n && !n.read_at) { n.read_at = new Date().toISOString(); api(`/notifications/${Number(n.id)}/read`, { method: 'POST' }); }
     const url = String(n?.payload?.url || '');
     const m = url.match(/detalhe_do_parceiro\.html\?id=(\d+)/);
     if (m) { go('loja', m[1]); return; }
-    if (url.startsWith('/') && !url.startsWith('//')) location.href = url;
+    if (url.startsWith('/') && !url.startsWith('//')) { location.href = url; return; }
+    render(true);
     return;
   }
   if (D.servico) { S.ag.servico = Number(D.servico); S.ag.automatico = true; carregarHorarios(); render(true); return; }

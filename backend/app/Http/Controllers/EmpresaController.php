@@ -863,7 +863,11 @@ class EmpresaController extends Controller
                 ], 404);
             }
 
-            $promocoes = app(\App\Services\PromocaoInstantaneaService::class)->publicPromotions($empresa);
+            $servico = app(\App\Services\PromocaoInstantaneaService::class);
+            $cliente = auth('sanctum')->user();
+            $promocoes = $cliente && strtolower((string) $cliente->perfil) === 'cliente'
+                ? $servico->customerPromotions($empresa, $cliente)['items']
+                : $servico->publicPromotions($empresa);
 
             return response()->json([
                 'success' => true,
