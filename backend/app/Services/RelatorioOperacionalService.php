@@ -142,6 +142,45 @@ class RelatorioOperacionalService
         ];
     }
 
+    /** Ficha de um cliente do clube da loja; null quando o cliente não é do clube dela. */
+    public function companyClient(Empresa $empresa, int $customerId): ?array
+    {
+        $inscricao = InscricaoEmpresa::query()
+            ->with('user:' . implode(',', $this->companyClientUserColumns()))
+            ->where('empresa_id', $empresa->id)
+            ->where('user_id', $customerId)
+            ->first();
+        if (! $inscricao || ! $inscricao->user) {
+            return null;
+        }
+
+        $aggregates = $this->customerAggregateMaps($empresa->id, [$customerId]);
+        $aggregates['push'] = $this->linkedCustomerPushMap([$customerId]);
+        $snapshot = app(CartaoFidelidadeService::class)->customerCardSnapshot($empresa, $inscricao->user);
+
+        return $this->serializeLinkedCustomer($inscricao, $aggregates, $this->activeReminderThreshold($empresa)) + [
+            'cartoes' => collect($snapshot['cartoes'] ?? [])->map(fn (array $c) => [
+                'id' => (int) ($c['card']['id'] ?? 0),
+                'recompensa' => $c['card']['recompensa_descricao'] ?? null,
+                'pontos' => (int) ($c['progress']['current_points'] ?? 0),
+                'necessarios' => (int) ($c['progress']['required_points'] ?? 0),
+                'resgates' => (int) ($c['progress']['times_redeemed'] ?? 0),
+            ])->values()->all(),
+            'historico' => CartaoFidelidadeMovimento::query()
+                ->where('empresa_id', $empresa->id)
+                ->where('user_id', $customerId)
+                ->latest('id')
+                ->limit(20)
+                ->get()
+                ->map(fn (CartaoFidelidadeMovimento $m) => [
+                    'tipo' => $m->tipo,
+                    'pontos' => (int) $m->pontos,
+                    'descricao' => $m->descricao,
+                    'created_at' => optional($m->created_at)->toIso8601String(),
+                ])->values()->all(),
+        ];
+    }
+
     public function adminSummary(): array
     {
         $companies = $this->hasTable('empresas')

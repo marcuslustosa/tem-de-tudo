@@ -9,7 +9,7 @@ use InvalidArgumentException;
 class ConsentimentoService
 {
     /** Muda quando os textos juridicos mudam; quem aceitou outra versao precisa aceitar de novo. */
-    public const VERSAO_ATUAL = '2026-12-02';
+    public const VERSAO_ATUAL = '2026-12-10';
 
     public const TIPOS = ['termos', 'privacidade', 'localizacao'];
 

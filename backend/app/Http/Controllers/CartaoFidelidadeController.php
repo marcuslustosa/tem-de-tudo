@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class CartaoFidelidadeController extends Controller
 {
@@ -44,7 +45,7 @@ class CartaoFidelidadeController extends Controller
             return $this->empresaNaoEncontrada();
         }
 
-        $payload = $this->validatePayload($request);
+        $payload = $this->comFoto($request, $this->validatePayload($request));
         $card = $this->cartaoService->saveCard($empresa, $payload);
 
         return response()->json([
@@ -82,7 +83,7 @@ class CartaoFidelidadeController extends Controller
             return $this->forbidden('Você não pode alterar este cartão fidelidade.');
         }
 
-        $payload = $this->validatePayload($request, true);
+        $payload = $this->comFoto($request, $this->validatePayload($request, true), $card);
         $updated = $this->cartaoService->saveCard($card->empresa, $payload, $card);
 
         return response()->json([
@@ -306,9 +307,33 @@ class CartaoFidelidadeController extends Controller
             'recompensa_descricao' => 'nullable|string|max:280',
             'data_expiracao' => 'nullable|date',
             'ativo' => 'sometimes|boolean',
+            'imagem' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'remover_imagem' => 'sometimes|boolean',
         ];
 
         return $request->validate($rules);
+    }
+
+    private function comFoto(Request $request, array $payload, ?CartaoFidelidade $card = null): array
+    {
+        unset($payload['imagem'], $payload['remover_imagem']);
+        if ($request->hasFile('imagem')) {
+            $this->apagarFoto($card);
+            $payload['imagem'] = $request->file('imagem')->store('cartao_fidelidade', 'public');
+        } elseif ($request->boolean('remover_imagem')) {
+            $this->apagarFoto($card);
+            $payload['imagem'] = null;
+        }
+
+        return $payload;
+    }
+
+    private function apagarFoto(?CartaoFidelidade $card): void
+    {
+        $atual = (string) ($card?->imagem ?? '');
+        if ($atual !== '' && ! preg_match('#^(https?://|/)#', $atual)) {
+            Storage::disk('public')->delete($atual);
+        }
     }
 
     private function canAccessCard(User $user, CartaoFidelidade $card): bool

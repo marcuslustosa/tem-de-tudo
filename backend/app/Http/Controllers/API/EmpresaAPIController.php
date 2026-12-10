@@ -472,6 +472,19 @@ class EmpresaAPIController extends Controller
     /**
      * Listar clientes da empresa
      */
+    public function cliente(int $id)
+    {
+        $empresaRow = $this->resolveEmpresaForUser((int) Auth::id());
+        $empresa = $empresaRow ? Empresa::query()->find((int) $empresaRow->id) : null;
+        $ficha = $empresa ? app(RelatorioOperacionalService::class)->companyClient($empresa, $id) : null;
+
+        if (! $ficha) {
+            return response()->json(['success' => false, 'message' => 'Cliente não encontrado no seu clube.'], 404);
+        }
+
+        return response()->json(['success' => true, 'data' => $ficha]);
+    }
+
     public function clientes(Request $request)
     {
         $user = Auth::user();

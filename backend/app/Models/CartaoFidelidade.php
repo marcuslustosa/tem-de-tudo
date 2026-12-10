@@ -6,6 +6,7 @@ use App\Models\Concerns\PgSafeBooleans;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class CartaoFidelidade extends Model
 {
@@ -31,6 +32,7 @@ class CartaoFidelidade extends Model
         'validade',
         'data_expiracao',
         'ativo',
+        'imagem',
     ];
 
     protected $casts = [
@@ -43,6 +45,16 @@ class CartaoFidelidade extends Model
         'validade' => 'date',
         'data_expiracao' => 'date',
     ];
+
+    public function imageUrl(): ?string
+    {
+        $path = trim((string) ($this->imagem ?? ''));
+        if ($path === '') {
+            return null;
+        }
+
+        return preg_match('#^(https?://|/)#', $path) ? $path : Storage::url($path);
+    }
 
     public function user()
     {

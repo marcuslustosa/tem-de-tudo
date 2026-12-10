@@ -93,6 +93,9 @@ class CartaoFidelidadeService
         if (Schema::hasColumn('cartoes_fidelidade', 'validade')) {
             $data['validade'] = $dataExpiracao;
         }
+        if (array_key_exists('imagem', $payload) && Schema::hasColumn('cartoes_fidelidade', 'imagem')) {
+            $data['imagem'] = $payload['imagem'];
+        }
 
         return DB::transaction(function () use ($empresa, $card, $data) {
             if ($card) {
@@ -312,6 +315,7 @@ class CartaoFidelidadeService
             'pontos_por_visita' => max(1, (int) ($card->pontos_por_visita ?? 1)),
             'pontos_necessarios' => $requiredPoints,
             'recompensa_descricao' => $card->recompensa_descricao ?: $card->recompensa,
+            'imagem_url' => $card->imageUrl(),
             'data_expiracao' => optional($card->data_expiracao)->toDateString(),
             'ativo' => (bool) $card->ativo,
             'status' => $card->isExpired()

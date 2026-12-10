@@ -67,6 +67,25 @@ async function carregarBase() {
   S.atualizadoEm = Date.now();
 }
 
+// Termos ou política mudaram: pede o aceite de novo; "Agora não" adia até a próxima vez que abrir o app.
+async function pedirNovoAceite() {
+  if (sessionStorage.getItem('prime_aceite_adiado') || document.querySelector('.aceite')) return;
+  const { ok, d } = await api('/consentimentos');
+  const pendentes = ok ? d?.data?.pendentes || [] : [];
+  if (!pendentes.length) return;
+  const c = document.createElement('div');
+  c.className = 'pop aceite';
+  c.style.cssText = 'position:fixed;z-index:60';
+  c.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Atualização dos termos"><div class="pb" style="padding-top:18px"><h3>Atualizamos a política de privacidade</h3><p>Ela agora mostra com clareza o que cada loja vê quando você entra no clube dela. Para continuar usando o Prime Clube, precisamos do seu aceite.</p><p><a href="/privacidade.html" target="_blank" rel="noopener" style="color:var(--r);font-weight:700">Política de privacidade</a> · <a href="/termos.html" target="_blank" rel="noopener" style="color:var(--r);font-weight:700">Termos de uso</a></p></div>
+ <div class="pf"><button class="depois" style="font-weight:600;color:light-dark(#8a80a3,#9a90b4)">Agora não</button><button class="ok">Li e aceito</button></div></div>`;
+  document.body.appendChild(c);
+  c.querySelector('.depois').onclick = () => { sessionStorage.setItem('prime_aceite_adiado', '1'); c.remove(); };
+  c.querySelector('.ok').onclick = async () => {
+    const r = await Promise.all(pendentes.map((tipo) => api('/consentimentos', { method: 'POST', body: { tipo } })));
+    if (r.every((x) => x.ok)) c.remove(); else toast('Não foi possível registrar agora. Tente de novo.');
+  };
+}
+
 // Promoção nova precisa aparecer sem fechar o app.
 async function atualizarSeAntigo() {
   if (!token() || Date.now() - (S.atualizadoEm || 0) < 15000) return;
@@ -243,7 +262,7 @@ V.loja = () => {
   if (t === 'Promoções') {
     inner = (L.bonus ? `<div class="card o bonus" style="margin-bottom:12px">${imgOk(L.bonus.imagem_url) ? `<img class="bimg" src="${esc(L.bonus.imagem_url)}" alt="">` : ''}<h4>${ic('gift')} Bônus de adesão: ${esc(L.bonus.titulo)}</h4><small>${esc(L.bonus.descricao || (L.bonus.vinculado ? 'Mostre seu QR Code no caixa.' : 'Entre no clube para ganhar.'))}</small>${L.bonus.vinculado ? '<button class="btn" data-act="myqr" style="margin-top:12px">Mostrar meu QR Code</button>' : ''}</div>` : '')
       + `<div class="pgrid">${L.promos.map((pr) => cartaoPromo({ ...pr, empresa: { nome: p.nome, categoria_slug: p.ramo } }, p)).join('')}</div>`
-      + (card ? `<div class="card" style="margin-bottom:6px"><h4>${esc(card.regra_ganho || 'Ganhe 1 ponto a cada visita')}</h4><small>${vinculada ? `${pg ? `${pg.current_points}/${pg.required_points} pontos · ` : ''}Prêmio: ${esc(card.recompensa_descricao)}` : `Leia o QR Code no balcão da ${esc(p.nome)} ou entre no clube agora.`}</small><div class="mini"><i style="width:${pg ? Math.min(100, pg.percentage || 0) : 0}%"></i></div><button class="btn" data-act="${vinculada ? 'myqr' : 'vincular'}" style="margin-top:12px">${vinculada ? (pg?.reward_available ? 'Resgatar prêmio' : 'Mostrar meu QR Code') : 'Entrar no clube'}</button></div>` : '')
+      + (card ? `<div class="card" style="margin-bottom:6px">${imgOk(card.imagem_url) ? `<img class="bimg" src="${esc(card.imagem_url)}" alt="">` : ''}<h4>${esc(card.regra_ganho || 'Ganhe 1 ponto a cada visita')}</h4><small>${vinculada ? `${pg ? `${pg.current_points}/${pg.required_points} pontos · ` : ''}Prêmio: ${esc(card.recompensa_descricao)}` : `Leia o QR Code no balcão da ${esc(p.nome)} ou entre no clube agora.`}</small><div class="mini"><i style="width:${pg ? Math.min(100, pg.percentage || 0) : 0}%"></i></div><button class="btn" data-act="${vinculada ? 'myqr' : 'vincular'}" style="margin-top:12px">${vinculada ? (pg?.reward_available ? 'Resgatar prêmio' : 'Mostrar meu QR Code') : 'Entrar no clube'}</button></div>` : '')
       + (!card && !vinculada ? `<div class="card" style="margin-bottom:6px"><h4>Clube ${esc(p.nome)}</h4><small>Entre para receber as promoções e os bônus desta loja.</small><button class="btn" data-act="vincular" style="margin-top:12px">Entrar no clube</button></div>` : '')
       + (!L.promos.length && !card ? '<p class="empty">Esta loja ainda não publicou promoções.</p>' : '');
   } else if (t === 'Avaliações') {
@@ -420,7 +439,7 @@ function ntfPop(n) {
 }
 // Cada aviso novo abre uma vez; na página da loja, o aviso daquela loja tem prioridade (é o caminho de quem toca no push).
 function mostrarAvisoNovo() {
-  if (scr.querySelector('.pop,.sheet,.cam')) return;
+  if (scr.querySelector('.pop,.sheet,.cam') || document.querySelector('.aceite')) return;
   const vistos = JSON.parse(localStorage.getItem('prime_avisos_vistos') || '[]');
   const recente = (x) => !x.read_at && !vistos.includes(Number(x.id)) && Date.now() - new Date(x.created_at || 0).getTime() < 7 * 86400000;
   const daLoja = S.view === 'loja' ? S.ntf.find((x) => recente(x) && Number(x.payload?.empresa_id) === Number(S.arg)) : null;
@@ -567,6 +586,7 @@ async function entrar(resposta) {
   if (pendente) { location.href = '/vincular_empresa.html?code=' + encodeURIComponent(pendente); return true; }
   await carregarBase();
   ativarPush(false);
+  pedirNovoAceite();
   location.replace('#home');
   return true;
 }
@@ -689,6 +709,7 @@ scr.addEventListener('click', async (e) => {
     if (DESTINO_POR_PERFIL[perfil]) { location.replace(DESTINO_POR_PERFIL[perfil]); return; }
     await carregarBase();
     ativarPush(false);
+    pedirNovoAceite();
   }
   if (!location.hash) location.replace(token() ? '#home' : '#splash');
   rota();

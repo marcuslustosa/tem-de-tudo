@@ -422,6 +422,7 @@ Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.chec
     
     // Clientes
     Route::get('/clientes', [EmpresaAPIController::class, 'clientes']);
+    Route::get('/clientes/{id}', [EmpresaAPIController::class, 'cliente'])->whereNumber('id');
     
     // Produtos
     Route::get('/produtos', [ProdutoController::class, 'minhaLista']);

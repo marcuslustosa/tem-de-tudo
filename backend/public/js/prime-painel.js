@@ -153,7 +153,7 @@
       const cartoes = (await carregar('cartoes', '/empresa/cartao-fidelidade')) || [];
       return `<h2>Cartão fidelidade</h2><p class="lead">Prêmios da sua loja. Cada visita registrada vale 1 ponto; ao completar os pontos, o cliente ganha o prêmio.</p>
   ${cartoes.map((c) => `<form class="box fP" data-id="${Number(c.id)}"><div class="g2" style="gap:10px"><label class="fl">Nome do prêmio<input name="r" value="${esc(c.recompensa_descricao)}" maxlength="80" required></label><label class="fl">Destaque<input name="t" value="${esc(c.titulo)}" maxlength="80" required></label></div>
-  <div class="g2" style="gap:10px"><label class="fl">Pontos necessários<input name="m" type="number" min="1" max="500" value="${Number(c.pontos_necessarios || 10)}"></label><label class="fl">Descrição<input name="d" value="${esc(c.descricao)}" maxlength="280"></label></div><button class="btn">Salvar</button> <span class="chip ${c.ativo ? '' : 'o'}" style="margin-left:8px">${c.ativo ? 'Ativo' : 'Pausado'}</span><button type="button" class="btn w" data-excluir-cartao="${Number(c.id)}">Excluir cartão</button></form>`).join('') || '<p class="vazio">Nenhum prêmio ainda.</p>'}
+  <div class="g2" style="gap:10px"><label class="fl">Pontos necessários<input name="m" type="number" min="1" max="500" value="${Number(c.pontos_necessarios || 10)}"></label><label class="fl">Descrição<input name="d" value="${esc(c.descricao)}" maxlength="280"></label></div>${campoFoto(`cf${Number(c.id)}`, c.imagem_url)}<button class="btn">Salvar</button> <span class="chip ${c.ativo ? '' : 'o'}" style="margin-left:8px">${c.ativo ? 'Ativo' : 'Pausado'}</span><button type="button" class="btn w" data-excluir-cartao="${Number(c.id)}">Excluir cartão</button></form>`).join('') || '<p class="vazio">Nenhum prêmio ainda.</p>'}
   <button class="btn w" id="addP" style="margin-top:14px">+ Novo prêmio</button>`;
     },
 
@@ -193,7 +193,23 @@
       const cli = await carregar('cli', '/empresa/clientes?per_page=200');
       const lista = cli?.data || [];
       const wa = (t) => String(t || '').replace(/\D/g, '');
-      return `<h2>Clientes</h2><p class="lead">${cli?.total ?? lista.length} clientes no clube.</p><div class="box"><table class="tb"><thead><tr><th>Cliente</th><th style="text-align:right">Pontos</th><th>Aniversário</th><th>Última visita</th><th></th></tr></thead><tbody>${lista.map((c) => `<tr><td><b>${esc(c.nome)}</b></td><td class="n" data-l="Pontos:">${Number(c.pontos_atuais || 0)}</td><td data-l="Aniversário:">${diaMes(c.data_nascimento)}</td><td data-l="Última visita:">${relativo(c.ultima_visita)}</td><td>${wa(c.telefone) ? `<a class="mini-btn" href="https://wa.me/55${wa(c.telefone).replace(/^55/, '')}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">WhatsApp</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--mut)">Nenhum cliente ainda. Imprima o QR do balcão para começar.</td></tr>'}</tbody></table></div>`;
+      return `<h2>Clientes</h2><p class="lead">${cli?.total ?? lista.length} clientes no clube. Toque no nome para ver a ficha.</p><div class="box"><table class="tb"><thead><tr><th>Cliente</th><th style="text-align:right">Pontos</th><th>Aniversário</th><th>Última visita</th><th></th></tr></thead><tbody>${lista.map((c) => `<tr><td><a href="#cliente/${Number(c.id)}" style="color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--r);text-underline-offset:3px">${esc(c.nome)}</a></td><td class="n" data-l="Pontos:">${Number(c.pontos_atuais || 0)}</td><td data-l="Aniversário:">${diaMes(c.data_nascimento)}</td><td data-l="Última visita:">${relativo(c.ultima_visita)}</td><td>${wa(c.telefone) ? `<a class="mini-btn" href="https://wa.me/55${wa(c.telefone).replace(/^55/, '')}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">WhatsApp</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--mut)">Nenhum cliente ainda. Imprima o QR do balcão para começar.</td></tr>'}</tbody></table></div>`;
+    },
+
+    async cliente() {
+      const id = Number(S.view.split('/')[1]);
+      const { ok, d } = await api(`/empresa/clientes/${id}`);
+      const voltar = '<a href="#cli" style="display:inline-block;margin-bottom:10px;color:var(--r);font-weight:600;text-decoration:none">‹ Clientes</a>';
+      if (!ok) return `${voltar}<p class="vazio">Cliente não encontrado no seu clube.</p>`;
+      const c = d.data;
+      const fone = String(c.telefone || '').replace(/\D/g, '');
+      const linha = (rotulo, valor) => `<tr><td style="color:var(--mut)">${rotulo}</td><td>${valor || '—'}</td></tr>`;
+      const tipo = { earned: 'Ponto', redeemed: 'Prêmio entregue', adjusted: 'Ajuste' };
+      return `${voltar}<h2>${esc(c.nome)}</h2><p class="lead">No clube desde ${dataBr(c.data_vinculo)} · última visita: ${relativo(c.ultima_visita)}</p>
+  <div class="kp"><div><small>Pontos no cartão</small><b>${(c.cartoes || []).reduce((t, k) => t + Number(k.pontos || 0), 0)}</b></div><div><small>Pontos já ganhos</small><b>${Number(c.total_pontos_distribuidos || 0)}</b></div><div><small>Prêmios resgatados</small><b>${Number(c.total_recompensas_resgatadas || 0)}</b></div><div><small>Promoções usadas</small><b>${Number(c.total_promocoes_resgatadas || 0)}</b></div></div>
+  <div class="g2"><div class="box"><h3>Informações do cliente</h3><table class="tb"><tbody>${linha('Nome completo', esc(c.nome))}${linha('E-mail', c.email ? `<a href="mailto:${esc(c.email)}" style="color:var(--r)">${esc(c.email)}</a>` : '')}${linha('Telefone', fone ? `<a href="tel:${esc(fone)}" style="color:var(--r)">${esc(c.telefone)}</a>` : '')}${linha('Aniversário', c.data_nascimento ? dataBr(c.data_nascimento) : '')}${linha('Notificações', c.push_ativo ? 'Ativadas' : 'Desativadas')}</tbody></table>${fone ? `<a class="btn" href="https://wa.me/55${fone.replace(/^55/, '')}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;margin-top:12px">Chamar no WhatsApp</a>` : ''}</div>
+  <div class="box"><h3>Cartão fidelidade</h3>${(c.cartoes || []).map((k) => `<div style="padding:8px 0;border-bottom:1px solid light-dark(#f4f1f9,#251f2e)"><b>${esc(k.recompensa || 'Prêmio')}</b><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><small style="color:var(--mut)">${Number(k.pontos)}/${Number(k.necessarios)} pontos${k.resgates ? ` · ${Number(k.resgates)} resgate(s)` : ''}</small><button type="button" class="mini-btn" data-ponto="${Number(c.id)}" data-cartao="${Number(k.id)}" data-nome="${esc(c.nome)}">+1 ponto</button></div><div class="mini"><i style="width:${Math.min(100, (Number(k.pontos) / Math.max(1, Number(k.necessarios))) * 100)}%"></i></div></div>`).join('') || '<p class="vazio">Nenhum cartão ativo.</p>'}</div></div>
+  <div class="box"><h3>Histórico</h3><table class="tb"><tbody>${(c.historico || []).map((h) => `<tr><td>${dataBr(h.created_at)}</td><td>${tipo[h.tipo] || esc(h.tipo)}</td><td style="color:var(--mut)">${esc(h.descricao || '')}</td></tr>`).join('') || '<tr><td style="color:var(--mut)">Nenhum movimento ainda.</td></tr>'}</tbody></table></div>`;
     },
 
     async aniv() {
@@ -241,16 +257,18 @@
   }
 
   async function renderPanel() {
-    const v = SECOES[S.view] ? S.view : 'dash';
-    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube" style="width:150px"><span>Painel do lojista</span></div>${itens().map(([k, i, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
+    const pedido = S.view;
+    const v = SECOES[S.view] && S.view !== 'cliente' ? S.view : (/^cliente\/\d+$/.test(S.view) ? 'cliente' : 'dash');
+    const marcado = v === 'cliente' ? 'cli' : v;
+    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube" style="width:150px"><span>Painel do lojista</span></div>${itens().map(([k, i, l]) => `<a href="#${k}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
   <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="/minha_conta.html">E-mail e senha</a><a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
-    const rotulo = (itens().find(([k]) => k === v) || ITENS.find(([k]) => k === v) || ITENS[0])[2];
+    const rotulo = (itens().find(([k]) => k === marcado) || ITENS.find(([k]) => k === marcado) || ITENS[0])[2];
     const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pt2" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
     const atalhos = [['dash', 'chart', 'Painel'], semPedidos() ? ['agenda', 'bell', 'Agenda'] : ['ped', 'cart', 'Pedidos'], ['ler', 'qr', 'Ler QR'], ['cli', 'users', 'Clientes']];
-    const barra = `<nav class="pnav">${atalhos.map(([k, i, l]) => `<a href="#${k}" class="${k === 'ler' ? 'centro' : ''}" ${v === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button type="button" data-menu ${atalhos.some(([k]) => k === v) ? '' : 'aria-current="page"'}>${ic('menu')}<span>Menu</span></button></nav>`;
+    const barra = `<nav class="pnav">${atalhos.map(([k, i, l]) => `<a href="#${k}" class="${k === 'ler' ? 'centro' : ''}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button type="button" data-menu ${atalhos.some(([k]) => k === marcado) ? '' : 'aria-current="page"'}>${ic('menu')}<span>Menu</span></button></nav>`;
     pn.innerHTML = menu + topo + '<div class="pm"><p class="carregando">Carregando…</p></div>' + barra;
     const html = await SECOES[v]();
-    if (S.view === v || (!SECOES[S.view] && v === 'dash')) pn.querySelector('.pm').innerHTML = html;
+    if (S.view === pedido) pn.querySelector('.pm').innerHTML = html;
   }
 
   function abrirMenu() {
@@ -317,8 +335,9 @@
     }
     if (b.dataset.ponto) {
       b.disabled = true;
-      await darPonto($('#pCartao').value, b.dataset.ponto, b.dataset.nome);
+      const ok = await darPonto(b.dataset.cartao || $('#pCartao').value, b.dataset.ponto, b.dataset.nome);
       b.disabled = false;
+      if (ok && S.view.startsWith('cliente/')) renderPanel();
       return;
     }
     if (b.dataset.rm) {
@@ -405,9 +424,11 @@
       return;
     }
     if (f.classList.contains('fP')) {
-      const { ok, d } = await api(`/empresa/cartao-fidelidade/${f.dataset.id}`, { method: 'PUT', body: { recompensa_descricao: f.r.value.trim(), titulo: f.t.value.trim(), pontos_necessarios: Math.max(1, Number(f.m.value) || 10), descricao: f.d.value.trim() } });
+      const corpo = formularioComFoto({ recompensa_descricao: f.r.value.trim(), titulo: f.t.value.trim(), pontos_necessarios: Math.max(1, Number(f.m.value) || 10), descricao: f.d.value.trim() }, `cf${f.dataset.id}`, true);
+      const { ok, d } = await api(`/empresa/cartao-fidelidade/${f.dataset.id}`, { method: 'POST', body: corpo });
       fim(); ptoast(ok ? 'Prêmio salvo.' : erroDe(d, 'Não foi possível salvar.'));
       limpar('cartoes');
+      if (ok) renderPanel();
       return;
     }
     if (f.id === 'fS') {
@@ -474,6 +495,23 @@
     window.scrollTo(0, 0);
   });
 
+  // Termos ou política mudaram: pede o aceite de novo; "Agora não" adia até a próxima vez que abrir o painel.
+  async function pedirNovoAceite() {
+    if (sessionStorage.getItem('prime_aceite_adiado')) return;
+    const { ok, d } = await api('/consentimentos');
+    const pendentes = ok ? d?.data?.pendentes || [] : [];
+    if (!pendentes.length) return;
+    const c = document.createElement('div');
+    c.className = 'pmenu';
+    c.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Atualização dos termos"><h3>Atualizamos a política de privacidade</h3><p class="lead">Ela agora mostra com clareza o que a loja vê dos clientes do clube (nome, e-mail, telefone, aniversário e pontos). Para continuar usando o Prime Clube, precisamos do seu aceite.</p><p><a href="/privacidade.html" target="_blank" rel="noopener" style="color:var(--r);font-weight:700">Política de privacidade</a> · <a href="/termos_empresa.html" target="_blank" rel="noopener" style="color:var(--r);font-weight:700">Termos para lojas</a></p><button type="button" class="btn" data-aceito>Li e aceito</button><button type="button" class="btn w" data-depois style="margin-top:8px">Agora não</button></div>`;
+    c.querySelector('[data-depois]').onclick = () => { sessionStorage.setItem('prime_aceite_adiado', '1'); c.remove(); };
+    c.querySelector('[data-aceito]').onclick = async () => {
+      const r = await Promise.all(pendentes.map((tipo) => api('/consentimentos', { method: 'POST', body: { tipo } })));
+      if (r.every((x) => x.ok)) c.remove(); else ptoast('Não foi possível registrar agora. Tente de novo.');
+    };
+    document.body.appendChild(c);
+  }
+
   setInterval(() => { if (!document.hidden && (S.view === 'ped' || S.view === 'dash')) { limpar('ped', 'pedFeitos'); renderPanel(); } }, 30000);
 
   (async function iniciar() {
@@ -482,5 +520,6 @@
     if (!perfil.ok || !perfil.d?.data?.empresa) { location.replace('/dashboard_parceiro.html'); return; }
     S.empresa = perfil.d.data.empresa;
     renderPanel();
+    pedirNovoAceite();
   })();
 })();
