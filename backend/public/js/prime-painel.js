@@ -35,9 +35,11 @@
   function ptoast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
 
   const ITENS = [
-    ['dash', 'chart', 'Painel'], ['ler', 'qr', 'Ler QR do cliente'], ['camp', 'send', 'Campanhas'], ['fid', 'card', 'Cartão fidelidade'], ['adesao', 'gift', 'Bônus de adesão'], ['menu', 'menu', 'Cardápio'], ['ped', 'cart', 'Pedidos'],
-    ['cli', 'users', 'Clientes'], ['aniv', 'cake', 'Aniversariantes'], ['aval', 'star', 'Avaliações'], ['agenda', 'bell', 'Agenda e serviços'], ['loja', 'store', 'Minha loja'], ['qr', 'qr', 'QR do balcão'],
+    ['dash', 'chart', 'Painel'], ['ler', 'qr', 'Ler QR do cliente'], ['cli', 'users', 'Clientes'], ['aniv', 'cake', 'Aniversariantes'], ['camp', 'send', 'Campanhas'], ['fid', 'card', 'Cartão fidelidade'], ['adesao', 'gift', 'Bônus de adesão'],
+    ['menu', 'menu', 'Cardápio'], ['aval', 'star', 'Avaliações'], ['ped', 'cart', 'Pedidos'], ['agenda', 'bell', 'Agenda e serviços'], ['loja', 'store', 'Minha loja'], ['qr', 'qr', 'QR do balcão'],
   ];
+  const GRUPOS = { ler: 'Clientes', cli: 'Clientes', aniv: 'Clientes', camp: 'Clientes', fid: 'Clientes', adesao: 'Clientes', menu: 'Minha empresa', aval: 'Minha empresa', ped: 'Minha empresa', agenda: 'Minha empresa', loja: 'Minha empresa', qr: 'Minha empresa' };
+  const comTitulos = (lista, fazer, titulo) => { let ult = ''; return lista.map((x) => { const g = GRUPOS[x[0]] || ''; const cab = g && g !== ult ? titulo(g) : ''; ult = g || ult; return cab + fazer(x); }).join(''); };
   const catalogo = () => S.empresa?.vitrine?.catalogo || 'Cardápio';
   const soServico = () => S.empresa?.vitrine?.tipo === 'servico';
   // Loja só de serviço não vê Pedidos até cadastrar algum produto.
@@ -119,12 +121,6 @@
     return [...grupos];
   }
 
-  function boxPontos(cartoes, clientes) {
-    const escolha = cartoes.length > 1 ? `<label class="fl">Cartão<select id="pCartao">${cartoes.map((c) => `<option value="${Number(c.id)}">${esc(c.recompensa_descricao)}</option>`).join('')}</select></label>` : `<input type="hidden" id="pCartao" value="${Number(cartoes[0].id)}">`;
-    return `<div class="box"><h3>Dar ponto ao cliente</h3><p class="lead">Leia o "Meu QR Code" do cliente ou toque em +1 no nome dele.</p>${escolha}<a class="btn" href="/validar_resgate.html?modo=beneficios" style="display:grid;place-items:center;text-decoration:none;margin-bottom:12px">Ler QR Code do cliente</a>
-  <table class="tb"><tbody>${clientes.map((c) => `<tr><td><b>${esc(c.nome)}</b></td><td><div class="acoes"><button type="button" class="mini-btn" data-ponto="${Number(c.id)}" data-nome="${esc(c.nome)}">+1 ponto</button></div></td></tr>`).join('') || '<tr><td style="color:var(--mut)">Nenhum cliente no clube ainda.</td></tr>'}</tbody></table></div>`;
-  }
-
   async function darPonto(cartaoId, clienteId, nome) {
     const base = `/empresa/cartao-fidelidade/${cartaoId}/clientes/${clienteId}`;
     const { ok, d } = await api(`${base}/adicionar-ponto`, { method: 'POST' });
@@ -175,11 +171,9 @@
 
     async ler() {
       const cartoes = (await carregar('cartoes', '/empresa/cartao-fidelidade')) || [];
-      limpar('cli');
-      const cli = await todosOsClientes();
       if (!cartoes.length) return `<h2>Ler QR do cliente</h2><p class="lead">Para dar pontos, crie primeiro o seu cartão fidelidade.</p><a class="btn" href="#fid" style="display:inline-grid;place-items:center;text-decoration:none;max-width:280px">Criar cartão fidelidade</a>`;
       return `<h2>Ler QR do cliente</h2><p class="lead">Leia o "Meu QR Code" do cliente para dar o ponto da visita.</p>
-  ${boxPontos(cartoes, cli?.data || [])}
+  <div class="box"><div id="camBox" style="display:none"><video id="camVideo" playsinline muted style="width:100%;border-radius:16px;background:#000"></video><p id="camMsg" style="color:var(--mut);font-size:14px;margin:8px 0">Aponte para o "Meu QR Code" do cliente.</p></div><button type="button" class="btn w" id="abrirCam">Abrir câmera</button></div>
   <form id="fR" class="box"><h3>Sem câmera?</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Cole o código que aparece no "Meu QR Code" do cliente.</p><label class="fl">Código do cliente<input id="r1" required autocomplete="off"></label><button class="btn w">Abrir cliente</button></form>`;
     },
 
@@ -278,11 +272,19 @@
   <div class="box"><h3>Localização no mapa</h3><p class="lead">${e.latitude != null ? 'Localização salva. A loja aparece em "perto de você".' : 'Ainda sem localização: a loja não aparece em "perto de você".'} Toque no botão estando dentro da loja.</p><button type="button" class="btn" data-geo>Usar minha localização</button></div>`;
     },
 
+    async conta() {
+      const me = await api('/auth/me');
+      const email = (me.d?.data?.user || me.d?.user || me.d?.data || {}).email || '';
+      return `<h2>E-mail e senha</h2><p class="lead">Dados de acesso da sua conta.</p>
+  <form id="fCE" class="box"><h3>E-mail de acesso</h3><label class="fl">E-mail<input name="e" type="email" value="${esc(email)}" required autocomplete="email"></label><label class="fl">Senha atual<input name="s" type="password" required autocomplete="current-password"></label><button class="btn">Salvar e-mail</button></form>
+  <form id="fCS" class="box"><h3>Senha</h3><label class="fl">Senha atual<input name="a" type="password" required autocomplete="current-password"></label><label class="fl">Nova senha<input name="n" type="password" required minlength="6" autocomplete="new-password"></label><label class="fl">Repetir a nova senha<input name="r" type="password" required minlength="6" autocomplete="new-password"></label><button class="btn">Salvar senha</button></form>`;
+    },
+
     async qr() {
       const qrs = (await carregar('qrs', '/empresa/qrcodes')) || [];
       const q = qrs[0];
       return `<h2>QR Code do balcão</h2><p class="lead">Imprima e deixe no caixa. O cliente lê com o app e entra no clube.</p><div class="g2"><div class="stand"><img src="/img/winvo-anel.svg?v=pc2" alt="" style="width:56px;border-radius:14px"><b>Ganhe pontos aqui!</b><span style="font-size:13px">Baixe o Prime Clube e leia o QR Code</span><div class="q">${q?.qr_image ? `<img class="qr" src="${esc(q.qr_image)}" alt="QR Code da loja">` : 'QR indisponível'}</div><span style="font-size:12px;opacity:.85">${esc(S.empresa.nome)} · QR exclusivo deste local</span></div>
-  <div class="box"><h3>Como usar</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Deixe o cartaz no caixa. O cliente lê o QR com o app e entra no clube. Para dar pontos, use "Ler QR do cliente".</p><a class="btn" href="/cartaz_loja.html" style="display:grid;place-items:center;text-decoration:none">Imprimir cartaz do balcão</a></div></div>`;
+  <div class="box"><h3>Como usar</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Deixe o cartaz no caixa. O cliente lê o QR com o app e entra no clube. Para dar pontos, use "Ler QR do cliente".</p><button type="button" class="btn w" id="imprimirCartaz">Imprimir cartaz do balcão</button></div></div>`;
     },
   };
 
@@ -298,8 +300,8 @@
     const desligada = (S.view === 'ped' && !S.recursos.pedidos) || (S.view === 'agenda' && !S.recursos.agenda);
     const v = SECOES[S.view] && S.view !== 'cliente' && !desligada ? S.view : (/^cliente\/\d+$/.test(S.view) ? 'cliente' : 'dash');
     const marcado = v === 'cliente' ? 'cli' : v;
-    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pc2" alt="Prime Clube" style="width:110px"><span>Painel do lojista</span></div>${itens().map(([k, i, l]) => `<a href="#${k}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
-  <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="/minha_conta.html">E-mail e senha</a><a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
+    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pc2" alt="Prime Clube" style="width:110px"><span>Painel do lojista</span></div>${comTitulos(itens(), ([k, i, l]) => `<a href="#${k}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`, (g) => `<h5 class="grp">${g}</h5>`)}
+  <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="#conta">E-mail e senha</a><a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
     const rotulo = (itens().find(([k]) => k === marcado) || ITENS.find(([k]) => k === marcado) || ITENS[0])[2];
     const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pc2" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
     const atalhos = [['dash', 'chart', 'Painel'], !S.recursos.pedidos ? ['camp', 'send', 'Campanhas'] : semPedidos() ? ['agenda', 'bell', 'Agenda'] : ['ped', 'cart', 'Pedidos'], ['ler', 'qr', 'Ler QR'], ['cli', 'users', 'Clientes']];
@@ -307,12 +309,13 @@
     pn.innerHTML = menu + topo + '<div class="pm"><p class="carregando">Carregando…</p></div>' + barra;
     const html = await SECOES[v]();
     if (S.view === pedido) pn.querySelector('.pm').innerHTML = html;
+    if (S.view === pedido && v === 'ler' && $('#abrirCam')) abrirCamera();
   }
 
   function abrirMenu() {
     const d = document.createElement('div');
     d.className = 'pmenu';
-    d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Menu da loja"><h3>Menu da loja</h3><div class="pgrade">${itens().map(([k, i, l]) => `<a href="#${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<a href="/minha_conta.html">${ic('users')}<span>E-mail e senha</span></a><a href="#" data-tdt-theme-toggle>${ic('star')}<span>Mudar tema</span></a><a href="#sair">${ic('out')}<span>Sair</span></a></div><button type="button" class="btn w" data-fechar>Fechar</button></div>`;
+    d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Menu da loja"><h3>Menu da loja</h3><div class="pgrade">${comTitulos(itens(), ([k, i, l]) => `<a href="#${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`, (g) => `<h5 class="grp" style="grid-column:1/-1">${g}</h5>`)}<a href="#conta">${ic('users')}<span>E-mail e senha</span></a><a href="#" data-tdt-theme-toggle>${ic('star')}<span>Mudar tema</span></a><a href="#sair">${ic('out')}<span>Sair</span></a></div><button type="button" class="btn w" data-fechar>Fechar</button></div>`;
     d.addEventListener('click', (ev) => { if (ev.target === d || ev.target.closest('[data-fechar]') || ev.target.closest('a')) d.remove(); });
     document.body.appendChild(d);
   }
@@ -528,6 +531,13 @@
       if (ok) { limpar('bonusAniv'); renderPanel(); }
       return;
     }
+    if (f.id === 'fCE' || f.id === 'fCS') {
+      const corpo = f.id === 'fCE' ? { email: f.e.value.trim(), current_password: f.s.value } : { current_password: f.a.value, password: f.n.value, password_confirmation: f.r.value };
+      const { ok, d } = await api(f.id === 'fCE' ? '/perfil' : '/auth/change-password', { method: f.id === 'fCE' ? 'PUT' : 'POST', body: corpo });
+      fim(); ptoast(ok ? (f.id === 'fCE' ? 'E-mail atualizado.' : 'Senha atualizada.') : erroDe(d, 'Não foi possível salvar.'));
+      if (ok) f.querySelectorAll('input[type=password]').forEach((i) => { i.value = ''; });
+      return;
+    }
     if (f.id === 'fR') {
       const consulta = await api('/empresa/clientes/qrcode/consultar', { method: 'POST', body: { qrcode: q('#r1') } });
       const dados = consulta.d?.data;
@@ -572,6 +582,44 @@
     };
     document.body.appendChild(c);
   }
+
+  let camStream = null;
+  const pararCam = () => { camStream?.getTracks().forEach((t) => t.stop()); camStream = null; const box = $('#camBox'); if (box) box.style.display = 'none'; };
+  const carregarJsQr = () => window.jsQR ? Promise.resolve() : new Promise((ok, erro) => { const sc = document.createElement('script'); sc.src = '/js/lib/jsQR.min.js?v=1.4.0'; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc); });
+  async function abrirCamera() {
+    const msg = $('#camMsg');
+    try {
+      await carregarJsQr();
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
+    } catch (e) { ptoast(e?.name === 'NotAllowedError' ? 'Permita o acesso à câmera para ler o QR.' : 'Câmera indisponível. Use o campo "Sem câmera?".'); return; }
+    const video = $('#camVideo'); video.srcObject = camStream; await video.play(); $('#camBox').style.display = '';
+    const tela = document.createElement('canvas'); let ocupado = false;
+    const varrer = async () => {
+      if (!camStream) return;
+      if (!ocupado && video.videoWidth) {
+        tela.width = video.videoWidth; tela.height = video.videoHeight;
+        const cx = tela.getContext('2d', { willReadFrequently: true }); cx.drawImage(video, 0, 0);
+        const img = cx.getImageData(0, 0, tela.width, tela.height);
+        const achou = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+        if (achou?.data) {
+          ocupado = true; if (msg) msg.textContent = 'QR lido. Abrindo o cliente…';
+          const r = await api('/empresa/clientes/qrcode/consultar', { method: 'POST', body: { qrcode: achou.data } });
+          const id = r.d?.data?.cliente?.id;
+          if (r.ok && id) { pararCam(); location.hash = `#cliente/${Number(id)}`; return; }
+          if (msg) msg.textContent = erroDe(r.d, 'Código inválido ou expirado.');
+          setTimeout(() => { ocupado = false; if (msg) msg.textContent = 'Aponte para o "Meu QR Code" do cliente.'; }, 2000);
+        }
+      }
+      requestAnimationFrame(varrer);
+    };
+    requestAnimationFrame(varrer);
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.id === 'abrirCam') abrirCamera();
+    if (e.target.id === 'imprimirCartaz') { document.body.classList.add('imprimindo-cartaz'); window.addEventListener('afterprint', () => document.body.classList.remove('imprimindo-cartaz'), { once: true }); window.print(); }
+    if (e.target.id === 'fecharCam') pararCam();
+  });
+  window.addEventListener('hashchange', pararCam);
 
   setInterval(() => { if (!document.hidden && (S.view === 'ped' || S.view === 'dash')) { limpar('ped', 'pedFeitos'); renderPanel(); } }, 30000);
 

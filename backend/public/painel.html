@@ -316,6 +316,8 @@ input[type=file]::file-selector-button{margin-right:10px;min-height:40px;padding
 :root[data-theme=dark]{--lav:#2a2240;--pes:#3a2418}
 :root[data-theme=dark] img[src*="winvo-claro"]{content:url(/img/winvo-escuro.svg?v=pc2)}
 :root[data-theme=dark] .wmk img[src*="winvo-claro"]{content:normal}
+@media print{body.imprimindo-cartaz #pn>*:not(.pm),body.imprimindo-cartaz .pm>*:not(.g2),body.imprimindo-cartaz .g2>.box{display:none!important}body.imprimindo-cartaz .pm,body.imprimindo-cartaz .g2{display:block!important;padding:0!important}body.imprimindo-cartaz .stand{max-width:520px;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.grp{margin:14px 0 4px;padding:0 12px;font:600 11px Poppins;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -351,6 +353,6 @@ input[type=file]::file-selector-button{margin-right:10px;min-height:40px;padding
 </svg>
 <div class="pn" id="pn"><p class="carregando" style="padding:30px">Carregando…</p></div>
 <script src="/js/prime-recorte.js?v=1"></script>
-<script src="/js/prime-painel.js?v=22"></script>
+<script src="/js/prime-painel.js?v=25"></script>
 </body>
 </html>

@@ -19,6 +19,15 @@ class ArquivosPublicosTest extends TestCase
         $this->assertSame('nosniff', $resposta->headers->get('X-Content-Type-Options'));
     }
 
+    public function test_todas_as_pastas_onde_o_app_grava_imagem_sao_servidas(): void
+    {
+        Storage::fake('public');
+        foreach (['produtos', 'empresas', 'promocoes', 'banners', 'bonus_adesao', 'bonus_aniversario', 'lembrete_retorno', 'cartao_fidelidade'] as $pasta) {
+            Storage::disk('public')->put("{$pasta}/foto.jpg", 'x');
+            $this->get("/storage/{$pasta}/foto.jpg")->assertOk();
+        }
+    }
+
     public function test_svg_nao_executa_script(): void
     {
         Storage::fake('public');

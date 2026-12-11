@@ -7,7 +7,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ArquivoPublicoController extends Controller
 {
-    private const PASTAS = ['produtos', 'empresas', 'promocoes', 'banners', 'bonus_adesao', 'bonus_aniversario', 'lembrete_retorno', 'qrcodes', 'cupons'];
+    private const PASTAS = ['produtos', 'empresas', 'promocoes', 'banners', 'bonus_adesao', 'bonus_aniversario', 'lembrete_retorno', 'cartao_fidelidade', 'qrcodes', 'cupons'];
 
     private const TIPOS = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', 'svg' => 'image/svg+xml'];
 

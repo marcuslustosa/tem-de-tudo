@@ -54,6 +54,19 @@ class FichaDoClienteEFotoDoCartaoTest extends TestCase
         $this->assertNull($this->withToken($token)->getJson("/api/empresa/cartao-fidelidade/{$id}")->json('data.imagem_url'));
     }
 
+    public function test_foto_do_cartao_recusa_arquivo_invalido_e_arquivo_grande(): void
+    {
+        Storage::fake('public');
+        [, $token] = $this->loja();
+        $id = $this->cartao($token);
+
+        foreach ([UploadedFile::fake()->create('doc.pdf', 20, 'application/pdf'), UploadedFile::fake()->image('grande.jpg', 800, 400)->size(5000)] as $arquivo) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->post("/api/empresa/cartao-fidelidade/{$id}", ['_method' => 'PUT', 'imagem' => $arquivo], ['Accept' => 'application/json'])
+                ->assertStatus(422)->assertJsonValidationErrors('imagem');
+        }
+    }
+
     public function test_falha_ao_guardar_a_foto_avisa_e_mantem_a_foto_anterior(): void
     {
         Storage::fake('public');
