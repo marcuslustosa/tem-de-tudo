@@ -157,8 +157,9 @@ Route::get('/fidelidade/programa', [PontosController::class, 'programa'])
 
 // Empresas (leitura pÃºblica) - COM CACHE
 Route::post('/empresas/{id}/eventos', [\App\Http\Controllers\EventoEmpresaController::class, 'store'])->whereNumber('id')->middleware('throttle:30,1');
-Route::get('/empresas/{id}/horarios-livres', [\App\Http\Controllers\AgendamentoController::class, 'horariosLivres'])->whereNumber('id')->middleware('throttle:60,1');
-Route::get('/agenda/{token}.ics', [\App\Http\Controllers\AgendamentoController::class, 'feedDaLoja'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:30,1');
+Route::get('/recursos', fn () => response()->json(['success' => true, 'data' => config('recursos')]));
+Route::get('/empresas/{id}/horarios-livres', [\App\Http\Controllers\AgendamentoController::class, 'horariosLivres'])->whereNumber('id')->middleware(['recurso:agenda', 'throttle:60,1']);
+Route::get('/agenda/{token}.ics', [\App\Http\Controllers\AgendamentoController::class, 'feedDaLoja'])->where('token', '[A-Za-z0-9]{32,64}')->middleware(['recurso:agenda', 'throttle:30,1']);
 Route::get('/legal/config', [\App\Http\Controllers\ConsentimentoController::class, 'legal']);
 Route::get('/mapa/config', [\App\Http\Controllers\MapaController::class, 'config']);
 Route::get('/geocodificar', [\App\Http\Controllers\MapaController::class, 'geocodificar'])->middleware('throttle:20,1');
@@ -345,9 +346,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Rotas especÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­ficas por perfil
 Route::middleware(['auth:sanctum', 'role.permission:cliente'])->prefix('cliente')->group(function () {
-    Route::post('/pedidos', [\App\Http\Controllers\PedidoController::class, 'criar'])->middleware('throttle:10,1');
-    Route::get('/pedidos', [\App\Http\Controllers\PedidoController::class, 'meus']);
-    Route::post('/pedidos/{id}/cancelar', [\App\Http\Controllers\PedidoController::class, 'cancelar'])->whereNumber('id');
+    Route::middleware('recurso:pedidos')->group(function () {
+        Route::post('/pedidos', [\App\Http\Controllers\PedidoController::class, 'criar'])->middleware('throttle:10,1');
+        Route::get('/pedidos', [\App\Http\Controllers\PedidoController::class, 'meus']);
+        Route::post('/pedidos/{id}/cancelar', [\App\Http\Controllers\PedidoController::class, 'cancelar'])->whereNumber('id');
+    });
     // QR Code do Cliente
     Route::get('/meu-qrcode', [ClienteAPIController::class, 'meuQRCode']);
     
@@ -355,10 +358,12 @@ Route::middleware(['auth:sanctum', 'role.permission:cliente'])->prefix('cliente'
     Route::get('/dashboard', [ClienteAPIController::class, 'dashboard']);
 
     // Agendamento de servicos
-    Route::get('/agendamentos', [\App\Http\Controllers\AgendamentoController::class, 'listar']);
-    Route::post('/agendamentos', [\App\Http\Controllers\AgendamentoController::class, 'criar'])->middleware('throttle:20,1');
-    Route::get('/agendamentos/{id}.ics', [\App\Http\Controllers\AgendamentoController::class, 'icsDoCliente'])->whereNumber('id');
-    Route::delete('/agendamentos/{id}', [\App\Http\Controllers\AgendamentoController::class, 'cancelar'])->whereNumber('id');
+    Route::middleware('recurso:agenda')->group(function () {
+        Route::get('/agendamentos', [\App\Http\Controllers\AgendamentoController::class, 'listar']);
+        Route::post('/agendamentos', [\App\Http\Controllers\AgendamentoController::class, 'criar'])->middleware('throttle:20,1');
+        Route::get('/agendamentos/{id}.ics', [\App\Http\Controllers\AgendamentoController::class, 'icsDoCliente'])->whereNumber('id');
+        Route::delete('/agendamentos/{id}', [\App\Http\Controllers\AgendamentoController::class, 'cancelar'])->whereNumber('id');
+    });
     
     // Empresas
     Route::get('/empresas', [ClienteAPIController::class, 'listarEmpresas']);
@@ -401,12 +406,12 @@ Route::middleware(['auth:sanctum', 'role.permission:empresa', 'subscription.chec
     Route::get('/dashboard', [EmpresaAPIController::class, 'dashboard']);
     Route::get('/visibilidade', [\App\Http\Controllers\EventoEmpresaController::class, 'resumo']);
     Route::get('/visitas', [\App\Http\Controllers\VisitasEmpresaController::class, 'resumo']);
-    Route::get('/pedidos', [\App\Http\Controllers\PedidoController::class, 'daLoja']);
-    Route::patch('/pedidos/{id}/status', [\App\Http\Controllers\PedidoController::class, 'mudarStatus'])->whereNumber('id');
+    Route::get('/pedidos', [\App\Http\Controllers\PedidoController::class, 'daLoja'])->middleware('recurso:pedidos');
+    Route::patch('/pedidos/{id}/status', [\App\Http\Controllers\PedidoController::class, 'mudarStatus'])->whereNumber('id')->middleware('recurso:pedidos');
     Route::get('/horarios', [\App\Http\Controllers\EmpresaAgendaController::class, 'horarios']);
     Route::put('/horarios', [\App\Http\Controllers\EmpresaAgendaController::class, 'salvarHorarios']);
-    Route::get('/agenda', [\App\Http\Controllers\EmpresaAgendaController::class, 'agenda']);
-    Route::get('/servicos', [\App\Http\Controllers\EmpresaAgendaController::class, 'servicos']);
+    Route::get('/agenda', [\App\Http\Controllers\EmpresaAgendaController::class, 'agenda'])->middleware('recurso:agenda');
+    Route::get('/servicos', [\App\Http\Controllers\EmpresaAgendaController::class, 'servicos'])->middleware('recurso:agenda');
 
     // Perfil da empresa
     Route::get('/perfil', [EmpresaAPIController::class, 'meuPerfil']);

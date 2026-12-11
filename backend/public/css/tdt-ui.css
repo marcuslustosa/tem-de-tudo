@@ -3885,8 +3885,8 @@ body[data-page="vincular_empresa"] { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .tdt-modal-dialog.tdt-atalho__folha { animation: none; } }
 
 /* Logo Winvo: troca a versao conforme o tema ou o fundo */
-.winvo-marca { display: inline-block; flex: 0 0 auto; aspect-ratio: 2127 / 1419; max-width: 100%; background: url(/img/winvo-claro.svg?v=pc1) center / contain no-repeat; }
-[data-theme="dark"] .winvo-marca { background-image: url(/img/winvo-escuro.svg?v=pc1); }
+.winvo-marca { display: inline-block; flex: 0 0 auto; aspect-ratio: 2127 / 1419; max-width: 100%; background: url(/img/winvo-claro.svg?v=pc2) center / contain no-repeat; }
+[data-theme="dark"] .winvo-marca { background-image: url(/img/winvo-escuro.svg?v=pc2); }
 
 /* Identidade Winvo: uma cor so, cartoes e menu acompanham o tema claro ou escuro */
 .ap-hero, .tdt-hero, .ap-qr { color: var(--text); border: 1px solid var(--border); }
@@ -3925,7 +3925,7 @@ body[data-page="vincular_empresa"] { background: var(--bg); }
 .ap-auth__brand > * { z-index: 1; }
 .ap-auth__brand::after {
   content: ""; position: absolute; right: 48px; top: 72px; width: 280px; height: 280px;
-  background: url(/img/winvo-anel.svg?v=pc1) center / contain no-repeat; pointer-events: none;
+  background: url(/img/winvo-anel.svg?v=pc2) center / contain no-repeat; pointer-events: none;
 }
 @media (max-width: 999px) { .ap-auth__brand::after { right: 20px; top: 20px; width: 84px; height: 84px; } }
 
@@ -4183,7 +4183,7 @@ body.ap-authbody::before {
   background-size: 96px 96px;
 }
 .ap-auth__brand { background: transparent; border: 0; color: #fff; }
-.ap-auth__brand .winvo-marca { background-image: url(/img/winvo-branco.svg?v=pc1) !important; }
+.ap-auth__brand .winvo-marca { background-image: url(/img/winvo-branco.svg?v=pc2) !important; }
 .ap-auth__claim h1, .ap-auth__logo, .ap-auth__proof b { color: #fff; }
 .ap-auth__claim p, .ap-auth__proof span { color: rgba(255, 255, 255, 0.84); }
 .ap-auth__brand::after { opacity: 0.9; }
@@ -4245,7 +4245,7 @@ h1, h2, h3, .ap-top__hi, .tdt-appbar__hello, .ap-hero__value, .ap-sec__title, .a
   body[data-page="tickets_admin_master"] > header a, body[data-page="tickets_admin_master"] > header button {
     background: rgba(255, 255, 255, 0.18) !important; border-color: transparent !important; border-radius: 999px;
   }
-  .admin-header .winvo-marca { background-image: url(/img/winvo-branco.svg?v=pc1) !important; }
+  .admin-header .winvo-marca { background-image: url(/img/winvo-branco.svg?v=pc2) !important; }
   .admin-header a:has(.winvo-marca) { background: transparent !important; }
 }
 
@@ -4356,8 +4356,8 @@ h1, h2, h3, h4, .ap-sec__title, .tdt-section__title, .tdt-hero__title, .ap-auth_
 .tdt-appbar__sub, .ap-top__sub { color: var(--text-muted) !important; font-size: 12.5px !important; }
 .admin-header, .admin-header *, body[data-page="configuracoes_admin"] > header *, body[data-page="tickets_admin_master"] > header * { color: var(--text) !important; }
 .admin-header a, .admin-header button { background: transparent !important; }
-.admin-header .winvo-marca { background-image: url(/img/winvo-claro.svg?v=pc1) !important; }
-[data-theme="dark"] .admin-header .winvo-marca { background-image: url(/img/winvo-branco.svg?v=pc1) !important; }
+.admin-header .winvo-marca { background-image: url(/img/winvo-claro.svg?v=pc2) !important; }
+[data-theme="dark"] .admin-header .winvo-marca { background-image: url(/img/winvo-branco.svg?v=pc2) !important; }
 .tdt-appbar .ap-iconbtn, .tdt-appbar .tdt-icon-btn, .ap-top .ap-iconbtn, .ap-top .ap-top__back, .profile-appbar__btn {
   width: 40px; height: 40px; border-radius: 12px !important; background: transparent !important; border: 0 !important; color: var(--text-muted) !important;
 }
@@ -4424,8 +4424,8 @@ body[data-page="meus_pontos"] .ap-hero, body[data-page="meus_pontos"] .ap-quick 
 body.ap-authbody { background: var(--surface) !important; background-image: none !important; }
 body.ap-authbody::before { display: none !important; }
 .ap-auth__brand { background: var(--surface) !important; color: var(--text) !important; border: 0 !important; }
-.ap-auth__brand .winvo-marca { background-image: url(/img/winvo-claro.svg?v=pc1) !important; }
-[data-theme="dark"] .ap-auth__brand .winvo-marca { background-image: url(/img/winvo-branco.svg?v=pc1) !important; }
+.ap-auth__brand .winvo-marca { background-image: url(/img/winvo-claro.svg?v=pc2) !important; }
+[data-theme="dark"] .ap-auth__brand .winvo-marca { background-image: url(/img/winvo-branco.svg?v=pc2) !important; }
 .ap-auth__claim h1, .ap-auth__logo { color: var(--text) !important; }
 .ap-auth__claim p { color: var(--text-muted) !important; }
 .ap-auth__brand::after { display: none !important; }

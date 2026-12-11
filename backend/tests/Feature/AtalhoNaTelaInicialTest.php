@@ -37,7 +37,7 @@ class AtalhoNaTelaInicialTest extends TestCase
         $this->assertSame('standalone', $manifest['display']);
         $this->assertFileExists(public_path(ltrim($manifest['start_url'], '/')));
         $this->assertSame('#7022e8', $manifest['theme_color']);
-        $this->assertSame('#0d0d11', $manifest['background_color']);
+        $this->assertSame('#ffffff', $manifest['background_color']);
         $this->assertArrayNotHasKey('share_target', $manifest);
         $this->assertArrayNotHasKey('shortcuts', $manifest);
 

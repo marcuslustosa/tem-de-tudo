@@ -634,6 +634,11 @@ class AuthController extends Controller
         switch ($perfil) {
             case 'cliente':
                 return array_merge($baseRules, [
+                    'name' => ['required', 'string', 'max:255', function ($atributo, $valor, $falhar) {
+                        if (count(preg_split('/\s+/u', trim((string) $valor))) < 2) {
+                            $falhar('Informe seu nome completo (nome e sobrenome).');
+                        }
+                    }],
                     'telefone' => 'nullable|string|max:20',
                     'data_nascimento' => 'nullable|date|before:today',
                 ]);

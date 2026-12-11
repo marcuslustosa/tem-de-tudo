@@ -12,7 +12,7 @@
   const token = () => localStorage.getItem(TOKEN) || '';
   const STATUS_PEDIDO = { recebido: 'Recebido', preparando: 'Em preparo', pronto: 'Pronto', entregue: 'Entregue', cancelado: 'Cancelado' };
   const ACAO_PEDIDO = { preparando: 'Começar preparo', pronto: 'Marcar pronto', entregue: 'Entregue', cancelado: 'Cancelar' };
-  const S = { view: (location.hash || '#dash').slice(1), empresa: null, cache: {} };
+  const S = { view: (location.hash || '#dash').slice(1), empresa: null, cache: {}, recursos: { pedidos: false, agenda: false } };
 
   const hojeLocal = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const semEndereco = (v) => (/^n[aã]o informado$/i.test(v || '') ? '' : v);
@@ -43,9 +43,9 @@
   // Loja só de serviço não vê Pedidos até cadastrar algum produto.
   const semPedidos = () => soServico() && !S.empresa?.tem_produtos;
   function itens() {
-    const lista = ITENS.filter(([k]) => !(k === 'ped' && semPedidos())).map(([k, i, l]) => [k, i, k === 'menu' ? catalogo() : l]);
-    if (!soServico()) return lista;
+    const lista = ITENS.filter(([k]) => !((k === 'ped' && (semPedidos() || !S.recursos.pedidos)) || (k === 'agenda' && !S.recursos.agenda))).map(([k, i, l]) => [k, i, k === 'menu' ? catalogo() : l]);
     const agenda = lista.find(([k]) => k === 'agenda');
+    if (!soServico() || !agenda) return lista;
     const resto = lista.filter((x) => x !== agenda);
     resto.splice(resto.findIndex(([k]) => k === 'menu'), 0, agenda);
     return resto;
@@ -75,6 +75,22 @@
     return `<form id="fH" class="box"><h3>Horário de funcionamento</h3><p class="lead">Aparece na página da loja no app, com o aviso de aberto ou fechado. Se fecha no meio do dia, use o segundo horário (ex.: 11:00 às 15:00 e 18:00 às 23:00).</p><div class="hgrid"><span></span><small>Abre</small><small>Fecha</small><small>Abre de novo</small><small>Fecha</small>${linhas}</div><button class="btn" style="max-width:240px;margin-top:12px">Salvar horários</button></form>`;
   }
 
+  const sem = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const POR_PAGINA = 20;
+  function aplicarBuscaCli() {
+    const termo = sem($('#bCli')?.value).trim();
+    const limite = S.cliLimite || POR_PAGINA;
+    let achados = 0;
+    document.querySelectorAll('tr[data-busca]').forEach((tr) => {
+      const bate = !termo || tr.dataset.busca.includes(termo);
+      if (bate) achados += 1;
+      tr.style.display = bate && achados <= limite ? '' : 'none';
+    });
+    const mais = $('#maisCli');
+    if (mais) { mais.style.display = achados > limite ? '' : 'none'; mais.textContent = `Mostrar mais (${achados - limite})`; }
+    const vazio = $('#vazioCli');
+    if (vazio) vazio.style.display = achados ? 'none' : '';
+  }
   const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '—');
   const diaMes = (iso) => (iso ? String(iso).slice(5, 10).split('-').reverse().join('/') : '—');
   function relativo(iso) {
@@ -127,7 +143,7 @@
 
   const SECOES = {
     async dash() {
-      const [vis, cli, aval, ped] = await Promise.all([carregar('vis', '/empresa/visitas'), todosOsClientes(), carregar('aval', '/empresa/avaliacoes'), carregar('ped', '/empresa/pedidos?filtro=abertos')]);
+      const [vis, cli, aval, ped] = await Promise.all([carregar('vis', '/empresa/visitas'), todosOsClientes(), carregar('aval', '/empresa/avaliacoes'), S.recursos.pedidos ? carregar('ped', '/empresa/pedidos?filtro=abertos') : null]);
       const dias = vis?.dias || [];
       const nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
       const mx = Math.max(1, ...dias.map((d) => d.visitas));
@@ -140,7 +156,7 @@
   <div class="kp"><div><small>Visitas na semana</small><b>${vis?.visitas_semana ?? 0}</b></div><div><small>Clientes no clube</small><b>${cli?.total ?? clientes.length}</b></div><div><small>Prêmios resgatados</small><b>${resgatados}</b></div><div><small>Nota média</small><b>${avg} ★</b></div></div>
   <div class="g2"><div class="box"><h3>Visitas por dia</h3><div class="vb">${dias.map((d) => `<div><small>${d.visitas}</small><i style="height:${(d.visitas / mx) * 110}px"></i>${nomes[new Date(d.data + 'T12:00:00').getDay()]}</div>`).join('')}</div></div>
   <div class="box"><h3>Últimas avaliações</h3>${itens.slice(0, 4).map((x) => `<div style="padding:6px 0;border-bottom:1px solid light-dark(#f4f1f9,#251f2e);font-size:13.5px"><b>${esc(x.cliente?.nome || 'Cliente')}</b> <span style="color:var(--o)">${'★'.repeat(x.estrelas || 0)}</span><br><span style="color:var(--mut)">${esc(x.comentario || '')}</span></div>`).join('') || '<p class="vazio">Nenhuma avaliação ainda.</p>'}</div></div>
-  ${semPedidos() ? `<a class="box" href="#agenda" style="display:block;background:var(--g);color:#fff;border:0;text-decoration:none"><h3>Agenda e serviços</h3><p style="margin:0;font-size:14px;opacity:.9">Cadastre seus serviços e veja os próximos agendamentos.</p></a>` : `<a class="box" href="#ped" style="display:block;background:var(--g);color:#fff;border:0;text-decoration:none"><h3>${abertos ? `${abertos} pedido(s) em andamento` : `Pedidos pelo app`}</h3><p style="margin:0;font-size:14px;opacity:.9">${abertos ? 'Toque para preparar e avisar o cliente quando estiver pronto.' : 'Quando um cliente pedir pelo app, o pedido aparece aqui.'}</p></a>`}`;
+  ${!S.recursos.pedidos && !S.recursos.agenda ? '' : semPedidos() ? `<a class="box" href="#agenda" style="display:block;background:var(--g);color:#fff;border:0;text-decoration:none"><h3>Agenda e serviços</h3><p style="margin:0;font-size:14px;opacity:.9">Cadastre seus serviços e veja os próximos agendamentos.</p></a>` : `<a class="box" href="#ped" style="display:block;background:var(--g);color:#fff;border:0;text-decoration:none"><h3>${abertos ? `${abertos} pedido(s) em andamento` : `Pedidos pelo app`}</h3><p style="margin:0;font-size:14px;opacity:.9">${abertos ? 'Toque para preparar e avisar o cliente quando estiver pronto.' : 'Quando um cliente pedir pelo app, o pedido aparece aqui.'}</p></a>`}`;
     },
 
     async camp() {
@@ -164,7 +180,7 @@
       if (!cartoes.length) return `<h2>Ler QR do cliente</h2><p class="lead">Para dar pontos, crie primeiro o seu cartão fidelidade.</p><a class="btn" href="#fid" style="display:inline-grid;place-items:center;text-decoration:none;max-width:280px">Criar cartão fidelidade</a>`;
       return `<h2>Ler QR do cliente</h2><p class="lead">Leia o "Meu QR Code" do cliente para dar o ponto da visita.</p>
   ${boxPontos(cartoes, cli?.data || [])}
-  <form id="fR" class="box"><h3>Sem câmera?</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Cole o código que aparece no "Meu QR Code" do cliente.</p><label class="fl">Código do cliente<input id="r1" required autocomplete="off"></label><button class="btn w">Dar 1 ponto</button></form>`;
+  <form id="fR" class="box"><h3>Sem câmera?</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Cole o código que aparece no "Meu QR Code" do cliente.</p><label class="fl">Código do cliente<input id="r1" required autocomplete="off"></label><button class="btn w">Abrir cliente</button></form>`;
     },
 
     async fid() {
@@ -208,10 +224,11 @@
     },
 
     async cli() {
+      S.cliLimite = POR_PAGINA;
       const cli = await todosOsClientes();
       const lista = cli?.data || [];
       const wa = (t) => String(t || '').replace(/\D/g, '');
-      return `<h2>Clientes</h2><p class="lead">${cli?.total ?? lista.length} clientes no clube. Toque no nome para ver a ficha.</p><div class="box">${lista.length > 8 ? '<label class="fl" style="margin-top:0">Buscar cliente<input id="bCli" type="search" placeholder="Nome, e-mail ou telefone" autocomplete="off"></label>' : ''}<table class="tb"><thead><tr><th>Cliente</th><th style="text-align:right">Pontos</th><th>Aniversário</th><th>Última visita</th><th></th></tr></thead><tbody>${lista.map((c) => `<tr data-busca="${esc([c.nome, c.email, c.telefone].join(' ').toLowerCase())}"><td><a href="#cliente/${Number(c.id)}" style="color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--r);text-underline-offset:3px">${esc(c.nome)}</a></td><td class="n" data-l="Pontos:">${Number(c.pontos_atuais || 0)}</td><td data-l="Aniversário:">${diaMes(c.data_nascimento)}</td><td data-l="Última visita:">${relativo(c.ultima_visita)}</td><td>${wa(c.telefone) ? `<a class="mini-btn" href="https://wa.me/55${wa(c.telefone).replace(/^55/, '')}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">WhatsApp</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--mut)">Nenhum cliente ainda. Imprima o QR do balcão para começar.</td></tr>'}</tbody></table></div>`;
+      return `<h2>Clientes</h2><p class="lead">${cli?.total ?? lista.length} clientes no clube. Toque no nome para ver a ficha.</p><div class="box"><label class="fl" style="margin-top:0">Buscar cliente<input id="bCli" type="search" placeholder="Nome completo, e-mail ou telefone" autocomplete="off"></label><table class="tb"><thead><tr><th>Cliente</th><th>E-mail</th><th>Telefone</th><th>Nascimento</th><th style="text-align:right">Pontos</th><th>Última visita</th><th></th></tr></thead><tbody>${lista.map((c, i) => `<tr data-busca="${esc(sem([c.nome, c.email, c.telefone].join(' ')))}" style="${i >= POR_PAGINA ? 'display:none' : ''}"><td><a href="#cliente/${Number(c.id)}" style="color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--r);text-underline-offset:3px">${esc(c.nome)}</a></td><td data-l="E-mail:" style="word-break:break-all">${esc(c.email || '—')}</td><td data-l="Telefone:">${esc(c.telefone || '—')}</td><td data-l="Nascimento:">${dataBr(c.data_nascimento)}</td><td class="n" data-l="Pontos:">${Number(c.pontos_atuais || 0)}</td><td data-l="Última visita:">${relativo(c.ultima_visita)}</td><td><div class="acoes"><a class="mini-btn" href="#cliente/${Number(c.id)}" style="display:inline-grid;place-items:center;text-decoration:none">Abrir</a>${wa(c.telefone) ? `<a class="mini-btn" href="https://wa.me/55${wa(c.telefone).replace(/^55/, '')}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">WhatsApp</a>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="7" style="color:var(--mut)">Nenhum cliente ainda. Imprima o QR do balcão para começar.</td></tr>'}</tbody></table><p id="vazioCli" class="vazio" style="display:none">Nenhum cliente encontrado.</p><button type="button" class="btn w" id="maisCli" style="${lista.length > POR_PAGINA ? '' : 'display:none'};margin-top:12px">Mostrar mais (${Math.max(0, lista.length - POR_PAGINA)})</button></div>`;
     },
 
     async cliente() {
@@ -225,8 +242,8 @@
       const tipo = { earned: 'Ponto', redeemed: 'Prêmio entregue', adjusted: 'Ajuste' };
       return `${voltar}<h2>${esc(c.nome)}</h2><p class="lead">No clube desde ${dataBr(c.data_vinculo)} · última visita: ${relativo(c.ultima_visita)}</p>
   <div class="kp"><div><small>Pontos no cartão</small><b>${(c.cartoes || []).reduce((t, k) => t + Number(k.pontos || 0), 0)}</b></div><div><small>Pontos já ganhos</small><b>${Number(c.total_pontos_distribuidos || 0)}</b></div><div><small>Prêmios resgatados</small><b>${Number(c.total_recompensas_resgatadas || 0)}</b></div><div><small>Promoções usadas</small><b>${Number(c.total_promocoes_resgatadas || 0)}</b></div></div>
-  <div class="g2"><div class="box"><h3>Informações do cliente</h3><table class="tb"><tbody>${linha('Nome completo', esc(c.nome))}${linha('E-mail', c.email ? `<a href="mailto:${esc(c.email)}" style="color:var(--r)">${esc(c.email)}</a>` : '')}${linha('Telefone', fone ? `<a href="tel:${esc(fone)}" style="color:var(--r)">${esc(c.telefone)}</a>` : '')}${linha('Aniversário', c.data_nascimento ? dataBr(c.data_nascimento) : '')}${linha('Notificações', c.push_ativo ? 'Ativadas' : 'Desativadas')}</tbody></table>${fone ? `<a class="btn" href="https://wa.me/55${fone.replace(/^55/, '')}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;margin-top:12px">Chamar no WhatsApp</a>` : ''}</div>
-  <div class="box"><h3>Cartão fidelidade</h3>${(c.cartoes || []).map((k) => `<div style="padding:8px 0;border-bottom:1px solid light-dark(#f4f1f9,#251f2e)"><b>${esc(k.recompensa || 'Prêmio')}</b><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><small style="color:var(--mut)">${Number(k.pontos)}/${Number(k.necessarios)} pontos${k.resgates ? ` · ${Number(k.resgates)} resgate(s)` : ''}</small><button type="button" class="mini-btn" data-ponto="${Number(c.id)}" data-cartao="${Number(k.id)}" data-nome="${esc(c.nome)}">+1 ponto</button></div><div class="mini"><i style="width:${Math.min(100, (Number(k.pontos) / Math.max(1, Number(k.necessarios))) * 100)}%"></i></div></div>`).join('') || '<p class="vazio">Nenhum cartão ativo.</p>'}</div></div>
+  <div class="g2"><div class="box"><h3>Informações do cliente</h3><table class="tb"><tbody>${linha('Nome completo', esc(c.nome))}${linha('E-mail', c.email ? `<a href="mailto:${esc(c.email)}" style="color:var(--r)">${esc(c.email)}</a>` : '')}${linha('Telefone', fone ? `<a href="tel:${esc(fone)}" style="color:var(--r)">${esc(c.telefone)}</a>` : '')}${linha('Aniversário', c.data_nascimento ? dataBr(c.data_nascimento) : '')}${linha('Notificações', c.push_ativo ? 'Ativadas' : 'Desativadas')}</tbody></table><a class="btn" href="/validar_resgate.html?modo=beneficios" style="display:grid;place-items:center;text-decoration:none;margin-top:12px">Validar promoções e bônus</a>${fone ? `<a class="btn" href="https://wa.me/55${fone.replace(/^55/, '')}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;margin-top:12px">Chamar no WhatsApp</a>` : ''}</div>
+  <div class="box"><h3>Cartão fidelidade</h3>${(c.cartoes || []).map((k) => `<div style="padding:8px 0;border-bottom:1px solid light-dark(#f4f1f9,#251f2e)"><b>${esc(k.recompensa || 'Prêmio')}</b><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><small style="color:var(--mut)">${Number(k.pontos)}/${Number(k.necessarios)} pontos${k.resgates ? ` · ${Number(k.resgates)} resgate(s)` : ''}</small><button type="button" class="btn" style="width:auto;padding:8px 14px" data-ponto="${Number(c.id)}" data-cartao="${Number(k.id)}" data-nome="${esc(c.nome)}">Registrar visita (+1 ponto)</button></div><div class="mini"><i style="width:${Math.min(100, (Number(k.pontos) / Math.max(1, Number(k.necessarios))) * 100)}%"></i></div></div>`).join('') || '<p class="vazio">Nenhum cartão ativo.</p>'}</div></div>
   <div class="box"><h3>Histórico</h3><table class="tb"><tbody>${(c.historico || []).map((h) => `<tr><td>${dataBr(h.created_at)}</td><td>${tipo[h.tipo] || esc(h.tipo)}</td><td style="color:var(--mut)">${esc(h.descricao || '')}</td></tr>`).join('') || '<tr><td style="color:var(--mut)">Nenhum movimento ainda.</td></tr>'}</tbody></table></div>`;
     },
 
@@ -264,7 +281,7 @@
     async qr() {
       const qrs = (await carregar('qrs', '/empresa/qrcodes')) || [];
       const q = qrs[0];
-      return `<h2>QR Code do balcão</h2><p class="lead">Imprima e deixe no caixa. O cliente lê com o app e entra no clube.</p><div class="g2"><div class="stand"><img src="/img/winvo-anel.svg?v=pc1" alt="" style="width:56px;border-radius:14px"><b>Ganhe pontos aqui!</b><span style="font-size:13px">Baixe o Prime Clube e leia o QR Code</span><div class="q">${q?.qr_image ? `<img class="qr" src="${esc(q.qr_image)}" alt="QR Code da loja">` : 'QR indisponível'}</div><span style="font-size:12px;opacity:.85">${esc(S.empresa.nome)} · QR exclusivo deste local</span></div>
+      return `<h2>QR Code do balcão</h2><p class="lead">Imprima e deixe no caixa. O cliente lê com o app e entra no clube.</p><div class="g2"><div class="stand"><img src="/img/winvo-anel.svg?v=pc2" alt="" style="width:56px;border-radius:14px"><b>Ganhe pontos aqui!</b><span style="font-size:13px">Baixe o Prime Clube e leia o QR Code</span><div class="q">${q?.qr_image ? `<img class="qr" src="${esc(q.qr_image)}" alt="QR Code da loja">` : 'QR indisponível'}</div><span style="font-size:12px;opacity:.85">${esc(S.empresa.nome)} · QR exclusivo deste local</span></div>
   <div class="box"><h3>Como usar</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Deixe o cartaz no caixa. O cliente lê o QR com o app e entra no clube. Para dar pontos, use "Ler QR do cliente".</p><a class="btn" href="/cartaz_loja.html" style="display:grid;place-items:center;text-decoration:none">Imprimir cartaz do balcão</a></div></div>`;
     },
   };
@@ -278,13 +295,14 @@
 
   async function renderPanel() {
     const pedido = S.view;
-    const v = SECOES[S.view] && S.view !== 'cliente' ? S.view : (/^cliente\/\d+$/.test(S.view) ? 'cliente' : 'dash');
+    const desligada = (S.view === 'ped' && !S.recursos.pedidos) || (S.view === 'agenda' && !S.recursos.agenda);
+    const v = SECOES[S.view] && S.view !== 'cliente' && !desligada ? S.view : (/^cliente\/\d+$/.test(S.view) ? 'cliente' : 'dash');
     const marcado = v === 'cliente' ? 'cli' : v;
-    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pc1" alt="Prime Clube" style="width:110px"><span>Painel do lojista</span></div>${itens().map(([k, i, l]) => `<a href="#${k}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
+    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pc2" alt="Prime Clube" style="width:110px"><span>Painel do lojista</span></div>${itens().map(([k, i, l]) => `<a href="#${k}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
   <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="/minha_conta.html">E-mail e senha</a><a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
     const rotulo = (itens().find(([k]) => k === marcado) || ITENS.find(([k]) => k === marcado) || ITENS[0])[2];
-    const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pc1" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
-    const atalhos = [['dash', 'chart', 'Painel'], semPedidos() ? ['agenda', 'bell', 'Agenda'] : ['ped', 'cart', 'Pedidos'], ['ler', 'qr', 'Ler QR'], ['cli', 'users', 'Clientes']];
+    const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pc2" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
+    const atalhos = [['dash', 'chart', 'Painel'], !S.recursos.pedidos ? ['camp', 'send', 'Campanhas'] : semPedidos() ? ['agenda', 'bell', 'Agenda'] : ['ped', 'cart', 'Pedidos'], ['ler', 'qr', 'Ler QR'], ['cli', 'users', 'Clientes']];
     const barra = `<nav class="pnav">${atalhos.map(([k, i, l]) => `<a href="#${k}" class="${k === 'ler' ? 'centro' : ''}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button type="button" data-menu ${atalhos.some(([k]) => k === marcado) ? '' : 'aria-current="page"'}>${ic('menu')}<span>Menu</span></button></nav>`;
     pn.innerHTML = menu + topo + '<div class="pm"><p class="carregando">Carregando…</p></div>' + barra;
     const html = await SECOES[v]();
@@ -513,19 +531,21 @@
     if (f.id === 'fR') {
       const consulta = await api('/empresa/clientes/qrcode/consultar', { method: 'POST', body: { qrcode: q('#r1') } });
       const dados = consulta.d?.data;
-      const cartao = dados?.cartao_fidelidade?.card;
       if (!consulta.ok || !dados?.cliente?.id) { fim(); ptoast(erroDe(consulta.d, 'Código inválido ou expirado.')); return; }
-      if (!cartao?.id) { fim(); ptoast('Crie um prêmio em Cartão fidelidade para registrar pontos.'); return; }
-      const ok = await darPonto(cartao.id, dados.cliente.id, dados.cliente.nome);
-      fim();
-      if (ok) f.reset();
+      fim(); f.reset();
+      location.hash = `#cliente/${Number(dados.cliente.id)}`;
     }
   });
 
   document.addEventListener('input', (e) => {
     if (e.target.id !== 'bCli') return;
-    const termo = e.target.value.trim().toLowerCase();
-    document.querySelectorAll('tr[data-busca]').forEach((tr) => { tr.style.display = !termo || tr.dataset.busca.includes(termo) ? '' : 'none'; });
+    S.cliLimite = POR_PAGINA;
+    aplicarBuscaCli();
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target.id !== 'maisCli') return;
+    S.cliLimite = (S.cliLimite || POR_PAGINA) + POR_PAGINA;
+    aplicarBuscaCli();
   });
 
   window.addEventListener('hashchange', () => {
@@ -560,6 +580,8 @@
     const perfil = await api('/empresa/perfil');
     if (!perfil.ok || !perfil.d?.data?.empresa) { location.replace('/dashboard_parceiro.html'); return; }
     S.empresa = perfil.d.data.empresa;
+    const rec = await api('/recursos');
+    if (rec.ok) S.recursos = { pedidos: Boolean(rec.d?.data?.pedidos), agenda: Boolean(rec.d?.data?.agenda) };
     renderPanel();
     pedirNovoAceite();
   })();

@@ -9,7 +9,7 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#0d0d11",
+  "background_color": "#ffffff",
   "theme_color": "#7022e8",
   "orientation": "portrait-primary",
   "categories": [
@@ -21,13 +21,13 @@
   "dir": "ltr",
   "icons": [
     {
-      "src": "/img/icon-192.png?v=pc1",
+      "src": "/img/icon-192.png?v=pc2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/img/icon-512.png?v=pc1",
+      "src": "/img/icon-512.png?v=pc2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

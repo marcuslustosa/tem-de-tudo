@@ -37,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'security' => \App\Http\Middleware\SecurityMiddleware::class,
             'cache.response' => \App\Http\Middleware\CacheResponse::class,
             'rate.limit' => \App\Http\Middleware\RateLimitMiddleware::class,
+            'recurso' => \App\Http\Middleware\RecursoAtivo::class,
             'security.headers' => \App\Http\Middleware\SecurityHeadersMiddleware::class,
             'subscription.check' => \App\Http\Middleware\CheckCompanySubscription::class,
             'request.logger' => \App\Http\Middleware\RequestLogger::class,

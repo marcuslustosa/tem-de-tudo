@@ -10,6 +10,7 @@ use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -318,14 +319,35 @@ class CartaoFidelidadeController extends Controller
     {
         unset($payload['imagem'], $payload['remover_imagem']);
         if ($request->hasFile('imagem')) {
+            $novo = $this->guardarFoto($request->file('imagem'));
             $this->apagarFoto($card);
-            $payload['imagem'] = $request->file('imagem')->store('cartao_fidelidade', 'public');
+            $payload['imagem'] = $novo;
         } elseif ($request->boolean('remover_imagem')) {
             $this->apagarFoto($card);
             $payload['imagem'] = null;
         }
 
         return $payload;
+    }
+
+    private function guardarFoto(\Illuminate\Http\UploadedFile $arquivo): string
+    {
+        $config = config('filesystems.disks.public');
+        try {
+            $caminho = Storage::build(array_merge($config, ['throw' => true]))->putFile('cartao_fidelidade', $arquivo);
+        } catch (\Throwable $e) {
+            Log::error('Falha ao guardar a foto do cartão fidelidade', ['erro' => $e->getMessage()]);
+            $caminho = false;
+        }
+
+        if (! is_string($caminho) || $caminho === '') {
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(response()->json([
+                'success' => false,
+                'message' => 'Não foi possível guardar a foto agora. Tente de novo em instantes.',
+            ], 503));
+        }
+
+        return $caminho;
     }
 
     private function apagarFoto(?CartaoFidelidade $card): void

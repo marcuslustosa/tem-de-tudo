@@ -54,6 +54,25 @@ class FichaDoClienteEFotoDoCartaoTest extends TestCase
         $this->assertNull($this->withToken($token)->getJson("/api/empresa/cartao-fidelidade/{$id}")->json('data.imagem_url'));
     }
 
+    public function test_falha_ao_guardar_a_foto_avisa_e_mantem_a_foto_anterior(): void
+    {
+        Storage::fake('public');
+        [, $token] = $this->loja();
+        $id = (int) $this->withToken($token)->post('/api/empresa/cartao-fidelidade', [
+            'titulo' => 'Cartão', 'recompensa_descricao' => 'Pizza grátis', 'pontos_necessarios' => 10,
+            'imagem' => UploadedFile::fake()->image('c.jpg', 1200, 600),
+        ], ['Accept' => 'application/json'])->assertCreated()->json('data.id');
+        $antes = $this->withToken($token)->getJson("/api/empresa/cartao-fidelidade/{$id}")->json('data.imagem_url');
+
+        config(['filesystems.disks.public.root' => __FILE__]);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->post("/api/empresa/cartao-fidelidade/{$id}", [
+            '_method' => 'PUT', 'imagem' => UploadedFile::fake()->image('d.jpg', 1200, 600),
+        ], ['Accept' => 'application/json'])->assertStatus(503)->assertJsonPath('success', false);
+
+        $this->assertSame($antes, $this->withToken($token)->getJson("/api/empresa/cartao-fidelidade/{$id}")->json('data.imagem_url'));
+    }
+
     public function test_ficha_do_cliente_traz_contato_pontos_e_historico(): void
     {
         [$empresa, $token] = $this->loja();

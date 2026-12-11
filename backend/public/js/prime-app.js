@@ -21,7 +21,7 @@ const TOKEN = 'tem_de_tudo_token';
 const USUARIO = 'tem_de_tudo_user';
 const S = {
   view: 'splash', arg: '', user: null, lojas: [], destaque: [], prog: {}, promos: [], ntf: [], cats: null, banners: [],
-  loja: {}, q: '', cat: '', resultados: null, coords: null, tab: null,
+  loja: {}, q: '', cat: '', resultados: null, coords: null, tab: null, recursos: { pedidos: false, agenda: false },
   fav: JSON.parse(localStorage.getItem('prime_fav') || '[]'),
   cart: JSON.parse(localStorage.getItem('prime_cart') || '{"empresa":null,"itens":[]}'),
 };
@@ -98,12 +98,12 @@ async function atualizarSeAntigo() {
 function logoDe(p) {
   return imagem(p.logo, `<span class="ini">${iniciais(p.nome)}</span>`);
 }
-const hdr = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pc1" alt="Prime Clube"><div class="hi">Olá,<b>${esc((S.user?.name || 'Cliente').split(' ')[0])}</b></div><button class="kb" data-go="msgs" aria-label="Notificações">${ic('bell')}${naoLidas() ? `<span class="bd">${naoLidas()}</span>` : ''}</button><button class="kb" data-go="perfil" aria-label="Menu">${ic('dots')}</button></div>`;
+const hdr = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pc2" alt="Prime Clube"><div class="hi">Olá,<b>${esc((S.user?.name || 'Cliente').split(' ')[0])}</b></div><button class="kb" data-go="msgs" aria-label="Notificações">${ic('bell')}${naoLidas() ? `<span class="bd">${naoLidas()}</span>` : ''}</button><button class="kb" data-go="perfil" aria-label="Menu">${ic('dots')}</button></div>`;
 function nav() {
   const t = [['home', 'home', 'Início'], ['lojas', 'bag', 'Promoções'], ['msgs', 'mail', 'Notificações'], ['busca', 'srch', 'Buscar'], ['perfil', '', 'Meu perfil']];
   const un = naoLidas();
   const atual = S.view === 'loja' || S.view === 'promo' ? '' : S.view;
-  return `<nav class="nav"><div class="nbrand"><img src="/img/winvo-claro.svg?v=pc1" alt="Prime Clube"></div>${t.map(([v, i, nome]) => `<button data-go="${v}" aria-label="${nome}" ${atual === v ? 'aria-current="page"' : ''}>${i ? ic(i) : `<span class="av">${esc((S.user?.name || 'C')[0].toUpperCase())}</span>`}<span class="nlb">${nome}</span>${v === 'msgs' && un ? `<span class="kb nbd" style="position:absolute;inset:0;pointer-events:none"><span class="bd" style="top:2px;right:18px">${un}</span></span>` : ''}</button>`).join('')}<div class="nqr"><button data-act="scan">${ic('qr')}<span>Ler QR Code</span></button><button data-act="myqr">${ic('qr')}<span>Meu QR Code</span></button></div></nav>`;
+  return `<nav class="nav"><div class="nbrand"><img src="/img/winvo-claro.svg?v=pc2" alt="Prime Clube"></div>${t.map(([v, i, nome]) => `<button data-go="${v}" aria-label="${nome}" ${atual === v ? 'aria-current="page"' : ''}>${i ? ic(i) : `<span class="av">${esc((S.user?.name || 'C')[0].toUpperCase())}</span>`}<span class="nlb">${nome}</span>${v === 'msgs' && un ? `<span class="kb nbd" style="position:absolute;inset:0;pointer-events:none"><span class="bd" style="top:2px;right:18px">${un}</span></span>` : ''}</button>`).join('')}<div class="nqr"><button data-act="scan">${ic('qr')}<span>Ler QR Code</span></button><button data-act="myqr">${ic('qr')}<span>Meu QR Code</span></button></div></nav>`;
 }
 function row(p, i, vinculada = true) {
   const pg = pontosDe(p.id);
@@ -122,14 +122,14 @@ function anuncio() {
 /* ---------- telas ---------- */
 const V = {};
 V.splash = () => `<div class="spl">
- <img class="lgo" src="/img/winvo-branco.svg?v=pc1" alt="Prime Clube"><div class="sub">Vantagens nos comércios perto de você</div>
+ <img class="lgo" src="/img/winvo-branco.svg?v=pc2" alt="Prime Clube"><div class="sub">Vantagens nos comércios perto de você</div>
  <button class="b fb" data-act="fb">${ic('fb')} Entrar com Facebook</button><div class="ou">ou</div>
  <button class="b wt" data-go="cad">Criar uma conta</button><div class="ou">ou</div>
  <button class="b wt" data-go="login">Já sou cadastrado</button>
  <a href="/criar_conta.html" style="margin-top:22px;color:#fff;opacity:.85;font-size:12.5px">Tem um comércio? Cadastre sua loja</a></div>`;
-const ptopLogo = () => `<div class="ptop"><button class="kb" data-go="splash" aria-label="Voltar">${ic('back')}</button><img src="/img/winvo-claro.svg?v=pc1" alt="Prime Clube" style="width:72px"><span style="width:40px"></span></div>`;
+const ptopLogo = () => `<div class="ptop"><button class="kb" data-go="splash" aria-label="Voltar">${ic('back')}</button><img src="/img/winvo-claro.svg?v=pc2" alt="Prime Clube" style="width:72px"><span style="width:40px"></span></div>`;
 V.cad = () => ptopLogo() + `<div class="body"><form class="frm" id="fCad"><h2>Cadastro rápido</h2><p>Leva menos de 1 minuto.</p>
- <label class="fl">Nome<input id="cn" required autocomplete="name"></label>
+ <label class="fl">Nome completo<input id="cn" required autocomplete="name" placeholder="Nome e sobrenome" pattern="\S+(\s+\S+)+" title="Informe nome e sobrenome"></label>
  <label class="fl">Celular (WhatsApp)<input id="ct" required inputmode="tel" placeholder="(11) 9 0000-0000"></label>
  <label class="fl">E-mail<input id="ce" type="email" required autocomplete="email"></label>
  <label class="fl">Data de nascimento<input id="cd" type="date"></label>
@@ -168,7 +168,7 @@ V.lojas = () => {
 V.busca = () => {
   const l = S.resultados;
   const cats = S.cats || [];
-  return `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pc1" alt=""><div class="hi">Buscar<b>novo comércio</b></div></div>
+  return `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pc2" alt=""><div class="hi">Buscar<b>novo comércio</b></div></div>
  <label class="srch">${ic('srch')}<input id="q" placeholder="Digite o nome ou código do comércio" value="${esc(S.q)}" aria-label="Buscar comércio" enterkeyhint="search"></label>
  <div class="body">${l ? `<div style="padding:0 18px 4px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">${esc(S.catNome || 'Resultados')}</b><button data-cat="" style="color:var(--o);font-size:13px;font-weight:600">Limpar</button></div><div class="lst">${l.map((p, i) => row(p, i + 10, S.lojas.some((x) => Number(x.id) === Number(p.id)))).join('') || '<p class="empty">Nenhum comércio encontrado.</p>'}</div>`
     : `<div class="cats">${cats.map((c) => `<button class="cat" data-cat="${esc(c.slug)}" data-catnome="${esc(c.name)}"><span class="im"><img src="/img/categorias/${esc(c.slug)}.svg?v=2" alt="" loading="lazy"></span>${esc(c.name)}</button>`).join('') || '<p class="carregando">Carregando categorias…</p>'}</div>`}</div>` + nav();
@@ -267,7 +267,7 @@ V.loja = () => {
   const catalogo = L.vitrine?.catalogo || 'Cardápio';
   const secoes = secoesDoCardapio(L.produtos.filter((x) => x.tipo !== 'servico'), L.secoes, catalogo);
   const servicos = L.produtos.filter((x) => x.tipo === 'servico');
-  const tabs = ['Promoções', ...(secoes.length ? [catalogo] : []), ...(servicos.length ? ['Serviços'] : []), 'Avaliações'];
+  const tabs = ['Promoções', ...(secoes.length ? [catalogo] : []), ...(servicos.length && S.recursos.agenda ? ['Serviços'] : []), 'Avaliações'];
   const t = S.tab && tabs.includes(S.tab) ? S.tab : 'Promoções';
   const cn = S.cart.empresa === p.id ? S.cart.itens.reduce((a, c) => a + c.q, 0) : 0;
   const vinculada = S.lojas.some((x) => Number(x.id) === Number(p.id));
@@ -296,11 +296,11 @@ V.loja = () => {
   } else {
     inner = (secoes.length > 1 ? `<div class="secs">${secoes.map(([nome], i) => `<button class="chip" data-sec="${i}">${esc(nome)}</button>`).join('')}</div>` : '')
       + secoes.map(([nome, itens], i) => `<h3 class="sec" id="sec${i}">${esc(nome)}</h3>` + itens.map((x) => { const k = 'p' + x.id; return `<div class="prod"><button class="ph" data-add="${Number(x.id)}" aria-label="Adicionar ${esc(x.nome)}">${imagem(x.imagem, quadro(slug))}</button><button class="tx" data-add="${Number(x.id)}" style="text-align:left"><b>${esc(x.nome)}</b><small>${esc(x.descricao || '')}</small><span class="pr">${brl(x.preco)}</span></button><button class="hrt ${S.fav.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favoritar">${ic('heart')}</button></div>`; }).join('')).join('')
-      + `<p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);padding:10px 16px">Toque no produto para adicionar ao carrinho.</p>`;
+      + (S.recursos.pedidos ? `<p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);padding:10px 16px">Toque no produto para adicionar ao carrinho.</p>` : '');
   }
   const capas = [p.banner, ...L.promos.map((x) => x.imagem_url)].filter(imgOk).slice(0, 3);
   const slides = capas.length ? capas.map((u) => `<img src="${esc(u)}" alt="">`) : [faixa(slug)];
-  return `<div class="ltop"><div style="display:flex;gap:8px"><button class="kb" data-act="back" aria-label="Voltar">${ic('back')}</button>${secoes.length || cn ? `<button class="kb o" data-act="cart" aria-label="Carrinho">${ic('cart')}${cn ? `<span class="bd">${cn}</span>` : ''}</button>` : ''}</div><span class="rt">${ic('star')}${Number(p.avaliacao_media || 0).toFixed(1)}</span></div>
+  return `<div class="ltop"><div style="display:flex;gap:8px"><button class="kb" data-act="back" aria-label="Voltar">${ic('back')}</button>${S.recursos.pedidos && (secoes.length || cn) ? `<button class="kb o" data-act="cart" aria-label="Carrinho">${ic('cart')}${cn ? `<span class="bd">${cn}</span>` : ''}</button>` : ''}</div><span class="rt">${ic('star')}${Number(p.avaliacao_media || 0).toFixed(1)}</span></div>
  <div class="body"><div class="cov"><div class="sl" id="sl">${slides.join('')}</div><div class="logo">${logoDe(p)}</div><div class="dots" id="dots">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
  <div class="lnm"><h2>${esc(p.nome)}</h2>${p.descricao ? `<p class="bio" data-act="bio">${esc(p.descricao)}</p>` : ''}${telefoneDe(p) || enderecoDe(p) ? `<div class="ctt">${telefoneDe(p) ? `<button data-act="tel">${ic('phone')}${esc(telefoneDe(p))}</button>` : ''}${enderecoDe(p) ? `<button data-act="map">${ic('pin')}${esc(enderecoDe(p))}</button>` : ''}</div>` : ''}${horarioDe(p)}${deliveryDe(p)}</div>
  <div class="tabs" role="tablist">${tabs.map((x) => `<button role="tab" data-tab="${esc(x)}" aria-selected="${x === t}">${esc(x)}</button>`).join('')}</div><div class="tabc">${inner}</div><div style="height:12px"></div></div>
@@ -321,7 +321,7 @@ V.promo = () => {
  <div style="padding:0 18px 18px"><button class="btn" data-act="myqr">Usar no balcão</button><p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);text-align:center;margin-top:8px">Mostre seu QR Code no caixa para validar.</p></div></div>` + nav();
 };
 
-V.msgs = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pc1" alt=""><div class="hi">Suas<b>Notificações</b></div></div><div class="body">${S.ntf.map((n) => {
+V.msgs = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pc2" alt=""><div class="hi">Suas<b>Notificações</b></div></div><div class="body">${S.ntf.map((n) => {
   const img = n.payload?.imagem;
   return `<button class="msg ${n.read_at ? '' : 'un'}" data-ntf="${Number(n.id)}"><span class="th">${imgOk(img) ? `<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : faixa('oferta')}</span><span><b>${esc(n.title)}</b><small>${esc(n.message || '')}</small></span></button>`;
 }).join('') || '<p class="empty">Sem notificações por enquanto.</p>'}</div>` + nav();
@@ -332,7 +332,7 @@ V.perfil = () => {
   return `<div class="pfh"><span class="a">${esc((u.name || 'C')[0].toUpperCase())}</span><div><h3 style="font-size:20px">${esc(u.name || '')}</h3><small>${esc(u.email || '')}</small></div></div>
  <div class="body"><div class="card o"><h4>${ic('gift')} Bônus de aniversário</h4><small>${niver ? `Seu aniversário: ${niver.split('-').reverse().slice(0, 2).join('/')}. No mês, os parceiros liberam presentes.` : 'Informe sua data de nascimento para ganhar presentes no seu mês.'}</small></div>
  <div class="card"><h4>Meus pontos</h4>${S.lojas.map((p) => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px"><span>${esc(p.nome)}</span><b>${pontosDe(p.id)?.current_points ?? p.meus_pontos ?? 0} pts</b></div>`).join('') || '<small>Entre no clube de uma loja para começar.</small>'}</div>
- <button class="mi" data-act="myqr">${ic('qr')}Meu QR Code</button><button class="mi" data-go="msgs">${ic('bell')}Notificações</button><button class="mi" data-go="pedidos">${ic('cart')}Meus pedidos</button><button class="mi" data-go="agendamentos">${ic('cake')}Meus agendamentos</button><button class="mi" data-go="hist">${ic('chart')}Histórico de pontos</button><button class="mi" data-act="favs">${ic('heart')}Favoritos (${S.fav.length})</button>
+ <button class="mi" data-act="myqr">${ic('qr')}Meu QR Code</button><button class="mi" data-go="msgs">${ic('bell')}Notificações</button>${S.recursos.pedidos ? `<button class="mi" data-go="pedidos">${ic('cart')}Meus pedidos</button>` : ''}${S.recursos.agenda ? `<button class="mi" data-go="agendamentos">${ic('cake')}Meus agendamentos</button>` : ''}<button class="mi" data-go="hist">${ic('chart')}Histórico de pontos</button><button class="mi" data-act="favs">${ic('heart')}Favoritos (${S.fav.length})</button>
  <label class="mi" style="cursor:default">${ic('cake')}<span style="flex:1">Aniversário</span><input type="date" id="niv" value="${esc(niver)}" ${niver ? 'disabled' : ''} style="font:14px Poppins;border:1px solid light-dark(#ebe6f4,#2e2738);border-radius:8px;padding:4px"></label>
  <button class="mi" data-act="passos">${ic('bell')}Notificações, localização e tela inicial</button>
  <button class="mi" data-tdt-theme-toggle>${ic('user')}Tema claro ou escuro</button>
@@ -570,7 +570,8 @@ async function rota() {
   const publicas = ['splash', 'cad', 'login'];
   if (!token() && !publicas.includes(v)) { S.view = 'splash'; render(); return; }
   if (token() && publicas.includes(v)) { location.replace('#home'); return; }
-  S.view = V[v] ? v : (token() ? 'home' : 'splash');
+  const desligada = (v === 'pedidos' && !S.recursos.pedidos) || (v === 'agendamentos' && !S.recursos.agenda);
+  S.view = V[v] && !desligada ? v : (token() ? 'home' : 'splash');
   S.arg = arg;
   closeLayers();
   render();
@@ -718,6 +719,7 @@ scr.addEventListener('click', async (e) => {
     return;
   }
   if (D.add) {
+    if (!S.recursos.pedidos) return;
     const L = S.loja[S.arg]; const x = L?.produtos.find((p) => Number(p.id) === Number(D.add));
     if (!x) return;
     if (S.cart.empresa && S.cart.empresa !== L.info.id) { if (!confirm('Seu carrinho tem itens de outra loja. Começar um novo carrinho?')) return; S.cart = { empresa: null, itens: [] }; }
@@ -762,6 +764,8 @@ scr.addEventListener('click', async (e) => {
 /* ---------- início ---------- */
 (async function iniciar() {
   window.addEventListener('hashchange', rota);
+  const rec = await api('/recursos');
+  if (rec.ok) S.recursos = { pedidos: Boolean(rec.d?.data?.pedidos), agenda: Boolean(rec.d?.data?.agenda) };
   navigator.serviceWorker?.register('/sw-push.js').catch(() => null);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarSeAntigo(); });
   if (token()) {
