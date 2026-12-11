@@ -35,10 +35,11 @@
   function ptoast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
 
   const ITENS = [
-    ['dash', 'chart', 'Painel'], ['ler', 'qr', 'Ler QR do cliente'], ['cli', 'users', 'Clientes'], ['aniv', 'cake', 'Aniversariantes'], ['camp', 'send', 'Campanhas'], ['fid', 'card', 'Cartão fidelidade'], ['adesao', 'gift', 'Bônus de adesão'],
-    ['menu', 'menu', 'Cardápio'], ['aval', 'star', 'Avaliações'], ['ped', 'cart', 'Pedidos'], ['agenda', 'bell', 'Agenda e serviços'], ['loja', 'store', 'Minha loja'], ['qr', 'qr', 'QR do balcão'],
+    ['dash', 'chart', 'Painel'], ['ler', 'qr', 'Ler QR do cliente'], ['cli', 'users', 'Clientes'], ['qr', 'qr', 'QR do balcão'],
+    ['camp', 'send', 'Campanhas'], ['fid', 'card', 'Cartão fidelidade'], ['adesao', 'gift', 'Bônus de adesão'], ['aniv', 'cake', 'Aniversariantes'],
+    ['menu', 'menu', 'Cardápio'], ['ped', 'cart', 'Pedidos'], ['agenda', 'bell', 'Agenda e serviços'], ['aval', 'star', 'Avaliações'], ['loja', 'store', 'Minha loja'],
   ];
-  const GRUPOS = { ler: 'Clientes', cli: 'Clientes', aniv: 'Clientes', camp: 'Clientes', fid: 'Clientes', adesao: 'Clientes', menu: 'Minha empresa', aval: 'Minha empresa', ped: 'Minha empresa', agenda: 'Minha empresa', loja: 'Minha empresa', qr: 'Minha empresa' };
+  const GRUPOS = { ler: 'Atendimento', cli: 'Atendimento', qr: 'Atendimento', camp: 'Funcionalidades', fid: 'Funcionalidades', adesao: 'Funcionalidades', aniv: 'Funcionalidades', menu: 'Funcionalidades', ped: 'Funcionalidades', agenda: 'Funcionalidades', aval: 'Funcionalidades', loja: 'Funcionalidades' };
   const comTitulos = (lista, fazer, titulo) => { let ult = ''; return lista.map((x) => { const g = GRUPOS[x[0]] || ''; const cab = g && g !== ult ? titulo(g) : ''; ult = g || ult; return cab + fazer(x); }).join(''); };
   const catalogo = () => S.empresa?.vitrine?.catalogo || 'Cardápio';
   const soServico = () => S.empresa?.vitrine?.tipo === 'servico';
