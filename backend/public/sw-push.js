@@ -7,8 +7,8 @@ self.addEventListener('push', (event) => {
   const image = data.image || inner.image || null;
   const options = {
     body: data.body || 'Você recebeu uma nova notificação.',
-    icon: data.icon || '/img/icon-192.png?v=pt2',
-    badge: data.badge || '/img/icon-96.png?v=pt2',
+    icon: data.icon || '/img/icon-192.png?v=pc1',
+    badge: data.badge || '/img/icon-96.png?v=pc1',
     data: {
       url: data.url || inner.url || '/index.html',
       empresa_id: data.empresa_id || inner.empresa_id || null,
@@ -116,7 +116,7 @@ async function paginaOuOffline(req) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_ESTATICO).then((cache) => cache.addAll([OFFLINE, '/img/icon-192.png?v=pt2'])).then(() => self.skipWaiting())
+    caches.open(CACHE_ESTATICO).then((cache) => cache.addAll([OFFLINE, '/img/icon-192.png?v=pc1'])).then(() => self.skipWaiting())
   );
 });
 

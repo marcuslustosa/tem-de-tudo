@@ -48,6 +48,9 @@ class Empresa extends Model
         'longitude',
         'categoria_id',
         'revenda_id',
+        'link_ifood',
+        'link_99food',
+        'link_keeta',
     ];
 
     protected $casts = [
@@ -430,6 +433,22 @@ class Empresa extends Model
     }
 
     // No iPhone o aviso sempre mostra o ícone do app: o nome no título é o que identifica a loja.
+    public const DELIVERY = ['link_ifood' => 'iFood', 'link_99food' => '99Food', 'link_keeta' => 'Keeta'];
+
+    /** @return list<array{nome: string, url: string}> */
+    public function linksDeDelivery(): array
+    {
+        $links = [];
+        foreach (self::DELIVERY as $coluna => $nome) {
+            $url = trim((string) ($this->getAttribute($coluna) ?? ''));
+            if ($url !== '') {
+                $links[] = ['nome' => $nome, 'url' => $url];
+            }
+        }
+
+        return $links;
+    }
+
     public function tituloDoAviso(string $titulo): string
     {
         return str_contains(mb_strtolower($titulo), mb_strtolower($this->nome)) ? $titulo : "{$this->nome}: {$titulo}";

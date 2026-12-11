@@ -65,6 +65,15 @@
     return S.cache.cli;
   }
   const limpar = (...chaves) => chaves.forEach((c) => delete S.cache[c]);
+  const DIAS_SEMANA = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado'], [0, 'Domingo']];
+  function formHorarios(lista) {
+    const linhas = DIAS_SEMANA.map(([dia, nome]) => {
+      const f = (lista || []).filter((h) => Number(h.dia_semana) === dia);
+      const v = (i, k) => esc(f[i]?.[k] || '');
+      return `<div class="hrow" data-dia="${dia}" data-nome="${nome}"><label class="ck"><input type="checkbox" ${f.length ? 'checked' : ''}> ${nome}</label><input type="time" value="${v(0, 'abre')}" aria-label="${nome}: abre"><input type="time" value="${v(0, 'fecha')}" aria-label="${nome}: fecha"><input type="time" value="${v(1, 'abre')}" aria-label="${nome}: abre de novo"><input type="time" value="${v(1, 'fecha')}" aria-label="${nome}: fecha de novo"></div>`;
+    }).join('');
+    return `<form id="fH" class="box"><h3>Horário de funcionamento</h3><p class="lead">Aparece na página da loja no app, com o aviso de aberto ou fechado. Se fecha no meio do dia, use o segundo horário (ex.: 11:00 às 15:00 e 18:00 às 23:00).</p><div class="hgrid"><span></span><small>Abre</small><small>Fecha</small><small>Abre de novo</small><small>Fecha</small>${linhas}</div><button class="btn" style="max-width:240px;margin-top:12px">Salvar horários</button></form>`;
+  }
 
   const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '—');
   const diaMes = (iso) => (iso ? String(iso).slice(5, 10).split('-').reverse().join('/') : '—');
@@ -243,17 +252,19 @@
 
     async loja() {
       const e = S.empresa;
+      const horarios = await carregar('hor', '/empresa/horarios');
       return `<h2>Minha loja</h2><p class="lead">Logo e capa aparecem na lista, na página da loja e nos pop-ups. Use fotos reais do seu estabelecimento.</p>
   <div class="box"><h3>Logo</h3><div class="upl"><span class="pv">${imgOk(e.logo) ? `<img src="${esc(e.logo)}" alt="">` : ''}</span><label class="btn">Enviar logo<input type="file" accept="image/jpeg,image/png,image/webp" data-up="logo" data-recorte="1:600"></label>${e.logo ? '<button class="btn w" data-rm="logo" style="width:auto">Remover</button>' : ''}</div></div>
   <div class="box"><h3>Imagem de capa</h3><div class="upl"><span class="pv wide">${imgOk(e.banner) ? `<img src="${esc(e.banner)}" alt="">` : ''}</span><label class="btn">Enviar capa<input type="file" accept="image/jpeg,image/png,image/webp" data-up="banner" data-recorte="1.667:1200"></label>${e.banner ? '<button class="btn w" data-rm="banner" style="width:auto">Remover</button>' : ''}</div></div>
-  <form id="fL" class="box"><h3>Dados</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="l1" value="${esc(e.nome)}" maxlength="255" required></label><label class="fl">Endereço<input id="l2" value="${esc(semEndereco(e.endereco))}" maxlength="500" placeholder="Rua, número, bairro, cidade - UF" required></label></div><div class="g2" style="gap:10px"><label class="fl">Telefone<input id="l7" value="${esc(e.telefone)}" maxlength="30" inputmode="tel" placeholder="(11) 4002-8922"></label><label class="fl">WhatsApp<input id="l4" value="${esc(e.whatsapp)}" maxlength="30" inputmode="tel"></label></div><div class="g2" style="gap:10px"><label class="fl">Instagram<input id="l3" value="${esc(e.instagram)}" maxlength="120" placeholder="@sualoja"></label><label class="fl">Facebook<input id="l8" value="${esc(e.facebook)}" maxlength="120" placeholder="sualoja"></label></div><label class="fl">Bio da loja<textarea id="l6" maxlength="1200" rows="4" placeholder="Como uma bio do Instagram: o que a loja oferece, horários, diferenciais.">${esc(e.descricao)}</textarea></label><label class="fl">Cor da marca<input id="l5" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(e.cor_marca || '') ? e.cor_marca : '#7022E8')}" style="height:46px;padding:4px"></label><button class="btn">Salvar dados</button></form>
+  <form id="fL" class="box"><h3>Dados</h3><div class="g2" style="gap:10px"><label class="fl">Nome<input id="l1" value="${esc(e.nome)}" maxlength="255" required></label><label class="fl">Endereço<input id="l2" value="${esc(semEndereco(e.endereco))}" maxlength="500" placeholder="Rua, número, bairro, cidade - UF" required></label></div><div class="g2" style="gap:10px"><label class="fl">Telefone<input id="l7" value="${esc(e.telefone)}" maxlength="30" inputmode="tel" placeholder="(11) 4002-8922"></label><label class="fl">WhatsApp<input id="l4" value="${esc(e.whatsapp)}" maxlength="30" inputmode="tel"></label></div><div class="g2" style="gap:10px"><label class="fl">Instagram<input id="l3" value="${esc(e.instagram)}" maxlength="120" placeholder="@sualoja"></label><label class="fl">Facebook<input id="l8" value="${esc(e.facebook)}" maxlength="120" placeholder="sualoja"></label></div><p style="margin:4px 0 8px;font-size:13px;color:var(--mut)">Links da sua loja nos apps de delivery. Aparecem como botões na página da loja no app. Deixe em branco o que não usa.</p><div class="g2" style="gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))"><label class="fl">iFood<input id="l9" type="url" value="${esc(e.link_ifood)}" maxlength="500" placeholder="https://www.ifood.com.br/..."></label><label class="fl">99Food<input id="l10" type="url" value="${esc(e.link_99food)}" maxlength="500" placeholder="https://..."></label><label class="fl">Keeta<input id="l11" type="url" value="${esc(e.link_keeta)}" maxlength="500" placeholder="https://..."></label></div><label class="fl">Bio da loja<textarea id="l6" maxlength="1200" rows="4" placeholder="Como uma bio do Instagram: o que a loja oferece, horários, diferenciais.">${esc(e.descricao)}</textarea></label><label class="fl">Cor da marca<input id="l5" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(e.cor_marca || '') ? e.cor_marca : '#7022E8')}" style="height:46px;padding:4px"></label><button class="btn">Salvar dados</button></form>
+  ${formHorarios(horarios)}
   <div class="box"><h3>Localização no mapa</h3><p class="lead">${e.latitude != null ? 'Localização salva. A loja aparece em "perto de você".' : 'Ainda sem localização: a loja não aparece em "perto de você".'} Toque no botão estando dentro da loja.</p><button type="button" class="btn" data-geo>Usar minha localização</button></div>`;
     },
 
     async qr() {
       const qrs = (await carregar('qrs', '/empresa/qrcodes')) || [];
       const q = qrs[0];
-      return `<h2>QR Code do balcão</h2><p class="lead">Imprima e deixe no caixa. O cliente lê com o app e entra no clube.</p><div class="g2"><div class="stand"><img src="/img/winvo-anel.svg?v=pt2" alt="" style="width:56px;border-radius:14px"><b>Ganhe pontos aqui!</b><span style="font-size:13px">Baixe o Prime Clube e leia o QR Code</span><div class="q">${q?.qr_image ? `<img class="qr" src="${esc(q.qr_image)}" alt="QR Code da loja">` : 'QR indisponível'}</div><span style="font-size:12px;opacity:.85">${esc(S.empresa.nome)} · QR exclusivo deste local</span></div>
+      return `<h2>QR Code do balcão</h2><p class="lead">Imprima e deixe no caixa. O cliente lê com o app e entra no clube.</p><div class="g2"><div class="stand"><img src="/img/winvo-anel.svg?v=pc1" alt="" style="width:56px;border-radius:14px"><b>Ganhe pontos aqui!</b><span style="font-size:13px">Baixe o Prime Clube e leia o QR Code</span><div class="q">${q?.qr_image ? `<img class="qr" src="${esc(q.qr_image)}" alt="QR Code da loja">` : 'QR indisponível'}</div><span style="font-size:12px;opacity:.85">${esc(S.empresa.nome)} · QR exclusivo deste local</span></div>
   <div class="box"><h3>Como usar</h3><p style="color:var(--mut);font-size:14px;margin-top:0">Deixe o cartaz no caixa. O cliente lê o QR com o app e entra no clube. Para dar pontos, use "Ler QR do cliente".</p><a class="btn" href="/cartaz_loja.html" style="display:grid;place-items:center;text-decoration:none">Imprimir cartaz do balcão</a></div></div>`;
     },
   };
@@ -269,10 +280,10 @@
     const pedido = S.view;
     const v = SECOES[S.view] && S.view !== 'cliente' ? S.view : (/^cliente\/\d+$/.test(S.view) ? 'cliente' : 'dash');
     const marcado = v === 'cliente' ? 'cli' : v;
-    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube" style="width:150px"><span>Painel do lojista</span></div>${itens().map(([k, i, l]) => `<a href="#${k}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
+    const menu = `<aside><div class="wmk"><img src="/img/winvo-claro.svg?v=pc1" alt="Prime Clube" style="width:110px"><span>Painel do lojista</span></div>${itens().map(([k, i, l]) => `<a href="#${k}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join('')}
   <div class="ls">${esc(S.empresa.nome)}<a class="sair" href="/minha_conta.html">E-mail e senha</a><a class="sair" href="#" data-tdt-theme-toggle>Mudar tema</a><a class="sair" href="#sair">${ic('out')}Sair</a></div></aside>`;
     const rotulo = (itens().find(([k]) => k === marcado) || ITENS.find(([k]) => k === marcado) || ITENS[0])[2];
-    const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pt2" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
+    const topo = `<header class="ptopo"><img src="/img/winvo-anel.svg?v=pc1" alt=""><div><small>${esc(S.empresa.nome)}</small><b>${esc(rotulo)}</b></div></header>`;
     const atalhos = [['dash', 'chart', 'Painel'], semPedidos() ? ['agenda', 'bell', 'Agenda'] : ['ped', 'cart', 'Pedidos'], ['ler', 'qr', 'Ler QR'], ['cli', 'users', 'Clientes']];
     const barra = `<nav class="pnav">${atalhos.map(([k, i, l]) => `<a href="#${k}" class="${k === 'ler' ? 'centro' : ''}" ${marcado === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button type="button" data-menu ${atalhos.some(([k]) => k === marcado) ? '' : 'aria-current="page"'}>${ic('menu')}<span>Menu</span></button></nav>`;
     pn.innerHTML = menu + topo + '<div class="pm"><p class="carregando">Carregando…</p></div>' + barra;
@@ -468,8 +479,23 @@
       ptoast('Bônus de adesão salvo.'); limpar('adesao'); renderPanel();
       return;
     }
+    if (f.id === 'fH') {
+      const horarios = [];
+      for (const r of f.querySelectorAll('.hrow')) {
+        if (!r.querySelector('[type=checkbox]').checked) continue;
+        const t = [...r.querySelectorAll('[type=time]')].map((i) => i.value);
+        const faixas = [[t[0], t[1]], [t[2], t[3]]].filter(([abre, fecha]) => abre && fecha);
+        if (!faixas.length) { fim(); ptoast(`Preencha o horário de ${r.dataset.nome} ou desmarque o dia.`); return; }
+        faixas.forEach(([abre, fecha]) => horarios.push({ dia_semana: Number(r.dataset.dia), abre, fecha }));
+      }
+      const { ok, d } = await api('/empresa/horarios', { method: 'PUT', body: { horarios } });
+      fim();
+      if (!ok) { ptoast(erroDe(d, 'Não foi possível salvar os horários.')); return; }
+      limpar('hor'); ptoast('Horários salvos.'); renderPanel();
+      return;
+    }
     if (f.id === 'fL') {
-      const { ok, d } = await api('/empresa/perfil', { method: 'PUT', body: { empresa_nome: q('#l1'), empresa_endereco: q('#l2'), empresa_instagram: q('#l3') || null, empresa_whatsapp: q('#l4') || null, empresa_telefone: q('#l7') || null, empresa_facebook: q('#l8') || null, empresa_descricao: q('#l6') || null, empresa_cor: f.querySelector('#l5').value } });
+      const { ok, d } = await api('/empresa/perfil', { method: 'PUT', body: { empresa_nome: q('#l1'), empresa_endereco: q('#l2'), empresa_instagram: q('#l3') || null, empresa_whatsapp: q('#l4') || null, empresa_telefone: q('#l7') || null, empresa_facebook: q('#l8') || null, empresa_link_ifood: q('#l9') || null, empresa_link_99food: q('#l10') || null, empresa_link_keeta: q('#l11') || null, empresa_descricao: q('#l6') || null, empresa_cor: f.querySelector('#l5').value } });
       fim();
       if (!ok) { ptoast(erroDe(d, 'Não foi possível salvar.')); return; }
       const perfil = await api('/empresa/perfil'); S.empresa = perfil.d?.data?.empresa || S.empresa;

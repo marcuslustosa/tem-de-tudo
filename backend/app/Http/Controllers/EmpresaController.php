@@ -783,7 +783,9 @@ class EmpresaController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $this->serializePublicEmpresa($empresa, true, true, true, true),
+                'data' => $this->serializePublicEmpresa($empresa, true, true, true, true)
+                    + app(\App\Services\AberturaService::class)->resumo($empresa, now())
+                    + ['delivery' => $empresa->linksDeDelivery()],
             ], 200, ['Content-Type' => 'application/json; charset=UTF-8'], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         } catch (\Throwable $e) {
             Log::error('Erro ao carregar empresa por id', [

@@ -4,7 +4,7 @@ Guia para trabalhar neste repositório. Edite à vontade.
 
 ## O que é o projeto
 
-**Prime Clube** (antes Winvo e "Tem de Tudo"; esses nomes seguem no repositório e nas chaves internas, como `winvo-marca`, `winvo_*` e o plano `winvo`). O logo é o oficial do cliente (marca Prime Tela) e não muda; o nome do app continua Prime Clube — plataforma de programa de fidelidade que conecta **clientes** e
+**Prime Clube** (antes Winvo e "Tem de Tudo"; esses nomes seguem no repositório e nas chaves internas, como `winvo-marca`, `winvo_*` e o plano `winvo`). O logo é o oficial do cliente (escrito "prime club", com o símbolo Prime Tela no ícone); o nome do app continua Prime Clube — plataforma de programa de fidelidade que conecta **clientes** e
 **estabelecimentos (empresas)**. Cliente acumula/resgata pontos, bônus e benefícios;
 empresa cria ofertas e valida no balcão; **admin master** aprova empresas e gerencia tudo.
 
@@ -96,6 +96,6 @@ O app foi desenvolvido para **SQLite/MySQL** (tolerantes) mas roda em **PostgreS
 
 - Mensagens de commit **nunca** levam linha de co-autoria (sem `Co-Authored-By` de IA).
 - Frontend: textos em pt-BR **com acentuação correta**; marca segue o protótipo Prime Clube: **roxo #7022e8**, roxo profundo #3a0e8c, **laranja #ff6500** e o degradê `--degrade-app`; Fredoka nos títulos e Poppins nos textos; topo branco, menu do cliente com 5 ícones e abas do lojista no topo. Tudo em variáveis no fim do [tdt-ui.css](backend/public/css/tdt-ui.css) (bloco LAYOUT PRIME), a folha que todas
-  as páginas carregam. Logo: `.winvo-marca` (variantes `--escuro` e `--branco`) e os SVG em [backend/public/img/](backend/public/img/): `winvo-claro/escuro/branco.svg` são o logo oficial completo (desenho Prime Tela do cliente), `winvo-anel.svg` o ícone (símbolo branco no laranja) e `prime-tela-simbolo.svg` o símbolo roxo.
+  as páginas carregam. Logo: `.winvo-marca` (variantes `--escuro` e `--branco`) e os SVG em [backend/public/img/](backend/public/img/): `winvo-claro/escuro/branco.svg` são o logo "prime club" do cliente (claro = laranja e roxo; escuro e branco = branco), `winvo-anel.svg` o ícone (símbolo branco no laranja) e `prime-tela-simbolo.svg` o símbolo roxo.
 - Models com mutator boolean próprio (não duplicar): `Promocao` (ativo), `NotificacaoPush`
   (enviado), `BonusAdesaoResgate` (resgatado), `InscricaoEmpresa`.

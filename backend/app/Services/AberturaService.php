@@ -15,6 +15,18 @@ class AberturaService
     }
 
     /**
+     * @return array{horarios: list<array{dia_semana: int, abre: string, fecha: string}>, aberto_agora: bool|null}
+     */
+    public function resumo(Empresa $empresa, CarbonInterface $agora): array
+    {
+        $horarios = $empresa->horarios()->orderBy('dia_semana')->orderBy('abre')->get()
+            ->map(fn ($h) => ['dia_semana' => (int) $h->dia_semana, 'abre' => substr((string) $h->abre, 0, 5), 'fecha' => substr((string) $h->fecha, 0, 5)])
+            ->values()->all();
+
+        return ['horarios' => $horarios, 'aberto_agora' => $horarios ? $this->abertoComHorarios($horarios, $agora) : null];
+    }
+
+    /**
      * @param iterable<array{dia_semana: int|string, abre: string, fecha: string}|\ArrayAccess> $horarios
      */
     public function abertoComHorarios(iterable $horarios, CarbonInterface $agora): bool

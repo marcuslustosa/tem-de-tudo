@@ -1429,7 +1429,7 @@
     painel.innerHTML = `
       <div class="tdt-modal-dialog tdt-atalho__folha" role="dialog" aria-modal="true" aria-labelledby="tdtAtalhoTitulo">
         <div class="tdt-install-sheet__head">
-          <img src="/img/icon-192.png?v=pt2" alt="" class="tdt-install-sheet__icon" />
+          <img src="/img/icon-192.png?v=pc1" alt="" class="tdt-install-sheet__icon" />
           <div>
             <p class="tdt-install-sheet__title" id="tdtAtalhoTitulo">Coloque o Prime Clube na sua tela de início</p>
             <p class="tdt-install-sheet__sub">Abre direto pelo ícone, como um aplicativo.</p>
@@ -1606,7 +1606,7 @@
               <span class="material-symbols-outlined">close</span>
             </button>
             <div class="tdt-install-sheet__head">
-              <img src="/img/icon-192.png?v=pt2" alt="" class="tdt-install-sheet__icon" onerror="this.style.display='none'" />
+              <img src="/img/icon-192.png?v=pc1" alt="" class="tdt-install-sheet__icon" onerror="this.style.display='none'" />
               <div>
                 <p class="tdt-install-sheet__title">Instalar o Prime Clube</p>
                 <p class="tdt-install-sheet__sub">Fica igual a um app, com atalho na tela de início.</p>
@@ -1671,7 +1671,7 @@
       img.dataset.avatarFallbackBound = '1';
       img.addEventListener('error', () => {
         img.onerror = null;
-        img.src = '/img/logo.png?v=pt2';
+        img.src = '/img/logo.png?v=pc1';
       });
     });
   }
@@ -2224,7 +2224,7 @@
     nav.className = 'tdt-sidebar';
     nav.innerHTML = `
       <a href="${escapeHtml(config.items[0]?.href || '#')}" class="tdt-sidebar__brand">
-        <img src="/img/logo.png?v=pt2" alt="" onerror="this.style.display='none'" />
+        <img src="/img/logo.png?v=pc1" alt="" onerror="this.style.display='none'" />
         <span>${escapeHtml(config.title)}</span>
       </a>
       <nav class="tdt-sidebar__nav">

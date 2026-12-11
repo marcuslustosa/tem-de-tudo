@@ -98,12 +98,12 @@ async function atualizarSeAntigo() {
 function logoDe(p) {
   return imagem(p.logo, `<span class="ini">${iniciais(p.nome)}</span>`);
 }
-const hdr = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pt2" alt="Prime Clube"><div class="hi">Olá,<b>${esc((S.user?.name || 'Cliente').split(' ')[0])}</b></div><button class="kb" data-go="msgs" aria-label="Notificações">${ic('bell')}${naoLidas() ? `<span class="bd">${naoLidas()}</span>` : ''}</button><button class="kb" data-go="perfil" aria-label="Menu">${ic('dots')}</button></div>`;
+const hdr = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pc1" alt="Prime Clube"><div class="hi">Olá,<b>${esc((S.user?.name || 'Cliente').split(' ')[0])}</b></div><button class="kb" data-go="msgs" aria-label="Notificações">${ic('bell')}${naoLidas() ? `<span class="bd">${naoLidas()}</span>` : ''}</button><button class="kb" data-go="perfil" aria-label="Menu">${ic('dots')}</button></div>`;
 function nav() {
   const t = [['home', 'home', 'Início'], ['lojas', 'bag', 'Promoções'], ['msgs', 'mail', 'Notificações'], ['busca', 'srch', 'Buscar'], ['perfil', '', 'Meu perfil']];
   const un = naoLidas();
   const atual = S.view === 'loja' || S.view === 'promo' ? '' : S.view;
-  return `<nav class="nav"><div class="nbrand"><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube"></div>${t.map(([v, i, nome]) => `<button data-go="${v}" aria-label="${nome}" ${atual === v ? 'aria-current="page"' : ''}>${i ? ic(i) : `<span class="av">${esc((S.user?.name || 'C')[0].toUpperCase())}</span>`}<span class="nlb">${nome}</span>${v === 'msgs' && un ? `<span class="kb nbd" style="position:absolute;inset:0;pointer-events:none"><span class="bd" style="top:2px;right:18px">${un}</span></span>` : ''}</button>`).join('')}<div class="nqr"><button data-act="scan">${ic('qr')}<span>Ler QR Code</span></button><button data-act="myqr">${ic('qr')}<span>Meu QR Code</span></button></div></nav>`;
+  return `<nav class="nav"><div class="nbrand"><img src="/img/winvo-claro.svg?v=pc1" alt="Prime Clube"></div>${t.map(([v, i, nome]) => `<button data-go="${v}" aria-label="${nome}" ${atual === v ? 'aria-current="page"' : ''}>${i ? ic(i) : `<span class="av">${esc((S.user?.name || 'C')[0].toUpperCase())}</span>`}<span class="nlb">${nome}</span>${v === 'msgs' && un ? `<span class="kb nbd" style="position:absolute;inset:0;pointer-events:none"><span class="bd" style="top:2px;right:18px">${un}</span></span>` : ''}</button>`).join('')}<div class="nqr"><button data-act="scan">${ic('qr')}<span>Ler QR Code</span></button><button data-act="myqr">${ic('qr')}<span>Meu QR Code</span></button></div></nav>`;
 }
 function row(p, i, vinculada = true) {
   const pg = pontosDe(p.id);
@@ -122,12 +122,12 @@ function anuncio() {
 /* ---------- telas ---------- */
 const V = {};
 V.splash = () => `<div class="spl">
- <img class="lgo" src="/img/winvo-branco.svg?v=pt2" alt="Prime Clube"><div class="sub">Vantagens nos comércios perto de você</div>
+ <img class="lgo" src="/img/winvo-branco.svg?v=pc1" alt="Prime Clube"><div class="sub">Vantagens nos comércios perto de você</div>
  <button class="b fb" data-act="fb">${ic('fb')} Entrar com Facebook</button><div class="ou">ou</div>
  <button class="b wt" data-go="cad">Criar uma conta</button><div class="ou">ou</div>
  <button class="b wt" data-go="login">Já sou cadastrado</button>
  <a href="/criar_conta.html" style="margin-top:22px;color:#fff;opacity:.85;font-size:12.5px">Tem um comércio? Cadastre sua loja</a></div>`;
-const ptopLogo = () => `<div class="ptop"><button class="kb" data-go="splash" aria-label="Voltar">${ic('back')}</button><img src="/img/winvo-claro.svg?v=pt2" alt="Prime Clube" style="width:96px"><span style="width:40px"></span></div>`;
+const ptopLogo = () => `<div class="ptop"><button class="kb" data-go="splash" aria-label="Voltar">${ic('back')}</button><img src="/img/winvo-claro.svg?v=pc1" alt="Prime Clube" style="width:72px"><span style="width:40px"></span></div>`;
 V.cad = () => ptopLogo() + `<div class="body"><form class="frm" id="fCad"><h2>Cadastro rápido</h2><p>Leva menos de 1 minuto.</p>
  <label class="fl">Nome<input id="cn" required autocomplete="name"></label>
  <label class="fl">Celular (WhatsApp)<input id="ct" required inputmode="tel" placeholder="(11) 9 0000-0000"></label>
@@ -168,7 +168,7 @@ V.lojas = () => {
 V.busca = () => {
   const l = S.resultados;
   const cats = S.cats || [];
-  return `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pt2" alt=""><div class="hi">Buscar<b>novo comércio</b></div></div>
+  return `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pc1" alt=""><div class="hi">Buscar<b>novo comércio</b></div></div>
  <label class="srch">${ic('srch')}<input id="q" placeholder="Digite o nome ou código do comércio" value="${esc(S.q)}" aria-label="Buscar comércio" enterkeyhint="search"></label>
  <div class="body">${l ? `<div style="padding:0 18px 4px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">${esc(S.catNome || 'Resultados')}</b><button data-cat="" style="color:var(--o);font-size:13px;font-weight:600">Limpar</button></div><div class="lst">${l.map((p, i) => row(p, i + 10, S.lojas.some((x) => Number(x.id) === Number(p.id)))).join('') || '<p class="empty">Nenhum comércio encontrado.</p>'}</div>`
     : `<div class="cats">${cats.map((c) => `<button class="cat" data-cat="${esc(c.slug)}" data-catnome="${esc(c.name)}"><span class="im"><img src="/img/categorias/${esc(c.slug)}.svg?v=2" alt="" loading="lazy"></span>${esc(c.name)}</button>`).join('') || '<p class="carregando">Carregando categorias…</p>'}</div>`}</div>` + nav();
@@ -176,6 +176,21 @@ V.busca = () => {
 
 const enderecoDe = (p) => (/^n[aã]o informado$/i.test(p.endereco || '') ? '' : p.endereco || '');
 const telefoneDe = (p) => String(p.telefone || p.whatsapp || '').trim();
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const deliveryDe = (p) => {
+  const links = (p.delivery || []).filter((x) => /^https:\/\//i.test(x.url || ''));
+  return links.length ? `<div class="dlv"><small>Peça também pelo</small><div>${links.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(x.nome)}</a>`).join('')}</div></div>` : '';
+};
+function horarioDe(p) {
+  const h = p.horarios || [];
+  if (!h.length) return '';
+  const hoje = new Date().getDay();
+  const linhas = [1, 2, 3, 4, 5, 6, 0].map((d) => {
+    const faixas = h.filter((x) => Number(x.dia_semana) === d).map((x) => `${esc(x.abre)} às ${esc(x.fecha)}`).join(', ');
+    return `<div class="${d === hoje ? 'hj' : ''}"><span>${DIAS[d]}</span><b>${faixas || 'Fechado'}</b></div>`;
+  }).join('');
+  return `<details class="hor"><summary>${ic('clock')}<b class="${p.aberto_agora ? 'ab' : 'fe'}">${p.aberto_agora ? 'Aberto agora' : 'Fechado agora'}</b><span>· ver horários</span></summary><div class="hl">${linhas}</div></details>`;
+}
 // Seções na ordem que a loja escolheu; as que ela ainda não ordenou vêm depois, na ordem em que foram criadas.
 function secoesDoCardapio(produtos, ordem = [], padrao = 'Cardápio') {
   const grupos = new Map((ordem || []).map((nome) => [nome, []]));
@@ -287,7 +302,7 @@ V.loja = () => {
   const slides = capas.length ? capas.map((u) => `<img src="${esc(u)}" alt="">`) : [faixa(slug)];
   return `<div class="ltop"><div style="display:flex;gap:8px"><button class="kb" data-act="back" aria-label="Voltar">${ic('back')}</button>${secoes.length || cn ? `<button class="kb o" data-act="cart" aria-label="Carrinho">${ic('cart')}${cn ? `<span class="bd">${cn}</span>` : ''}</button>` : ''}</div><span class="rt">${ic('star')}${Number(p.avaliacao_media || 0).toFixed(1)}</span></div>
  <div class="body"><div class="cov"><div class="sl" id="sl">${slides.join('')}</div><div class="logo">${logoDe(p)}</div><div class="dots" id="dots">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
- <div class="lnm"><h2>${esc(p.nome)}</h2>${p.descricao ? `<p class="bio" data-act="bio">${esc(p.descricao)}</p>` : ''}${telefoneDe(p) || enderecoDe(p) ? `<div class="ctt">${telefoneDe(p) ? `<button data-act="tel">${ic('phone')}${esc(telefoneDe(p))}</button>` : ''}${enderecoDe(p) ? `<button data-act="map">${ic('pin')}${esc(enderecoDe(p))}</button>` : ''}</div>` : ''}</div>
+ <div class="lnm"><h2>${esc(p.nome)}</h2>${p.descricao ? `<p class="bio" data-act="bio">${esc(p.descricao)}</p>` : ''}${telefoneDe(p) || enderecoDe(p) ? `<div class="ctt">${telefoneDe(p) ? `<button data-act="tel">${ic('phone')}${esc(telefoneDe(p))}</button>` : ''}${enderecoDe(p) ? `<button data-act="map">${ic('pin')}${esc(enderecoDe(p))}</button>` : ''}</div>` : ''}${horarioDe(p)}${deliveryDe(p)}</div>
  <div class="tabs" role="tablist">${tabs.map((x) => `<button role="tab" data-tab="${esc(x)}" aria-selected="${x === t}">${esc(x)}</button>`).join('')}</div><div class="tabc">${inner}</div><div style="height:12px"></div></div>
  <div class="icr"><div><button data-act="tel" aria-label="Telefone">${ic('phone')}</button><button data-act="map" aria-label="Endereço">${ic('pin')}</button><button data-act="share" aria-label="Compartilhar">${ic('share')}</button></div><div><button class="wa" data-act="wa" aria-label="WhatsApp">${ic('wa')}</button><button class="fb" data-act="fbk" aria-label="Facebook">${ic('fb')}</button><button class="ig" data-act="igm" aria-label="Instagram">${ic('ig')}</button></div></div>` + nav();
 };
@@ -306,7 +321,7 @@ V.promo = () => {
  <div style="padding:0 18px 18px"><button class="btn" data-act="myqr">Usar no balcão</button><p style="font-size:12px;color:light-dark(#a69fb9,#9a90b4);text-align:center;margin-top:8px">Mostre seu QR Code no caixa para validar.</p></div></div>` + nav();
 };
 
-V.msgs = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pt2" alt=""><div class="hi">Suas<b>Notificações</b></div></div><div class="body">${S.ntf.map((n) => {
+V.msgs = () => `<div class="hdr"><img class="sym" src="/img/winvo-anel.svg?v=pc1" alt=""><div class="hi">Suas<b>Notificações</b></div></div><div class="body">${S.ntf.map((n) => {
   const img = n.payload?.imagem;
   return `<button class="msg ${n.read_at ? '' : 'un'}" data-ntf="${Number(n.id)}"><span class="th">${imgOk(img) ? `<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : faixa('oferta')}</span><span><b>${esc(n.title)}</b><small>${esc(n.message || '')}</small></span></button>`;
 }).join('') || '<p class="empty">Sem notificações por enquanto.</p>'}</div>` + nav();
